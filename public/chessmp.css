@@ -281,6 +281,27 @@
 .cm-rprize img{width:20px;height:20px}
 .cm-rprize.none{color:#c3c2c0;font-size:12.5px;font-weight:600;text-align:center}
 
+/* ---------- Panel samping 2 tab (Langkah / Chat, ala chess.com) ---------- */
+.cm-tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1.5px solid var(--line)}
+.cm-tab{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:9px 6px 8px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:700;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.cm-tab svg{width:14px;height:14px;flex:none}
+.cm-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-tab:hover{color:var(--ink)}
+.cm-tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.cm-tab:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:6px}
+/* badge jumlah pesan belum dibaca di tab Chat */
+.cm-tb{font-style:normal;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--rec,#e5484d);color:#fff;font-size:10.5px;font-weight:800;line-height:16px;text-align:center;flex:none}
+.cm-pane{margin-top:2px}
+.cm-pane-moves .cm-mvl{max-height:190px}
+@media(min-width:900px){.cm-pane-moves .cm-mvl{max-height:280px}}
+.cm-pane-chat .cm-chatlog{margin-top:6px}
+/* tombol pesan cepat */
+.cm-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cm-quick button{padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm-quick button:hover{border-color:var(--ink)}
+.cm-quick button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.cm-quick button:active{transform:scale(.97)}
+
 /* ---------- Chat dalam permainan ---------- */
 .cm-chat{margin-top:12px}
 .cm-chatlog{display:flex;flex-direction:column;gap:5px;max-height:190px;min-height:64px;overflow-y:auto;scrollbar-width:thin;margin-top:8px;padding:2px 2px 2px 0;overscroll-behavior:contain}
@@ -294,3 +315,114 @@
 .cm-chatrow input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}  /* 16px: iOS tidak zoom saat fokus */
 .cm-chatrow input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .cm-chatrow .gm-btn{flex:none;margin:0;padding:10px 16px}
+
+/* ---------- Jam catur: dua bar vertikal di kiri papan + angka di kartu pemain ----------
+   Bar penuh di awal dan menyusut ke bawah. Bar milik pemain yang sedang giliran (.on) menyala dan menyusut (.run);
+   bar lawan berhenti & redup. Putih = bar terang, Hitam = bar gelap. Isi bar diatur chessmp.js (clkPaint): transform scaleY. */
+.cm-game{--clkw:30px}
+.cm-game:not(:has(.cm-clks)){--clkw:0px}
+.cm-brow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.cm-brow>.cm-bwrap{flex:1 1 0;min-width:0}
+.cm-clks{flex:none;width:22px;display:flex;gap:4px}
+.cm-clk{position:relative;flex:1 1 0;border-radius:6px;overflow:hidden;background:#f4f4f4;box-shadow:inset 0 0 0 1px rgba(128,128,128,.38);opacity:.55;transition:opacity .2s}
+.cm-clk.b{background:#2b2b2e}
+.cm-clk.on{opacity:1}
+.cm-clk>i{position:absolute;inset:0;transform-origin:50% 100%;background:#8a8a92;transition:transform .2s linear,background-color .25s}
+.cm-clk.on>i{background:var(--ok)}
+.cm-clk.on[data-lv="low"]>i{background:#f5a524}
+.cm-clk.on[data-lv="crit"]>i{background:var(--rec)}
+@media(prefers-reduced-motion:no-preference){.cm-clk.run[data-lv="crit"]{animation:cmclkp 1s infinite}@keyframes cmclkp{50%{opacity:.6}}}
+.cm-tm{flex:none;min-width:64px;text-align:center;padding:6px 10px;border-radius:9px;background:var(--bg);color:var(--mut);font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
+.cm-tm.on{background:var(--ink);color:var(--bg)}
+.cm-tm.on[data-lv="low"]{background:#f5a524;color:#111}
+.cm-tm.on[data-lv="crit"]{background:var(--rec);color:#fff}
+
+/* ---------- Layar sebelum main (Info room / Teman) ---------- */
+.cm-pre .cm-pane-pre{overflow-y:auto;scrollbar-width:thin;gap:14px;height:auto;max-height:440px}
+@media(min-width:980px){.cm-pre .cm-pane-pre{max-height:min(560px,70vh);min-height:320px}}
+.cm-pre-sec{display:flex;flex-direction:column;gap:8px}
+.cm-pre-sec h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.cm-pre .cm-colorpick{margin:0}
+.cm-pre .cm-joinrow{margin:0}
+.cm-pre .cm-room{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+.cm-pre .cm-room .cm-room-code{justify-content:center}
+.cm-fr{display:flex;align-items:center;gap:10px;min-width:0}
+.cm-fr-m{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.cm-fr-m b,.cm-fr-m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-fr-m small{font-size:11.5px;color:var(--mut)}
+.cm-fr .gm-btn,.cm-fr .gm-ghost{flex:none;padding:7px 12px;font-size:12.5px}
+.cm-fr .cm-pres{display:inline-block;vertical-align:1px}
+.cm-pre .cm-turnchip .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mut);vertical-align:1px}
+.cm-pre .cm-row{flex-wrap:wrap}
+/* foto profil di baris pemain / teman / daftar permainan */
+.cm-pl-av,.cm-row-av{overflow:hidden}
+.cm-pl-av img,.cm-row-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+
+/* ===== animasi hasil permainan: menang / kalah / seri (hero di modal + lapisan #cm-fx di body) =====
+   Keadaan dasar = keadaan akhir; keyframes hanya mengatur "dari" -> aman kalau animasi dimatikan (reduced motion / .still). */
+.cm-rhero{position:relative;width:110px;height:84px;margin:0 auto 12px;display:grid;place-items:center}
+.cm-rhero>*{grid-area:1/1}
+
+/* MENANG: piala muncul memantul + cincin emas + kilau + teks bercahaya */
+.cm-rhero.win svg{width:68px;height:68px;filter:drop-shadow(0 6px 16px rgba(245,197,66,.5));transform-origin:50% 92%;animation:rwpop .95s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes rwpop{0%{transform:scale(.15) rotate(-20deg);opacity:0}55%{transform:scale(1.24) rotate(9deg);opacity:1}76%{transform:scale(.94) rotate(-4deg)}100%{transform:none}}
+.rw-ring{width:68px;height:68px;border-radius:50%;box-shadow:0 0 0 2px rgba(245,197,66,.7);opacity:0;animation:rwring 1.5s .3s ease-out 2}
+.rw-ring.r2{animation-delay:.75s}
+@keyframes rwring{0%{transform:scale(.55);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+.cm-rhero .sp{position:absolute;left:50%;top:50%;margin:-8px 0 0 -8px;font-style:normal;font-size:16px;line-height:16px;color:#ffe08a;opacity:0;translate:var(--x) var(--y);animation:rwsp 1.5s var(--d,.6s) ease-out 2}
+@keyframes rwsp{0%{opacity:0;scale:.2}30%{opacity:1;scale:1.25}62%{opacity:.85;scale:.8}100%{opacity:0;scale:.3}}
+.cm-rmod.res-win:not(.still) .cm-res-top h3 span{animation:rwglow 1.8s .45s ease-out both}
+@keyframes rwglow{0%{transform:scale(.8);opacity:0}30%{transform:scale(1.08);opacity:1;text-shadow:0 0 18px rgba(245,197,66,.85)}100%{transform:none;text-shadow:0 0 0 rgba(245,197,66,0)}}
+.cm-rmod.res-win{box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(245,197,66,.25),0 0 46px -8px rgba(245,197,66,.35)}
+
+/* KALAH: raja goyang lalu tumbang + debu + modal bergetar + vinyet merah */
+.cm-rhero.lose svg{width:60px;height:60px;color:#d6d4cf}
+.rl-king{display:block;justify-self:center;align-self:end;width:60px;height:60px;transform-origin:50% 100%;transform:translate(-27px,0) rotate(86deg);animation:rlfall 1.5s .3s linear both}
+@keyframes rlfall{
+  0%{transform:none}10%{transform:rotate(-5deg)}20%{transform:rotate(4deg)}30%{transform:rotate(-3deg)}40%{transform:rotate(0);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  74%{transform:translate(-27px,0) rotate(91deg);animation-timing-function:ease-out}86%{transform:translate(-27px,0) rotate(82deg);animation-timing-function:ease-in-out}100%{transform:translate(-27px,0) rotate(86deg)}}
+.rl-dust{align-self:end;justify-self:center;position:relative;width:90px;height:14px;margin-left:30px}
+.rl-dust i{position:absolute;bottom:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:rgba(206,204,199,.5);opacity:0;animation:rldust .9s 1.4s ease-out both}
+.rl-dust i:nth-child(1){--dx:-30px}.rl-dust i:nth-child(2){--dx:4px;animation-delay:1.46s}.rl-dust i:nth-child(3){--dx:34px;animation-delay:1.52s}
+@keyframes rldust{0%{opacity:.75;transform:translate(0,0) scale(.3)}100%{opacity:0;transform:translate(var(--dx),-18px) scale(1.7)}}
+.cm-rmod.res-lose:not(.still){animation:cmin .3s cubic-bezier(.2,.9,.3,1.2),cmshake .42s 1.45s}
+@keyframes cmshake{15%{transform:translateX(-7px)}30%{transform:translateX(6px)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+.cm-rmod.res-lose:not(.still) .cm-res-top h3 span{animation:rlt 1.2s .2s ease-out both}
+@keyframes rlt{from{opacity:0;transform:translateY(-8px)}}
+
+/* SERI: dua sisi (putih & hitam) bertemu di tengah, lencana ½ muncul, lalu riak lembut */
+.cm-rhero.draw .rd-d{width:46px;height:46px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.rd-d.l{background:#eeeed2;transform:translateX(-15px);animation:rdl 1s .1s cubic-bezier(.2,.9,.3,1) both}
+.rd-d.d{background:#403e3b;box-shadow:inset 0 0 0 2px #6b6965,0 4px 12px rgba(0,0,0,.35);transform:translateX(15px);animation:rdr 1s .1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rdl{from{transform:translateX(-86px) scale(.8);opacity:0}}
+@keyframes rdr{from{transform:translateX(86px) scale(.8);opacity:0}}
+.rd-half{z-index:2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#262522;color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 2px rgba(255,255,255,.2);animation:rdhalf .55s 1s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes rdhalf{from{transform:scale(0);opacity:0}}
+.rd-ring{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px rgba(190,205,232,.6);opacity:0;animation:rwring 1.5s 1.05s ease-out 2}
+.cm-rmod.res-draw:not(.still) .cm-res-top h3 span{animation:rlt 1s .3s ease-out both}
+
+/* lapisan layar penuh di <body>: konfeti (menang), kilau emas (menang), vinyet merah (kalah), riak lembut (seri) */
+.cm-fx{position:fixed;inset:0;z-index:130;pointer-events:none;overflow:hidden}
+.cm-fx::before{content:"";position:absolute;inset:0;opacity:0}
+.cm-fx.win::before{background:radial-gradient(circle at 50% 38%,rgba(245,197,66,.3),transparent 62%);animation:cmfl 1.8s ease-out}
+.cm-fx.lose::before{background:radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(170,30,30,.5) 100%);animation:cmfl 2.4s 1.3s ease-in-out}
+.cm-fx.draw::before{background:radial-gradient(circle at 50% 40%,rgba(190,205,232,.22),transparent 60%);animation:cmfl 2s .9s ease-in-out}
+@keyframes cmfl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.cm-fx i{position:absolute;top:-18px;left:var(--x);width:var(--s);height:calc(var(--s) * 1.6);background:var(--c);border-radius:2px;opacity:0;animation:cmfall var(--t) var(--d) cubic-bezier(.3,.1,.5,1) forwards}
+@keyframes cmfall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--w),108vh,0) rotate(var(--r))}}
+
+@media(prefers-reduced-motion:reduce){
+  .cm-rhero,.cm-rhero *,.cm-rmod h3 span{animation:none!important}
+  .cm-rmod.res-lose:not(.still){animation:none!important}
+  .cm-fx{display:none}
+}
+
+/* ===== skak: raja yang sedang diskak bergoyang gemetar (Multiplayer + Catur vs AI + replay; kelas .ch-chk dipasang chessmp.js / games.js) =====
+   Pola: goyang cepat di awal tiap siklus, lalu diam sebentar, ulang terus selama raja masih diskak. Sengaja tidak jalan saat bidak dipilih (animasi angkat) atau papan sedang beranimasi. */
+.ch-sq.ch-chk:not(.ch-sel):not(.ch-lift) .ch-p{transform-origin:50% 88%;animation:chkwig 1.6s ease-in-out infinite}
+@keyframes chkwig{
+  0%,42%,100%{transform:none}
+  4%{transform:rotate(-10deg) translateX(-1px)}9%{transform:rotate(9deg) translateX(1px)}14%{transform:rotate(-8deg)}19%{transform:rotate(7deg)}
+  24%{transform:rotate(-5deg)}29%{transform:rotate(4deg)}34%{transform:rotate(-2deg)}38%{transform:rotate(1deg)}}
+.ch-board.ch-anim .ch-sq.ch-chk .ch-p{animation:none}
+@media(prefers-reduced-motion:reduce){.ch-sq.ch-chk .ch-p{animation:none!important}}

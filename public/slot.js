@@ -907,7 +907,7 @@ function remindMaybe(force) {
 
 /* ---------- Isi ulang: label hitung menang terbaru (hanya mode Demo — mode Paid pakai tombol Chip) ---------- */
 setInterval(() => {
-  if (!on || busy || bonusPh || !st || !cfg || paid() || !host().querySelector('.sl-refill')) return;
+  if (document.hidden || !on || busy || bonusPh || !st || !cfg || paid() || !host().querySelector('.sl-refill')) return;
   if ((st.bal || 0) >= cfg.bets[0]) return;
   const left = Math.max(0, Math.ceil(((st.refillAt || 0) - Date.now()) / 60e3));
   const btn = host().querySelector('.sl-refill');

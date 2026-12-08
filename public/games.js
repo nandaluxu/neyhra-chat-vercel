@@ -19,9 +19,9 @@ const SVG = {
   guess: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></svg>',
   pic: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>',
   chess: '<svg viewBox="0 0 24 24"><circle cx="12" cy="6.8" r="3.1"/><path d="M9.8 9.4C8.5 10.4 7.6 12 7.6 13.8c0 1.2.4 2.3 1.1 3.2l-1.5 2.5c-.2.4.1.9.5.9h8.6c.4 0 .7-.5.5-.9l-1.5-2.5c.7-.9 1.1-2 1.1-3.2 0-1.8-.9-3.4-2.2-4.4"/><path d="M5.5 21.5h13"/></svg>',
-  cmp: '<svg viewBox="0 0 24 24"><circle cx="7.5" cy="7.6" r="2.5"/><path d="M5.9 10.2c-1 .8-1.7 2.1-1.7 3.5 0 .9.3 1.8.8 2.5l-1.1 1.9c-.2.3 0 .7.4.7h6.4M16.5 12.1a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6z"/><path d="M14.9 12.5c-.9.7-1.4 1.8-1.4 3 0 .8.2 1.5.7 2.1l-1 1.7c-.1.3.1.6.4.6h5.8c.3 0 .5-.3.4-.6l-1-1.7c.4-.6.7-1.3.7-2.1 0-1.2-.5-2.3-1.4-3"/><path d="M3.5 21.5h17"/></svg>',
   slot: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M6.5 9.5h3M6.5 12.5h3M6.5 15.5h3"/><circle cx="15.5" cy="10" r="1.6"/><circle cx="15.5" cy="15" r="1.6"/><path d="M6 19v1.8M18 19v1.8"/></svg>',
   g2048: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M14 17h6M17 14v6"/></svg>',
+  bb: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6" stroke-dasharray="2.4 2.4"/></svg>',
   ws: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5"/></svg>',
   soon: '<svg viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 00-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 003 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 019.83 16h4.34a2 2 0 011.41.59L17 18c.5.5 1 1 2 1a3 3 0 003-3c0-1.55-.6-6.58-.68-7.26A4 4 0 0017.32 5z"/></svg>'
 };
@@ -30,10 +30,10 @@ const GAMES = [
   { id: 'guess', no: '01', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.guess, title: 'Tebak Angka', desc: 'Tebak angka rahasia 1-100 dalam 7 kali tebakan. Makin cepat, makin banyak coin.' },
   { id: 'pic', no: '02', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.pic, title: 'Tebak Gambar', desc: 'Tebak kata atau ungkapan dari gambar teka-teki. Makin sedikit salah, makin banyak coin.' },
   { id: 'chess', no: '03', cat: 'papan', kind: 'Papan · vs AI', ready: true, icon: SVG.chess, title: 'Catur', desc: 'Lawan AI catur: mudah, sedang, atau sulit. Aturan lengkap: rokade, en passant, promosi.' },
-  { id: 'chessmp', no: '04', cat: 'papan', kind: 'Papan · PvP', ready: true, icon: SVG.cmp, title: 'Catur Multiplayer', desc: 'Lawan teman lewat kode ruangan: sinkron real-time, analisis langkah, statistik, dan replay.' },
-  { id: 'slot', no: '05', cat: 'arcade', kind: 'Arcade', ready: true, icon: SVG.slot, title: 'Fruit Slot', desc: 'Slot buah arcade 3x3: combo x7 membuka Bonus Session. Mode Demo gratis pakai virtual point, mode Paid beneran bayar pakai Chip.' },
-  { id: 'g2048', no: '06', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.g2048, title: '2048', desc: 'Geser dan gabungkan tile sampai 2048. Tiap tile target yang tercapai memberi coin.' },
-  { id: 'ws', no: '07', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.ws, title: 'Word Search', desc: 'Cari semua kata tersembunyi di papan huruf secepat mungkin. Makin cepat selesai, makin besar coinnya.' },
+  { id: 'slot', no: '04', cat: 'arcade', kind: 'Arcade', ready: true, icon: SVG.slot, title: 'Fruit Slot', desc: 'Slot buah arcade 3x3: combo x7 membuka Bonus Session. Mode Demo gratis pakai virtual point, mode Paid beneran bayar pakai Chip.' },
+  { id: 'g2048', no: '05', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.g2048, title: '2048', desc: 'Geser dan gabungkan tile sampai 2048. Tiap tile target yang tercapai memberi coin.' },
+  { id: 'ws', no: '06', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.ws, title: 'Word Search', desc: 'Cari semua kata tersembunyi di papan huruf secepat mungkin. Makin cepat selesai, makin besar coinnya.' },
+  { id: 'bb', no: '07', cat: 'puzzle', kind: 'Puzzle', ready: true, icon: SVG.bb, title: 'Block Blast', desc: 'Seret balok ke papan 8x8 dan penuhi baris atau kolom supaya terhapus. Makin tinggi skor, makin banyak coin.' },
   { id: 'soon', no: '··', cat: 'all', kind: 'Soon', ready: false, icon: SVG.soon, title: 'Segera hadir', desc: 'Minigame lain lagi disiapkan.' }
 ];
 
@@ -43,6 +43,12 @@ let cs = null;            // keadaan Catur dari server { cfg, daily, game, coins
 let csFail = '';
 let chSel = -1;           // kotak catur yang sedang dipilih
 let chPromo = null;       // { from, to } -> menunggu pilihan bidak promosi
+let chTab = 'moves';       // tab panel kanan Catur vs AI: 'moves' | 'info'
+const CH_THEMES = ['kayu', 'hijau', 'biru', 'abu'];
+const chTheme = () => { const t = store.get('cm_bt'); return CH_THEMES.includes(t) ? t : 'hijau'; };
+const CHI = { list: '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>', info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  first: '<svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M7 5v14"/></svg>', prev: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>', last: '<svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M17 5v14"/></svg>',
+  flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h13l-2.5 4L18 12H5"/></svg>', pal: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="9" height="9"/><rect x="12" y="12" width="9" height="9"/></svg>' };
 let chArm = 0;            // konfirmasi dua-tap tombol menyerah
 let chRes = null;         // modal hasil Catur vs AI { key, open, still, rv, rp, loading } (UI bersama dengan chessmp.js)
 let screen = 'hub';       // 'hub' | id game
@@ -218,6 +224,7 @@ const CH_END = { mate: 'skakmat', stale: 'pat (tidak ada langkah sah, tidak skak
 
 function chessScreen() {
   const back = '<button class="gm-back" type="button" data-act="hub">' + SVG.back + 'Semua game</button>';
+  if (chBoot) return back + '<div class="gm-panel"><h2>Catur</h2><p class="gm-hint">Memulai permainan…</p></div>';
   if (!cs) return back + '<div class="gm-panel"><h2>Catur</h2><p class="gm-hint">' + esc(csFail || 'Memuat…') + '</p>' +
     (csFail ? '<button class="gm-btn full" type="button" data-act="open" data-g="chess">Coba lagi</button>' : '') + '</div>';
   const g = cs.game, d = cs.daily, lv = cs.cfg.levels;
@@ -259,11 +266,11 @@ function chessScreen() {
     if (vl && (vl.f === i || vl.t === i)) cls.push('ch-last');
     if (vp == null && chSel === i) cls.push('ch-sel');
     if (vp == null && g.check === i) cls.push('ch-chk');
-    const tos = vp == null && chSel >= 0 && g.moves && g.moves[chSel] || [];
+    const tos = vp == null && chSel >= 0 ? chTos(g, chSel) : [];
     if (tos.includes(i)) cls.push(p !== '.' ? 'ch-cap' : 'ch-dot');
-    if (vp == null && yourTurn && chMine(i, g)) cls.push('ch-mine'); // bidakmu yang bisa jalan: boleh diseret (touch-action:none hanya di kotak ini, sisanya tetap bisa scroll)
+    if (vp == null && (yourTurn || chPre(g)) && chMine(i, g)) cls.push('ch-mine'); // bidakmu yang bisa jalan: boleh diseret (touch-action:none hanya di kotak ini, sisanya tetap bisa scroll)
     const name = p !== '.' ? CH_NAME[p.toLowerCase()] + ' ' + (chIsW(p) ? 'putih' : 'hitam') : 'kosong';
-    board += '<button type="button" class="' + cls.join(' ') + '" data-act="csq" data-i="' + i + '" aria-label="' + sq2name(i) + ', ' + name + '"' + (yourTurn && vp == null ? '' : ' disabled') + '>' +
+    board += '<button type="button" class="' + cls.join(' ') + '" data-act="csq" data-i="' + i + '" aria-label="' + sq2name(i) + ', ' + name + '"' + ((yourTurn || chPre(g)) && vp == null ? '' : ' disabled') + '>' +
       ((i & 7) === 0 ? '<i class="ch-co r" aria-hidden="true">' + (8 - (i >> 3)) + '</i>' : '') + ((i >> 3) === 7 ? '<i class="ch-co f" aria-hidden="true">' + 'abcdefgh'[i & 7] + '</i>' : '') +
       (p !== '.' ? '<span class="ch-p ' + (chIsW(p) ? 'ch-w' : 'ch-b') + '" aria-hidden="true">' + CH_G[p.toLowerCase()] + '</span>' : '') + '</button>';
   }
@@ -316,12 +323,26 @@ function chessScreen() {
     ['Q', 'R', 'B', 'N'].map(x => '<button type="button" class="ch-pr" data-act="cpromo" data-p="' + x + '" aria-label="Promosi ' + CH_NAME[x.toLowerCase()] + '">' + CH_G[x.toLowerCase()] + '</button>').join('') +
     '<button type="button" class="ch-prx" data-act="cancelpromo">Batal</button></div>' : '';
 
+  const nb = (v, ic, lab, dis) => '<button class="cm-nb" type="button" data-act="cstep" data-v="' + v + '" aria-label="' + lab + '"' + (dis ? ' disabled' : '') + '>' + ic + '</button>';
+  const cur = vp == null ? g.ply : vp;
+  const navRow = '<div class="cm-nav">' + nb('first', CHI.first, 'Awal', !tracked || cur <= 0) + nb('prev', CHI.prev, 'Langkah sebelumnya', !tracked || cur <= 0) +
+    nb('next', CHI.next, 'Langkah berikutnya', !tracked || vp == null) + nb('live', CHI.last, 'Posisi terkini', !tracked || vp == null) + '</div>';
+  const sndB = window.CHSFX ? '<button class="cm-ab" type="button" data-act="csnd" aria-pressed="' + CHSFX.on() + '" aria-label="' + (CHSFX.on() ? 'Matikan suara' : 'Nyalakan suara') + '">' + CHSFX.icon(CHSFX.on()) + '<span>Suara</span></button>' : '';
+  const acts2 = '<div class="cm-acts2">' + (g.active ? '<button class="cm-ab' + (chArm ? ' arm' : '') + '" type="button" data-act="cresign">' + CHI.flag + '<span>' + (chArm ? 'Tap lagi' : 'Menyerah') + '</span></button>' : '') +
+    '<button class="cm-ab" type="button" data-act="ctheme" aria-label="Ganti tema papan">' + CHI.pal + '<span>' + esc(chTheme()) + '</span></button>' + sndB + '</div>';
+  const tabs = '<div class="cm-tabs" role="tablist">' +
+    '<button type="button" role="tab" class="cm-tab' + (chTab === 'moves' ? ' on' : '') + '" aria-selected="' + (chTab === 'moves') + '" data-act="ctab" data-t="moves">' + CHI.list + '<span>Langkah</span></button>' +
+    '<button type="button" role="tab" class="cm-tab' + (chTab === 'info' ? ' on' : '') + '" aria-selected="' + (chTab === 'info') + '" data-act="ctab" data-t="info">' + CHI.info + '<span>Info</span></button></div>';
+  const paneMoves = '<div class="cm-pane cm-pane-moves"' + (chTab === 'moves' ? '' : ' hidden') + ' role="tabpanel">' + (pairs.length ? '<div class="ch-hist">' + pairs.join('') + '</div>' : '<p class="gm-cap cm-nomv">Belum ada langkah.<br>Putih melangkah lebih dulu.</p>') + hview + '</div>';
+  const paneInfo = '<div class="cm-pane cm-pane-info"' + (chTab === 'info' ? '' : ' hidden') + ' role="tabpanel"><p class="gm-cap">' + lvChip(cs && cs.mul) + ' Menang +' + nf.format(lv[String(g.level)].prize) + ' coin (seri 40%). Maksimal ' + d.cap + ' kemenangan berhadiah per hari (sekarang ' + d.wins + '/' + d.cap + ').</p></div>';
+  // HP: panel samping disembunyikan, dibuka lewat tombol dock (public/chesstray.js + chessfit.css); di layar lebar dock tidak tampil
+  const dockSt = g.result ? 'Permainan selesai' : msg[0] ? esc(msg[0]) : vp != null ? 'Melihat langkah lama' : g.hist.length ? 'Terakhir: <b>' + esc(g.hist[g.hist.length - 1]) + '</b>' : 'Putih melangkah lebih dulu';
+  const dock = '<div class="ch-dock"><span class="ch-dock-st" aria-hidden="true">' + dockSt + '</span>' +
+    '<button type="button" class="ch-dock-btn" data-tray aria-expanded="false" aria-label="Buka atau tutup panel langkah dan menu">' + CHI.list + '<span class="on-closed">Langkah &amp; menu</span><span class="on-open">Tutup</span></button></div>';
   return back + '<div class="ch-stage"><div class="ch-main">' +
-    strip(false) + (oc ? '<div class="ch-say" id="chsay" aria-live="polite">' + chSayInner() + '</div>' : '') + board + strip(true) + hview + msgEl + promo +
-    (g.active ? '<div class="ch-acts">' + snd + histNav + '<button class="gm-ghost" type="button" data-act="cresign"' + (chArm ? ' data-arm="1"' : '') + '>' + (chArm ? 'Tap lagi: menyerah' : 'Menyerah') + '</button></div>' : (histNav || snd ? '<div class="ch-acts">' + snd + histNav + '</div>' : '')) +
-    result + '</div>' +
-    '<div class="ch-side"><div class="gm-info"><h3>Langkah (' + g.hist.length + ')</h3>' + (pairs.length ? '<div class="ch-hist">' + pairs.join('') + '</div>' : '<p class="gm-cap">Belum ada langkah.</p>') +
-    '<p class="gm-cap">' + lvChip(cs && cs.mul) + ' Menang +' + nf.format(lv[String(g.level)].prize) + ' coin (seri 40%). Maksimal ' + d.cap + ' kemenangan berhadiah per hari (sekarang ' + d.wins + '/' + d.cap + ').</p></div></div></div>' + chResultHtml(g, d);
+    strip(false) + board + strip(true) + promo + dock + '</div>' +
+    '<div class="ch-side"><div class="cm-panel">' + tabs + paneMoves + paneInfo +
+    '<div class="cm-foot">' + (oc ? '<div class="ch-say" id="chsay" aria-live="polite">' + chSayInner() + '</div>' : '') + msgEl + navRow + acts2 + result + '</div></div></div></div>' + chResultHtml(g, d);
 }
 
 /* ---------- Catur vs AI: modal hasil + Game Review (komponen UI dari public/chessmp.js) ---------- */
@@ -365,19 +386,35 @@ function chOpenReview() {
 }
 const sq2name = i => 'abcdefgh'[i & 7] + (8 - (i >> 3));
 
+/* ---------- Mode panggung (stage): game keluar dari kerangka aplikasi ----------
+   Selama satu game terbuka (screen bukan 'hub'), #games memenuhi seluruh layar (rail/bottom-bar
+   aplikasi tertutup): tiap game punya ruang & suasana sendiri (#games[data-stage=...] di games.css),
+   tombol kembali game jadi toolbar panggung. Keluar: tombol "Semua game", tombol back browser, atau Esc.
+   Hanya di aplikasi utama: halaman Catur sendiri (chess.html, CHESS_STANDALONE) sudah punya layout layar penuhnya sendiri. */
+const gamesEl = $('games');
+function stageSync() {
+  const on = active() && !window.CHESS_STANDALONE && screen !== 'hub';
+  app.classList.toggle('gm-full', on);
+  if (on) gamesEl.dataset.stage = screen; else delete gamesEl.dataset.stage;
+}
+
 function render() {
   if (chDrag) chDragEnd();                                                    // papan digambar ulang: drag yang sedang jalan tidak valid lagi
   if (screen !== 'chess') chVoiceStop();
+  stageSync();
   $('games').classList.toggle('ch-ingame', screen === 'chess' && !intro && !!(cs && cs.game)); // HP: header Minigame disembunyikan selagi bermain (chessmp.js mengatur milik Multiplayer)
   if (!ready && !aOn) { body.innerHTML = empty('Memuat…'); return; }
   if (!aOn) { body.innerHTML = empty('Minigame belum tersedia', 'Fitur akun belum aktif di server ini, jadi coin hasil main belum bisa disimpan.'); return; }
   if (!atok) { body.innerHTML = empty('Masuk dulu ya', 'Coin hasil main tersimpan di akunmu, jadi kamu perlu masuk atau daftar dulu.', '<button class="gm-btn" type="button" data-act="login">Masuk / Daftar</button>'); return; }
   if (screen === 'slot' && window.SLOT) { SLOT.render(body); return; } // Fruit Slot punya keadaan & pemuatan sendiri (public/slot.js)
   if (screen === 'ws' && window.WSRCH) { WSRCH.render(body); return; } // Word Search punya keadaan & pemuatan sendiri (public/wordsearch.js)
+  if (screen === 'bb' && window.BLOCKBLAST) { BLOCKBLAST.render(body); return; } // Block Blast punya keadaan & pemuatan sendiri (public/blockblast.js)
   if (screen === 'g2048' && window.G2048) { G2048.render(body); return; } // 2048 punya keadaan & pemuatan sendiri (public/g2048.js)
   if (screen === 'chessmp' && window.CHMP) { CHMP.render(body); return; } // Catur Multiplayer punya keadaan & polling sendiri (public/chessmp.js)
   if (!st) { body.innerHTML = failed ? empty('Gagal memuat', failed, '<button class="gm-btn" type="button" data-act="retry">Coba lagi</button>') : empty('Memuat…'); return; }
   body.innerHTML = screen === 'guess' ? guessScreen() : screen === 'pic' ? picScreen() : screen === 'chess' ? chessScreen() : hub();
+  body.dataset.bt = chTheme();
+  if (screen === 'chess') { const h = body.querySelector('.ch-hist'); if (h) { const on = h.querySelector('.ch-mvb.on'); h.scrollTop = on ? Math.max(0, on.offsetTop - h.clientHeight / 2) : h.scrollHeight; } }
   if (chHold) { chHold.remove(); chHold = null; }                             // ghost bidak yang ditahan di kotak tujuan sampai papan baru tampil
   if (chPlan) { const p = chPlan; chPlan = null; if (screen === 'chess' && body.querySelector('.ch-board')) chPlay(p); } // animasi langkah (dibuat di cmove)
   if (screen === 'chess' && chCn()) chCn().attach();                           // render mengganti seluruh papan: pasang lagi indikator langkah yang masih aktif (Live Move Analysis)
@@ -387,26 +424,148 @@ function render() {
   else if (screen === 'guess' && $('gmin') && active()) $('gmin').focus({ preventScroll: true });
 }
 
-/* ---------- Server ---------- */
+/* ---------- Server ----------
+   Tiap keadaan game (Tebak Angka st / Tebak Gambar ps / Catur cs) disalin ke GCACHE
+   (kunci ikut akun): masuk lagi ke tab Minigame saat jaringan lambat -> daftar & saldo
+   langsung tampil dari salinan, lalu disegarkan ke belakang; jaringan mati -> tetap bisa dilihat. */
+const gk = n => { let h = 0; const t = atok || 'guest'; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return 'gm-' + n + '-' + h.toString(36); };
+const GC = window.GCACHE || { get: () => null, set: () => {}, clear: () => {} }; // chess.html tidak punya GCACHE (hanya index.html): tanpa cache di sana
 const nqToast = r => { if (!r || !Array.isArray(r.nq)) return; if (window.LEVEL) { LEVEL.nq(r.nq); LEVEL.rest(r.nq).forEach((t, i) => setTimeout(() => toast(t), 500 + i * 2300)); } else r.nq.forEach((t, i) => setTimeout(() => toast(t), 500 + i * 2300)); }; // misi selesai / piala baru (lib/quests.js)
 async function call(path, data) {
   const r = await aApi(path, data);
-  if (r && r.ok) { st = r; failed = ''; saveWallet(r); nqToast(r); return true; }
+  if (r && r.ok) { st = r; failed = ''; GC.set(gk('st'), r); saveWallet(r); nqToast(r); return true; }
   return false;
 }
 let picFail = '';
 async function callP(path, data) {
   const r = await aApi(path, data);
-  if (r && r.ok) { ps = r; picFail = ''; saveWallet(r); nqToast(r); return true; }
+  if (r && r.ok) { ps = r; picFail = ''; GC.set(gk('ps'), r); saveWallet(r); nqToast(r); return true; }
   return false;
 }
 async function fetchPic() {
   try { if (!(await callP('pic'))) picFail = 'Gagal memuat Tebak Gambar.'; }
   catch (e) { picFail = e && e.status === 401 ? '' : (e && e.message) || 'Tidak bisa terhubung ke server.'; }
 }
+/* ---------- Catur vs AI: dijalankan LOKAL (tanpa request per langkah) ----------
+   Dulu tiap langkah = 1 POST /chess/move (+ /chess/say) yang di server memakan beberapa operasi MongoDB lalu menghitung AI — itu sumber lag.
+   Sekarang aturan + AI jalan di browser (public/chesscore.js; AI di Web Worker public/chesscore-worker.js). Server hanya dipakai untuk:
+     /chess/start   membuat permainan (kuota harian, gid)         -> 1 request per permainan
+     /chess/save    simpan daftar langkah tiap ~4 langkah + saat tab disembunyikan (supaya bisa lanjut di perangkat lain)
+     /chess/finish  hasil akhir -> server MEMUTAR ULANG semua langkah (validasi) lalu memberi hadiah
+     /chess/say     hanya saat lawan karakter memang mau bicara (peluangnya disaring di sini lewat shouldSay)
+   Catatan lokal permainan aktif juga disimpan di localStorage (`chl1`): muat ulang halaman tidak kehilangan langkah yang belum sempat di-save.
+   Kalau chesscore.js gagal dimuat, semuanya jatuh ke jalur lama (/chess/move di server). */
+let CORE = null, corePromise = null;
+const chCoreP = () => corePromise || (corePromise = import('/chesscore.js?v=1').then(m => (CORE = m)).catch(() => { corePromise = null; return null; }));
+const CH_LV_DEF = { 1: { depth: 1, rand: 0.35, near: 30 }, 2: { depth: 2, rand: 0.08, near: 12 }, 3: { depth: 3, rand: 0, near: 0 } };
+const chLvCfg = lv => { const c = cs && cs.cfg && cs.cfg.levels && cs.cfg.levels[lv]; return c && c.depth != null ? c : (CH_LV_DEF[lv] || CH_LV_DEF[2]); };
+let CHL = null;           // permainan lokal { gid, level, opp, moves:[[dari,ke,promo]], savedPly, snap, fin, saving }
+let chLastSay = null;     // { ply, diff } ocehan terakhir yang tampil — masukan shouldSay lokal
+let chFinP = null;        // janji /chess/finish yang sedang jalan (cmove menunggunya sebelum membuka hasil)
+const CHL_KEY = 'chl1';
+const chlPersist = () => { try { if (CHL) localStorage.setItem(CHL_KEY, JSON.stringify({ gid: CHL.gid, level: CHL.level, opp: CHL.opp, moves: CHL.moves, savedPly: CHL.savedPly, fin: CHL.fin || 0 })); else localStorage.removeItem(CHL_KEY); } catch {} };
+const chlLoad = () => { try { const o = JSON.parse(localStorage.getItem(CHL_KEY) || 'null'); return o && Array.isArray(o.moves) && typeof o.gid === 'string' ? o : null; } catch { return null; } };
+function chlApply(L, rp) {   // ringkasan posisi terkini (L.snap) + tampilan bentuk server (sama dengan gameView di lib/chess.js)
+  const st = rp.st, mine = !rp.done && st.t === 'w', moves = {};
+  if (mine) for (const m of CORE.legal(st)) (moves[m.f] ??= []).push(m.t);
+  L.snap = { b: st.b.join(''), hist: rp.hist, capsW: rp.capsW, capsB: rp.capsB, done: rp.done, ply: rp.ply };
+  return { gid: L.gid, active: !rp.done, level: L.level, turn: st.t, board: L.snap.b, moves: mine ? moves : null, opp: L.opp || '', say: '', ply: rp.ply, last: rp.lastMove,
+    hist: rp.hist.slice(-60), capsW: rp.capsW, capsB: rp.capsB, check: mine && CORE.inCheck(st.b, true) ? CORE.kingSq(st.b, true) : -1,
+    ...(rp.done ? { result: { won: rp.won, reason: rp.reason }, reward: 0 } : { mv: L.moves }) };
+}
+function chlSnap(L) { if (!L.snap && CORE) { const rp = CORE.replayMoves(L.moves); if (rp) chlApply(L, rp); } return L.snap || null; }
+// AI di Web Worker (jatuh ke thread utama kalau worker modul tidak didukung / macet)
+let chWk = null, chWkId = 0; const chWkPend = new Map();
+function chWkGet() {
+  if (chWk) return chWk;
+  const w = new Worker('/chesscore-worker.js?v=1', { type: 'module' });
+  w.onmessage = e => { const f = chWkPend.get(e.data.id); if (f) { chWkPend.delete(e.data.id); f(e.data.m); } };
+  w.onerror = () => { const all = [...chWkPend.values()]; chWkPend.clear(); if (chWk === w) chWk = null; try { w.terminate(); } catch {} all.forEach(f => f(undefined)); };
+  return (chWk = w);
+}
+function chAi(st, L) {
+  return new Promise(res => {
+    const fb = () => { try { res(CORE.aiMove(st, L)); } catch { res(null); } };
+    let w; try { w = chWkGet(); } catch { return fb(); }
+    const id = ++chWkId, t = setTimeout(() => { chWkPend.delete(id); fb(); }, 8000);
+    chWkPend.set(id, m => { clearTimeout(t); if (m === undefined) fb(); else res(m); });
+    try { w.postMessage({ id, st, L }); } catch { chWkPend.delete(id); clearTimeout(t); fb(); }
+  });
+}
+async function localMove(from, to, promo) {
+  const L = CHL, pr = promo ? String(promo).toUpperCase() : '';
+  const rp0 = CORE.replayMoves(L.moves);
+  const m = rp0 && !rp0.done && rp0.st.t === 'w' && CORE.legal(rp0.st).find(x => x.f === from && x.t === to && (x.pr ? x.pr === (pr || 'Q') : !x.pr));
+  if (!m) { const e = new Error('Langkah itu tidak boleh.'); e.status = 400; throw e; }
+  const mv1 = L.moves.concat([[from, to, m.pr || '']]), rp1 = CORE.replayMoves(mv1);
+  let mvs = mv1, rp = rp1, aiNote = '';
+  if (!rp1.done) {
+    const am = await chAi(rp1.st, chLvCfg(L.level));
+    if (am) { aiNote = CORE.note(rp1.st, am); mvs = mv1.concat([[am.f, am.t, am.pr || '']]); rp = CORE.replayMoves(mvs); }
+  }
+  L.moves = mvs; chlPersist();
+  const pre = cs && cs.game, view = chlApply(L, rp);
+  view.say = pre && pre.say || '';
+  cs = { ...cs, game: view, aiNote };
+  if (rp.done) { L.fin = 1; chlPersist(); chFinP = chlFinish(L, view); }
+  else if (mvs.length - (L.savedPly || 0) >= 8) chlSave();
+  return true;
+}
+async function chlFinish(L, fin) {   // hasil akhir -> server memutar ulang semua langkah lalu memberi hadiah
+  try {
+    const r = await aApi('chess/finish', { gid: L.gid, moves: L.moves });
+    if (r && r.ok) {
+      if (r.game && fin) fin.reward = r.game.reward || 0;
+      if (cs) { if (r.daily) cs.daily = r.daily; cs.coins = r.coins; cs.gems = r.gems; if (r.mul) cs.mul = r.mul; }
+      saveWallet(r); nqToast(r);
+      if (CHL === L) { CHL = null; chlPersist(); }
+      return true;
+    }
+  } catch (e) {
+    if (e && (e.status === 400 || e.status === 409)) { if (CHL === L) { CHL = null; chlPersist(); } if (fin) fin.reward = 0; return false; } // ditolak server: tidak akan berhasil kalau diulang
+    // jaringan/server bermasalah: catatan lokal (fin:1) dibiarkan dan dicoba lagi saat layar Catur dibuka
+  }
+  return false;
+}
+function chlSave(keepalive) {
+  const L = CHL; if (!L || L.fin || L.saving || L.moves.length <= (L.savedPly || 0)) return;
+  const n = L.moves.length, payload = { gid: L.gid, moves: L.moves };
+  if (keepalive) { // tab ditutup/disembunyikan: fetch keepalive tetap terkirim
+    try { if (typeof atok === 'string' && atok) fetch('/api/auth/chess/save', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + atok }, body: JSON.stringify(payload) }); } catch {}
+    return;
+  }
+  L.saving = true;
+  aApi('chess/save', payload).then(r => { if (r && r.ok && n > (L.savedPly || 0)) { L.savedPly = n; chlPersist(); } }).catch(() => {}).finally(() => { L.saving = false; });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) chlSave(true); });
+window.addEventListener('pagehide', () => chlSave(true));
+// samakan catatan lokal dengan keadaan dari server (dipanggil tiap layar Catur dimuat / permainan dimulai)
+async function chReconcile(path) {
+  await chCoreP();
+  const g = cs && cs.game;
+  if (path === 'chess/start') chLastSay = null;
+  if (!CORE || !g || !g.active) { if (CHL || chlLoad()) { CHL = null; chlPersist(); } return; }
+  const loc = path !== 'chess/start' ? (CHL && CHL.gid === (g.gid || '') ? CHL : chlLoad()) : null;
+  if (loc && loc.gid === (g.gid || '') && loc.moves.length > g.ply) {   // lokal lebih maju (save belum sempat sampai): lokal yang dipakai
+    const rp = CORE.replayMoves(loc.moves);
+    if (rp) {
+      CHL = { gid: loc.gid, level: g.level, opp: g.opp || '', moves: loc.moves, savedPly: Math.min(loc.savedPly || 0, g.ply), fin: loc.fin || 0 };
+      const keepSay = g.say; cs.game = chlApply(CHL, rp); cs.game.say = keepSay || '';
+      if (rp.done) chFinP = chlFinish(CHL, cs.game).then(() => { if (screen === 'chess') render(); });
+      else chlSave();
+      return;
+    }
+  }
+  CHL = Array.isArray(g.mv) ? { gid: g.gid || '', level: g.level, opp: g.opp || '', moves: g.mv, savedPly: g.ply, fin: 0 } : null; // server sama/lebih maju
+  chlPersist();
+}
+function chSayGate() {   // peluang lawan karakter bicara (shouldSay yang sama dengan server), disaring di sini supaya kebanyakan langkah tanpa request
+  const sn = CHL && CORE ? chlSnap(CHL) : null; if (!sn) return true;
+  return CORE.shouldSay({ b: sn.b, hist: sn.hist, capsW: sn.capsW, capsB: sn.capsB, done: sn.done, ply: sn.ply, say: chLastSay });
+}
 async function callC(path, data) {
   const r = await aApi(path, data);
-  if (r && r.ok) { cs = r; csFail = ''; saveWallet(r); nqToast(r); if (path === 'chess' || path === 'chess/start') { chView = null; chCnSync(r.game); } return true; }
+  if (r && r.ok) { cs = r; csFail = ''; GC.set(gk('cs'), r); saveWallet(r); nqToast(r); if (path === 'chess' || path === 'chess/start') { await chReconcile(path); chView = null; chCnSync(cs.game); } return true; }
   return false;
 }
 async function fetchChess() {
@@ -426,7 +585,12 @@ async function load(force) {
   if (lastTok !== atok) { lastTok = atok; st = null; ps = null; cs = null; csFail = ''; picFail = ''; failed = ''; screen = 'hub'; msg = ['', '']; chSel = -1; chPromo = null; }
   if (!aOn || !atok) { st = null; ps = null; cs = null; render(); return; }
   if (busy || (!force && st && Date.now() - lastAt < 3000)) { render(); return; }
-  busy = true; if (!st) render();
+  /* salinan terakhir dari perangkat: langsung tampil dulu (khususnya saat jaringan lambat/mati),
+     lalu segarkan dari server di bawah — server tetap sumber kebenaran tiap aksi. */
+  if (!st) { const c = GC.get(gk('st')); if (c && c.ok) st = c; }
+  if (!ps) { const c = GC.get(gk('ps')); if (c && c.ok) ps = c; }
+  if (!cs) { const c = GC.get(gk('cs')); if (c && c.ok) cs = c; }
+  busy = true; render();   // salinan (kalau ada) langsung tampil; tanpa salinan tampil "Memuat…" seperti biasa
   await fetchState();
   lastAt = Date.now(); busy = false; render();
 }
@@ -485,7 +649,7 @@ async function pguess() {
 
 /* ---------- Catur: aksi ---------- */
 async function cstart(lv) {
-  if (busy) return; busy = true; msg = ['', '']; let started = false;
+  if (busy) return; busy = true; msg = ['', '']; let started = false; chSetPre(null);
   body.querySelectorAll('.ch-lvl,.gm-btn,.gm-ghost').forEach(b => { b.disabled = true; });
   try {
     if (await callC('chess/start', { level: Number(lv), ...(chOpp && chChars().some(c => c.id === chOpp) ? { opp: chOpp } : {}) })) { started = true; chRes = null; intro = false; chSel = -1; chPromo = null; msg = ['', 'Kamu putih. Mulai dengan melangkah pion dua kotak (e2-e4 misalnya).']; }
@@ -518,11 +682,13 @@ function chSayInner() {
 const chSayPaint = () => { const el = $('chsay'); if (el) el.innerHTML = chSayInner(); };  // hanya kotak ocehan yang digambar ulang, supaya animasi bidak tidak terputus
 async function csay(revealAt = 0) {
   const g = cs && cs.game; if (!g || !g.opp) return;
+  const loc = CHL && CORE && chlSnap(CHL) ? CHL : null;   // permainan lokal: posisi sebenarnya ada di catatan lokal, bukan di server
+  if (loc && !chSayGate()) return;                         // lawan tidak mau bicara kali ini: tidak ada request sama sekali
   const tok = ++chSayTok, t = setTimeout(() => { if (tok === chSayTok) { chSaying = true; chSayPaint(); } }, 800); // titik mengetik baru muncul kalau server memang sedang membuat komentar
   // suara ikut pengaturan bawaan chat (switch Voice, bahasa voice, suara karakter, kecepatan); kalau voice mati, server tidak membuat teks suara. Bahasa dilewatkan apa adanya — server memfilternya ke daftar sah.
   const vo = chVoiceOn() ? { on: true, lang: (typeof voiceLang !== 'undefined' && voiceLang) || 'jp' } : { on: false };
   let r = null;
-  try { r = await aApi('chess/say', { voice: vo }); } catch {}
+  try { r = await aApi('chess/say', { voice: vo, ...(loc ? { gid: loc.gid, moves: loc.moves, g: 1 } : {}) }); } catch {}
   clearTimeout(t);
   if (tok !== chSayTok) { chSaying = false; return; } // pemain sudah melangkah lagi (main cepat): ocehan ini basi, dibuang supaya tidak menumpuk
   if (!(r && r.ok && typeof r.say === 'string' && r.say)) { chSaying = false; chSayPaint(); return; }
@@ -546,6 +712,7 @@ async function csay(revealAt = 0) {
     cs.game.say = r.say;
     if (!ok) chPendingAudio = audio;
   } else cs.game.say = r.say;
+  if (CORE && CHL && CHL.snap) chLastSay = { ply: CHL.snap.ply, diff: CORE.matDiff(CHL.snap) };   // untuk jeda minimal antar ocehan (shouldSay lokal)
   chSayPaint();
 }
 
@@ -666,13 +833,15 @@ async function cmove(from, to, promo, drop) {
   chView = null;
   if (navigator.vibrate) try { navigator.vibrate(10) } catch {}
   let moved = false, painted = false;
+  const t0 = Date.now();
   try {
-    const okr = await callC('chess/move', { from, to, ...(promo ? { promo } : {}) });
+    // lokal kalau inti catur sudah dimuat dan catatan lokal sinkron dengan papan; kalau tidak, jalur lama lewat server
+    const okr = (CHL && CORE && cs.game.gid === CHL.gid && CHL.moves.length === pre.ply) ? await localMove(from, to, promo) : await callC('chess/move', { from, to, ...(promo ? { promo } : {}) });
     if (okr) {
       moved = true;
       const fin = cs.game, aiNote = cs.aiNote || '';
       // 1) tahan dulu balasan AI: papan hanya menampilkan langkahmu, lawan "mikir" (jeda acak, ada waktu untuk membuat ocehan)
-      const think = chThink(fin.opp ? fin.level : 0);
+      const think = Math.max(120, chThink(fin.opp ? fin.level : 0) - (Date.now() - t0)); // waktu hitung/jaringan sudah termasuk jeda mikir
       const vic = oldBoard[to] !== '.' ? oldBoard[to] : (oldBoard[from] === 'P' && (to & 7) !== (from & 7) ? 'p' : ''); // bidak yang kamu tangkap (pion en passant tidak ada di kotak tujuan)
       const mid = { ...pre, board: chMidBoard(oldBoard, from, to, promo), turn: 'b', moves: null, check: -1, last: { f: from, t: to }, ...(vic ? { capsW: [...pre.capsW, vic] } : {}) };
       cs.game = mid;
@@ -695,6 +864,7 @@ async function cmove(from, to, promo, drop) {
       chLock = Math.max(chLock, revealAt); // papan terkunci sampai bidak AI mendarat
       csay(revealAt); // ocehan dibuat SEKARANG, paralel dengan jeda mikir; muncul setelah AI melangkah
       await chSleep(think + 30);
+      if (chFinP) { const fp = chFinP; chFinP = null; await Promise.race([fp, chSleep(6000)]); } // hadiah dihitung server selagi lawan mikir; hasil baru dibuka setelah ada
       // 2) saatnya: bidak AI meluncur (kalau keadaan sudah diganti fetch lain, keadaan server memang sudah final — tidak perlu apa-apa)
       if (cs.game === mid) {
         cs.game = fin;
@@ -707,7 +877,7 @@ async function cmove(from, to, promo, drop) {
         if (window.CHSFX) {
           if (aiMoved) CHSFX.move(CHSFX.kind(mid.board, fin.last.f, fin.last.t));
           if (fin.check >= 0) setTimeout(() => CHSFX.check(), 90);                                   // kamu diskak
-          if (fin.result) setTimeout(() => CHSFX.end(fin.result.won === 'w' ? 'win' : fin.result.won === 'd' ? 'draw' : 'lose'), 450);
+          if (fin.result) setTimeout(() => CHSFX.end(fin.result.won === 'w' ? 'win' : fin.result.won === 'd' ? 'draw' : 'lose', fin.result.reason), 450);   // reason 'mate' → gameover3, 'stale' → gameover2, lainnya → gameover1
         }
         if (cnOk === true && aiMoved) C.show(CH_GID, fin.ply);
       }
@@ -718,31 +888,35 @@ async function cmove(from, to, promo, drop) {
   }
   busy = false;
   if (!painted) render(); // jangan gambar ulang setelah animasi AI jalan: innerHTML baru akan mematikan FLIP-nya
+  if (chPremove) setTimeout(chRunPre, Math.max(0, chLock - Date.now()) + 60);   // tunggu bidak AI mendarat, lalu jalankan premove
 }
 async function cresign() {
   if (busy || !cs || !cs.game || !cs.game.active) return;
   busy = true;
   let done = false;
-  try { await callC('chess/resign'); done = true; if (window.CHSFX) CHSFX.end('lose'); chResOpen(cs.game); msg = ['Kamu menyerah. Coba lagi dengan tingkat yang lebih ringan?', '']; }
+  try { await callC('chess/resign', CHL ? { gid: CHL.gid, moves: CHL.moves } : undefined); CHL = null; chlPersist(); done = true; if (window.CHSFX) CHSFX.end('lose', 'resign'); chResOpen(cs.game); msg = ['Kamu menyerah. Coba lagi dengan tingkat yang lebih ringan?', '']; }
   catch (e) { msg = [e.message || 'Gagal menyerah, coba lagi.', 'err']; }
   busy = false; render();
   if (done) csay();
 }
 /* ketuk kotak papan: pilih bidak / pilih tujuan / batal pilih */
 function csq(i) {
-  if (busy || Date.now() < chLock || Date.now() < chSuppress || !cs || !cs.game) return;
-  const g = cs.game;
-  if (!g.active || g.turn !== 'w' || !g.moves) return;
+  if (Date.now() < chSuppress || !cs || !cs.game) return;
+  const g = cs.game, pre = chPre(g);
+  if (!pre && (busy || Date.now() < chLock)) return;
+  if (!g.active || (!pre && (g.turn !== 'w' || !g.moves))) return;
   i = Number(i);
-  if (chSel >= 0 && g.moves[chSel] && g.moves[chSel].includes(i)) {
+  if (chSel >= 0 && chTos(g, chSel).includes(i)) {
     // pion putih menuju rank 8 = promosi: tanya dulu jadi apa
-    if (g.board[chSel] === 'P' && (i >> 3) === 0) { chPromo = { from: chSel, to: i }; chSel = -1; render(); return; }
+    if (g.board[chSel] === 'P' && (i >> 3) === 0) { chPromo = { from: chSel, to: i, pre }; chSel = -1; render(); return; }
+    if (pre) { const f = chSel; chSel = -1; chPaint(); chSetPre({ gid: g.gid, from: f, to: i, promo: '' }); return; }   // premove (tanpa render: animasi AI tetap jalan)
     cmove(chSel, i);
     return;
   }
   if (chPromo) return; // sedang memilih bidak promosi
-  chSel = (g.moves && g.moves[i] && g.moves[i].length) ? i : -1; // kotak dengan bidak yang bisa jalan
-  render();
+  if (pre && chPremove && chSel < 0 && !chTos(g, i).length) { chSetPre(null); return; }   // ketuk kotak lain: premove batal
+  chSel = chTos(g, i).length ? i : -1; // kotak dengan bidak yang bisa jalan
+  if (pre) chPaint(); else render();
 }
 
 /* ---------- Catur: drag & drop ----------
@@ -752,10 +926,33 @@ function csq(i) {
    Lepas di kotak sah = kirim langkah (ghost menempel di tujuan sampai server membalas, lalu render() melepasnya); di tempat lain = bidak kembali.
    Jari: ghost diangkat ~0.6 kotak di atas jari supaya tidak tertutup. Kotak tujuan dihitung dari posisi ghost, bukan jari. */
 let chDrag = null, chHold = null, chSuppress = 0;
-const chMine = (i, g) => !!(g && g.active && g.turn === 'w' && g.moves && g.moves[i] && g.moves[i].length && g.board[i] !== '.' && chIsW(g.board[i]));
+/* Premove: gerakkan bidak selagi AI mikir (giliran 'b'); dijalankan otomatis setelah AI melangkah kalau masih sah.
+   Satu premove sekaligus. Target pseudo-legal dari CHMARK (public/chessmarks.js); legalitas asli dicek saat dijalankan. Batal: klik kanan,
+   ketuk kotak kosong/lawan, atau otomatis kalau tidak sah lagi. */
+let chPremove = null;     // { gid, from, to, promo }
+function chSetPre(v) { chPremove = v; if (window.CHMARK) CHMARK.setPremove(v ? { f: v.from, t: v.to } : null); }
+const chPre = g => !!(g && g.active && g.turn === 'b' && chView == null && window.CHMARK);
+const chTos = (g, i) => {
+  if (!g || !g.active) return [];
+  if (g.turn === 'w') return (g.moves && g.moves[i]) || [];
+  const p = g.board[i];
+  return chPre(g) && p !== '.' && chIsW(p) ? CHMARK.preTargets(g.board, i, true) : [];
+};
+const chMine = (i, g) => !!(g && g.active && g.board[i] !== '.' && chIsW(g.board[i]) && chTos(g, i).length && (g.turn === 'w' ? !!g.moves : chPre(g)));
+function chRunPre() {
+  const pm = chPremove; if (!pm) return;
+  chSetPre(null);
+  const g = cs && cs.game;
+  if (screen !== 'chess' || !g || !g.active || g.gid !== pm.gid || g.turn !== 'w' || !g.moves || busy || chPromo) return;
+  if (!(g.moves[pm.from] || []).includes(pm.to)) { msg = ['Premove dibatalkan: langkahnya sudah tidak sah.', '']; render(); return; }
+  cmove(pm.from, pm.to, g.board[pm.from] === 'P' && (pm.to >> 3) === 0 ? (pm.promo || 'Q') : undefined);
+}
+document.addEventListener('chmark:rclick', e => {   // klik kanan sekali (tanpa seret) = batalkan premove
+  if (chPremove) { e.preventDefault(); chSetPre(null); chSel = -1; if (screen === 'chess') chPaint(); }
+});
 function chPaint() { // terapkan chSel ke kotak yang sudah ada (tanpa render)
   const g = cs && cs.game, bd = body.querySelector('.ch-board'); if (!g || !bd) return;
-  const tos = chSel >= 0 && g.moves && g.moves[chSel] || [];
+  const tos = chSel >= 0 ? chTos(g, chSel) : [];
   bd.querySelectorAll('.ch-sq').forEach(sq => {
     const i = +sq.dataset.i, empty = g.board[i] === '.';
     sq.classList.toggle('ch-sel', chSel === i);
@@ -792,7 +989,7 @@ function chDragStart(d) {
 function chDragPos(d, x, y) {
   d.cx = x; d.cy = y - (d.touch ? d.cell * 0.6 : 0);
   d.ghost.style.transform = 'translate(' + (d.cx - d.cell / 2) + 'px,' + (d.cy - d.cell / 2) + 'px) scale(1.15)';
-  const g = cs.game, to = chSqAt(d.cx, d.cy), ok = to >= 0 && to !== d.from && (g.moves[d.from] || []).includes(to);
+  const g = cs.game, to = chSqAt(d.cx, d.cy), ok = to >= 0 && to !== d.from && chTos(g, d.from).includes(to);
   if ((ok ? to : -1) !== d.over) {
     body.querySelectorAll('.ch-over').forEach(e => e.classList.remove('ch-over'));
     d.over = ok ? to : -1;
@@ -812,9 +1009,11 @@ function chDragUp(e) {
   if (!d.on) { chDragEnd(); return; }                       // cuma ketukan: biarkan click handler (csq) yang bekerja
   chSuppress = Date.now() + 150;                            // klik susulan setelah seret jangan diproses
   const g = cs && cs.game, to = chSqAt(d.cx, d.cy), from = d.from;
-  const ok = e.type !== 'pointercancel' && g && g.active && g.turn === 'w' && !busy && to >= 0 && to !== from && (g.moves[from] || []).includes(to);
+  const pre = chPre(g);
+  const ok = e.type !== 'pointercancel' && g && g.active && (pre || (g.turn === 'w' && !busy)) && to >= 0 && to !== from && chTos(g, from).includes(to);
   if (ok) {
-    if (g.board[from] === 'P' && (to >> 3) === 0) { chDragEnd(); chPromo = { from, to }; chSel = -1; render(); return; } // promosi: tanya bidaknya dulu
+    if (g.board[from] === 'P' && (to >> 3) === 0) { chDragEnd(); chPromo = { from, to, pre }; chSel = -1; render(); return; } // promosi: tanya bidaknya dulu
+    if (pre) { chDragEnd(); chSel = -1; chPaint(); chSetPre({ gid: g.gid, from, to, promo: '' }); return; }                     // premove: bidak kembali, tujuan ditandai
     const t = body.querySelector('.ch-sq[data-i="' + to + '"]'), r = t && t.getBoundingClientRect();
     if (r) { d.ghost.style.transition = 'transform .08s ease-out'; d.ghost.style.transform = 'translate(' + (r.left + r.width / 2 - d.cell / 2) + 'px,' + (r.top + r.height / 2 - d.cell / 2) + 'px) scale(1)'; }
     chHold = d.ghost; chDragEnd(true);                       // ghost tetap di tujuan sampai render() setelah balasan server
@@ -833,19 +1032,82 @@ function chDragUp(e) {
   } else done();
 }
 body.addEventListener('pointerdown', e => {
-  if (screen !== 'chess' || e.button > 0 || chDrag || busy || Date.now() < chLock || !cs || !cs.game) return;
+  if (screen !== 'chess' || e.button > 0 || chDrag || !cs || !cs.game) return;
+  if (!chPre(cs.game) && (busy || Date.now() < chLock)) return;          // giliran lawan = mode premove: tidak terkunci animasi
   const sq = e.target.closest && e.target.closest('.ch-sq'); if (!sq || sq.disabled) return;
   const i = Number(sq.dataset.i); if (!chMine(i, cs.game)) return;
   chDrag = { from: i, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, cell: sq.getBoundingClientRect().width, touch: e.pointerType === 'touch', ghost: null, over: -1, cx: e.clientX, cy: e.clientY };
   document.addEventListener('pointermove', chDragMove); document.addEventListener('pointerup', chDragUp); document.addEventListener('pointercancel', chDragUp);
 });
 
+/* ---------- Pintu masuk (dipakai klik kartu & halaman Catur standalone: public/chess.html + chess-shim.js) ----------
+   Di aplikasi utama, kartu Catur membuka halaman sendiri (tanpa rail kiri): /games/chess, tempat memilih Solo atau Multiplayer (/games/chess/multiplayer).
+   Halaman itu memuat file ini juga (window.CHESS_STANDALONE = true) dan memanggil GMX.open('chess'|'chessmp') langsung. */
+const CHESS_URL = { chess: '/games/chess' };   // Catur Multiplayer tidak punya kartu di hub Minigame lagi: dibuka dari halaman Catur (/games/chess -> Multiplayer /games/chess/multiplayer)
+
+/* ---------- Muat kode game saat dibutuhkan (bukan saat aplikasi dibuka) ----------
+   slot/g2048/bb/ws/chessmp + alat catur hanya dipakai di dalam tab ini, jadi kodenya diimpor
+   BEGITU game-nya dibuka (file IIFE biasa -> dievaluasi sebagai modul; window.X tetap terpasang).
+   Penghemat muat awal: ±320 KB JS tidak lagi diambil saat membuka aplikasi. Di chess.html file-file
+   ini sudah dimuat lewat <script> (window.X sudah ada) -> tidak diimpor dua kali. */
+const GMOD = {
+  slot: [['SLOT', '/slot.js?v=20261204a']],
+  g2048: [['G2048', '/g2048.js?v=20261204a']],
+  bb: [['BLOCKBLAST', '/blockblast.js?v=20261204a']],
+  ws: [['WSRCH', '/wordsearch.js?v=20261204a']],
+  chess: [['CHSFX', '/chesssfx.js?v=1'], ['CHMARK', '/chessmarks.js?v=2'], ['CHENG', '/chessan-engine.js?v=6'], ['CHAN', '/chessan.js?v=2']],
+  chessmp: [['CHSFX', '/chesssfx.js?v=1'], ['CHMARK', '/chessmarks.js?v=2'], ['CHENG', '/chessan-engine.js?v=6'], ['CHAN', '/chessan.js?v=2'], ['CHMP', '/chessmp.js?v=20261204a']]
+};
+const gmodP = {};
+function ensure(id) {
+  const chain = GMOD[id];
+  if (!chain) return Promise.resolve();
+  if (chain.every(([g]) => window[g])) return Promise.resolve();   // sudah termuat (chess.html / kunjungan sebelumnya)
+  return gmodP[id] || (gmodP[id] = (async () => {
+    try { for (const [g, url] of chain) { if (!window[g]) await import(url); } }
+    catch (e) { console.warn('[games] gagal memuat kode game:', id, e); delete gmodP[id] }   // gagal (offline dsb.): coba lagi lain waktu
+  })());
+}
+async function openGame(id) {
+  chSetPre(null); screen = id; intro = true; msg = ['', '']; chSel = -1; chPromo = null; render();
+  await ensure(id);                                                // kode game sampai dulu (cepat dari cache HTTP)
+  if (screen !== id) return;                                       // pengguna sudah kembali ke hub saat menunggu
+  render();                                                        // kini window.SLOT/G2048/... siap: game menggambar layarnya sendiri
+  if (screen === 'pic' && (!ps || picFail)) fetchPic().then(render); if (screen === 'chess' && (!cs || csFail) && !busy) fetchChess().then(render); if (screen === 'slot' && window.SLOT) SLOT.enter(); if (screen === 'g2048' && window.G2048) G2048.enter(); if (screen === 'bb' && window.BLOCKBLAST) BLOCKBLAST.enter(); if (screen === 'ws' && window.WSRCH) WSRCH.enter(); if (screen === 'chessmp' && window.CHMP) CHMP.enter();
+}
+function toHub() {
+  chSetPre(null); chlSave(); screen = 'hub'; intro = true; msg = ['', '']; chSel = -1; chPromo = null; if (window.SLOT) SLOT.leave(); if (window.G2048) G2048.leave(); if (window.BLOCKBLAST) BLOCKBLAST.leave(); if (window.WSRCH) WSRCH.leave(); if (window.CHMP) CHMP.leave();
+}
+/* Mulai / lanjutkan Catur vs AI langsung dari hub (/games/chess), TANPA layar pembuka. lv 1-3 = permainan baru (yang lama diganti), lv 0 = lanjutkan.
+   Event 'shell:tab' (dikirim chess-page.js saat masuk layar permainan) membuat load() jalan dan menahan `busy`; tunggu sampai selesai dulu,
+   kalau tidak cstart() dibatalkan karena busy. Selama itu chBoot menampilkan "Memulai…" supaya layar pembuka tidak sempat kelihatan. */
+let chBoot = false;
+async function startChess(lv) {
+  chBoot = true; chSetPre(null); screen = 'chess'; intro = true; msg = ['', '']; chSel = -1; chPromo = null; render();
+  try {
+    for (let i = 0; i < 100 && busy; i++) await new Promise(r => setTimeout(r, 100));
+    if (screen !== 'chess') return;
+    if (!cs || csFail) await fetchChess();
+    if (screen !== 'chess' || !cs || csFail || busy) return;
+    if (lv) await cstart(lv);
+    else if (cs.game && cs.game.active) { intro = false; msg = ['', '']; }
+    else if (GMX.noGame) GMX.noGame();   // /games/chess/solo dibuka tanpa permainan berjalan (alamat diketik / sudah selesai): tidak ada layar pembuka lagi, kembali ke /games/chess
+  } finally { chBoot = false; render(); }
+}
+/* ada permainan yang belum selesai? (dipakai tombol Lanjutkan di hub) */
+async function chessLive() {
+  if (!cs || csFail) { if (busy) return null; await fetchChess(); }
+  const g = cs && cs.game;
+  return g && g.active ? { level: g.level, ply: g.ply } : null;
+}
+window.GMX = { open: openGame, hub: toHub, render, onHub: null, noGame: null, start: startChess, live: chessLive };
+
 body.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (a === 'open') { screen = b.dataset.g; intro = true; msg = ['', '']; chSel = -1; chPromo = null; render(); if (screen === 'pic' && (!ps || picFail)) fetchPic().then(render); if (screen === 'chess' && (!cs || csFail)) fetchChess().then(render); if (screen === 'slot' && window.SLOT) SLOT.enter(); if (screen === 'g2048' && window.G2048) G2048.enter(); if (screen === 'ws' && window.WSRCH) WSRCH.enter(); if (screen === 'chessmp' && window.CHMP) CHMP.enter(); }
+  if (a === 'open') { if (CHESS_URL[b.dataset.g] && !window.CHESS_STANDALONE) { if (window.SPA_NAV) SPA_NAV.open(CHESS_URL[b.dataset.g]); else location.href = CHESS_URL[b.dataset.g]; return; } openGame(b.dataset.g); }
   else if (a === 'hcat') { hubCat = b.dataset.c || 'all'; render(); }
-  else if (a === 'hub') { screen = 'hub'; intro = true; msg = ['', '']; chSel = -1; chPromo = null; if (window.SLOT) SLOT.leave(); if (window.G2048) G2048.leave(); if (window.WSRCH) WSRCH.leave(); if (window.CHMP) CHMP.leave(); render(); }
+  else if (a === 'hub') { toHub(); if (window.GMX && GMX.onHub) GMX.onHub(); else render(); }
   else if (a === 'play') { intro = false; msg = ['', '']; render(); }
   else if (a === 'start') { intro = false; start(); }
   else if (a === 'guess') guess();
@@ -857,14 +1119,16 @@ body.addEventListener('click', e => {
   else if (a === 'crev') chOpenReview();
   else if (a === 'cagain') { const g = cs && cs.game; if (g) { chOpp = g.opp || ''; chRes = null; cstart(g.level); } }
   else if (a === 'cview') chGo(Number(b.dataset.p));
+  else if (a === 'ctab') { chTab = b.dataset.t === 'info' ? 'info' : 'moves'; render(); }
+  else if (a === 'ctheme') { const k = CH_THEMES.indexOf(chTheme()); store.set('cm_bt', CH_THEMES[(k + 1) % CH_THEMES.length]); render(); }
   else if (a === 'csnd') { if (window.CHSFX) CHSFX.toggle(); render(); }
-  else if (a === 'cstep') { const g = cs && cs.game; if (g) { const cur = chView == null ? g.ply : chView, v = b.dataset.v; chGo(v === 'prev' ? cur - 1 : v === 'next' ? cur + 1 : g.ply); } }
-  else if (a === 'chnew') { chView = null; if (chCn()) chCn().clear(); chRes = null; intro = true; msg = ['', '']; chSel = -1; chPromo = null; render(); } // kembali ke pilihan tingkat
+  else if (a === 'cstep') { const g = cs && cs.game; if (g) { const cur = chView == null ? g.ply : chView, v = b.dataset.v; chGo(v === 'first' ? 0 : v === 'prev' ? cur - 1 : v === 'next' ? cur + 1 : g.ply); } }
+  else if (a === 'chnew') { chSetPre(null); chView = null; if (chCn()) chCn().clear(); chRes = null; msg = ['', '']; chSel = -1; chPromo = null; if (window.CHESS_STANDALONE && GMX.onHub) GMX.onHub(); else { intro = true; render(); } } // kembali ke pilihan tingkat (di halaman Catur: beranda /games/chess)
   else if (a === 'copp') { chOpp = b.dataset.id || ''; try { localStorage.setItem('chessOpp', chOpp); } catch {} render(); }
   else if (a === 'cvoice') { const blob = chPendingAudio; chPendingAudio = null; if (blob) chVoicePlay(blob, false); chSayPaint(); }
   else if (a === 'cstart') cstart(b.dataset.lv);
   else if (a === 'csq') csq(b.dataset.i);
-  else if (a === 'cpromo') { if (chPromo) cmove(chPromo.from, chPromo.to, b.dataset.p); }
+  else if (a === 'cpromo') { if (chPromo) { const pm = chPromo; if (pm.pre) { chPromo = null; chSetPre({ gid: cs.game.gid, from: pm.from, to: pm.to, promo: b.dataset.p }); render(); } else cmove(pm.from, pm.to, b.dataset.p); } }
   else if (a === 'cancelpromo') { chPromo = null; render(); }
   else if (a === 'cresign') {
     if (!chArm) { chArm = setTimeout(() => { chArm = 0; render(); }, 2600); render(); } // teks tombol ikut keadaan chArm di chessScreen()
@@ -879,7 +1143,28 @@ body.addEventListener('error', e => { // gambar soal gagal dimuat (error tidak m
 }, true);
 
 /* ---------- Kapan menyegarkan ---------- */
-window.addEventListener('shell:tab', e => { if (e.detail === 'games') { screen = 'hub'; intro = true; load(); } }); // tiap masuk tab Minigame mulai dari daftar game
+/* ← → ↑ ↓ menelusuri langkah di Catur vs AI (tidak aktif saat mengetik) */
+document.addEventListener('keydown', e => {
+  if (screen !== 'chess' || intro || !active() || !cs || !cs.game || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const k = e.key; if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const g = cs.game, cur = chView == null ? g.ply : chView;
+  e.preventDefault();
+  chGo(k === 'ArrowLeft' ? cur - 1 : k === 'ArrowRight' ? cur + 1 : k === 'ArrowUp' ? 0 : g.ply);
+});
+/* Esc: keluar dari mode panggung kembali ke daftar game (input/teks & modal lain tidak diganggu) */
+const dlgShown = el => {                     // dialog benar-benar terlihat (bukan cuma ada di DOM)
+  if (!el || el.classList.contains('hide') || el.hidden || !el.getClientRects().length) return false;
+  const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0;
+};
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !active() || screen === 'hub') return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (!$('smodal').classList.contains('hide') || app.classList.contains('login-open')) return; // Pengaturan / halaman Masuk terbuka: Esc-nya yang urus
+  if ([...document.querySelectorAll('[role="dialog"],dialog,#rnmodal,#dlmodal,#vmodal,#mmodal,#dmmodal,#gmodal')].some(dlgShown)) return; // dialog terbuka (paytable slot, ovl multiplayer, dsb.): jangan tutup panggungnya
+  toHub(); render(); e.preventDefault();
+});
+window.addEventListener('shell:tab', e => { if (e.detail === 'games') { screen = 'hub'; intro = true; load(); } else stageSync(); }); // tiap masuk tab Minigame mulai dari daftar game; keluar tab: rapikan kelas panggung
 window.addEventListener('acct', () => { ready = true; if (active()) load(true); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && active()) load(); });
 new MutationObserver(() => { if (active() && $('smodal').classList.contains('hide')) load(true); }) // pulang dari Pengaturan (mungkin baru masuk/keluar akun)

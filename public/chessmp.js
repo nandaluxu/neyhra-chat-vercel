@@ -24,7 +24,7 @@ const CH_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const isW = p => p >= 'A' && p <= 'Z';
 const sqName = i => 'abcdefgh'[i & 7] + (8 - (i >> 3));
 const uci2sq = u => [(8 - Number(u[1])) * 8 + (u.charCodeAt(0) - 97), (8 - Number(u[3])) * 8 + (u.charCodeAt(2) - 97)];
-const REASONS = { mate: 'skakmat', stale: 'pat', '50': 'aturan 50 langkah', rep: 'pengulangan posisi 3x', material: 'material tidak cukup', agreement: 'kesepakatan', resign: 'menyerah', abort: 'dibatalkan' };
+const REASONS = { mate: 'skakmat', stale: 'pat', '50': 'aturan 50 langkah', rep: 'pengulangan posisi 3x', material: 'material tidak cukup', agreement: 'kesepakatan', resign: 'menyerah', time: 'waktu habis', abort: 'dibatalkan' };
 const LABELS = [
   { k: 'best', n: 'Best' }, { k: 'great', n: 'Great' }, { k: 'excellent', n: 'Excellent' },
   { k: 'mistake', n: 'Mistake' }, { k: 'miss', n: 'Miss' }, { k: 'blunder', n: 'Blunder' }
@@ -46,13 +46,21 @@ const SVG = {
   hand: '<svg viewBox="0 0 24 24"><path d="M8 11V5.5a1.5 1.5 0 013 0V11m0-.5v-6a1.5 1.5 0 013 0V11m0-.5v-5a1.5 1.5 0 013 0V13c0 4-2.5 7-6.5 7S6 17.5 6 14v-3a1.5 1.5 0 013 0"/></svg>',
   chart: '<svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M7 15l4-5 3 3 5-7"/></svg>',
   users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 5a3.5 3.5 0 010 6.6M17.5 14.7c2.3.7 3.8 2.5 4 5.3"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  palette: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="9" height="9"/><rect x="12" y="12" width="9" height="9"/></svg>',
   tv: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M10 21h4M8 9.5l3.5 2L8 13.5z"/></svg>'
 };
 
 /* ---------- API ---------- */
 async function api(name, body) {
   const r = await aApi('mp/' + name, body || {});
-  if (r && r.ok) return r;
+  if (r && r.ok) {
+    const t = performance.now();                                   // jam dari server dihitung mundur di client mulai detik respons ini diterima
+    if (r.clock) r.clock._at = t;
+    if (r.game && r.game.clock) r.game.clock._at = t;
+    return r;
+  }
   const e = new Error((r && r.error) || 'Kesalahan tak dikenal');
   e.status = 200; /* HTTP 200 tapi bukan ok: perlakukan seperti error server */
   throw e;
@@ -74,6 +82,16 @@ const hintOk = () => typeof devOn === 'function' && devOn();
 
 /* ---------- Chat dalam permainan (server: /mp/chat; riwayat ikut /mp/game & /mp/sync) ---------- */
 let chatList = [], chatGid = null, chatDraft = '', chatBusy = false, chatUntil = 0;
+/* ---------- Panel kanan 2 tab (gaya chess.com): 'moves' = Langkah, 'chat' = Chat ---------- */
+let sideTab = 'moves', chatSeen = -1;       // chatSeen: n pesan tertinggi yang sudah dilihat (-1 = belum diinisialisasi)
+const chatMax = () => chatList.length ? chatList[chatList.length - 1].n : 0;
+const unreadN = () => (game && chatSeen >= 0) ? chatList.filter(m => m.by !== game.you && m.n > chatSeen).length : 0;
+const QUICK = ['Halo 👋', 'Good luck!', 'Langkah bagus!', 'Wah, hampir…', 'GG 🤝'];
+/* tema papan (disimpan di perangkat): kayu (asli) | hijau (ala chess.com) | biru | abu */
+const THEMES = [['kayu', 'Kayu'], ['hijau', 'Hijau'], ['biru', 'Biru'], ['abu', 'Abu-abu']];
+let boardTheme = (store.get('cm_bt') || 'hijau');
+if (!THEMES.some(t => t[0] === boardTheme)) boardTheme = 'hijau';
+addEventListener('chess:theme', () => { const t = store.get('cm_bt'); if (THEMES.some(x => x[0] === t)) boardTheme = t; }); // tema diganti dari Pengaturan Catur (chess-page.js); render berikutnya memakainya
 const chatKnown = () => { let c = chatList.length ? chatList[0].n - 1 : 0; for (const m of chatList) { if (m.n === c + 1) c = m.n; else if (m.n > c + 1) break; } return c; };   // n tertinggi tanpa celah (dikirim ke sync)
 function chatItemsHtml(g) {
   if (!chatList.length) return '<p class="gm-cap">Belum ada pesan. Sapa lawanmu!</p>';
@@ -81,11 +99,12 @@ function chatItemsHtml(g) {
 }
 function chatHtml(g) {
   if (g.status === 'aborted') return '';
-  return '<div class="gm-info cm-chat"><h3>Chat</h3><div class="cm-chatlog" id="cmchatlog" role="log" aria-live="polite">' + chatItemsHtml(g) + '</div>' +
+  return '<div class="cm-chatlog" id="cmchatlog" role="log" aria-live="polite">' + chatItemsHtml(g) + '</div>' +
+    '<div class="cm-quick" aria-label="Pesan cepat">' + QUICK.map((t, i) => '<button type="button" data-cm="quick" data-q="' + i + '">' + esc(t) + '</button>').join('') + '</div>' +
     '<div class="cm-chatrow"><input id="cmchat" maxlength="200" autocomplete="off" autocapitalize="sentences" placeholder="Tulis pesan…" aria-label="Pesan chat" enterkeyhint="send" value="' + esc(chatDraft) + '">' +
-    '<button class="gm-btn" type="button" data-cm="chatsend"' + (chatBusy ? ' disabled' : '') + '>Kirim</button></div></div>';
+    '<button class="gm-btn" type="button" data-cm="chatsend"' + (chatBusy ? ' disabled' : '') + '>Kirim</button></div>';
 }
-function resetChatFor(id) { if (chatGid !== id) { chatGid = id; chatList = []; chatDraft = ''; chatBusy = false; } }
+function resetChatFor(id) { if (chatGid !== id) { chatGid = id; chatList = []; chatDraft = ''; chatBusy = false; chatSeen = -1; sideTab = 'moves'; } }
 function mergeChat(arr, notify) {
   if (!Array.isArray(arr) || !arr.length) return false;
   const seen = new Set(chatList.map(m => m.n)), added = [];
@@ -93,6 +112,8 @@ function mergeChat(arr, notify) {
   if (!added.length) return false;
   chatList.sort((a, b) => a.n - b.n);
   if (chatList.length > 100) chatList = chatList.slice(-100);
+  if (chatSeen < 0 && !notify) chatSeen = chatMax();            // riwayat lama saat membuka game tidak dihitung belum dibaca
+  if (sideTab === 'chat' && chatSeen >= 0) chatSeen = chatMax();
   if (notify && game) { const o = added.filter(m => m.by !== game.you); if (o.length) onOppChat(o[o.length - 1]); }
   return true;
 }
@@ -109,7 +130,14 @@ function paintChat() {
   const stick = lg.scrollHeight - lg.scrollTop - lg.clientHeight < 30;
   lg.innerHTML = chatItemsHtml(game);
   if (stick) lg.scrollTop = lg.scrollHeight;
+  paintBadge();
   return true;
+}
+function paintBadge() {
+  const n = unreadN(), txt = n > 9 ? '9+' : String(n);
+  const d = host() && host().querySelector('[data-cm-dockbadge]'); if (d) { d.textContent = txt; d.hidden = n === 0; }   // lencana di tombol dock (HP)
+  const t = host() && host().querySelector('[data-cm-badge]'); if (!t) return;
+  t.textContent = txt; t.hidden = n === 0;
 }
 async function doChat() {
   if (chatBusy || !game) return;
@@ -153,6 +181,48 @@ let extBack = null;                 // callback tombol kembali saat review dibuk
 /* ---------- util kecil ---------- */
 const legalOf = i => (game && game.moves && game.moves[i] && game.moves[i].length) ? game.moves[i] : null;
 const canPlay = () => !!(game && game.status === 'active' && game.moves && game.yourTurn && !busyMove && !promo && view === 'game' && !drag && viewPly == null);
+/* ---------- Premove: gerakkan bidak saat giliran lawan; dijalankan otomatis begitu lawan melangkah (kalau masih sah) ----------
+   Bisa BERKALI-KALI (antrean, seperti chess.com): tiap premove baru dihitung dari posisi setelah premove sebelumnya, dan papan menampilkan
+   posisi bayangan itu. Begitu giliranmu tiba, premove pertama dijalankan; sisanya menunggu langkah lawan berikutnya. Target dihitung lokal
+   (CHMARK.preTargets: pseudo-legal, abaikan penghalang & skak); legalitas sebenarnya diperiksa terhadap `game.moves` dari server tepat saat
+   premove itu dijalankan. Batal (semua sekaligus): klik kanan (tanpa seret), klik kotak kosong/lawan di papan, atau kalau ada langkah yang sudah tidak sah. */
+let premoves = [];                  // [{ gid, from, to, promo }, ...] berurutan
+const PRE_MAX = 16;
+function syncPre() { if (window.CHMARK) CHMARK.setPremove(premoves.map(m => ({ f: m.from, t: m.to }))); }
+function setPre(v) { premoves = v ? [v] : []; syncPre(); }   // setPre(null) = batalkan semua
+function addPre(m) { if (premoves.length < PRE_MAX) premoves.push(m); syncPre(); }
+/* terapkan satu premove ke papan (string 64): tangkap, en passant, rokade, promosi */
+function applyPre(board, m, white) {
+  const a = board.split(''), p = a[m.from];
+  if (!p || p === '.' || isW(p) !== white) return board;   // bidaknya sudah ditangkap / diganti bidak lawan: premove ini tidak dihitung
+  let pc = p;
+  const isP = p === 'P' || p === 'p', isK = p === 'K' || p === 'k';
+  if (isP && (m.from & 7) !== (m.to & 7) && a[m.to] === '.') a[white ? m.to + 8 : m.to - 8] = '.';   // en passant
+  if (isK && Math.abs((m.to & 7) - (m.from & 7)) === 2) {                                            // rokade
+    const rk = m.to > m.from ? m.from + 3 : m.from - 4, rt = m.to > m.from ? m.from + 1 : m.from - 1;
+    if (a[rk] && a[rk] !== '.') { a[rt] = a[rk]; a[rk] = '.'; }
+  }
+  if (isP && (white ? m.to < 8 : m.to >= 56)) { const q = m.promo || 'Q'; pc = white ? q.toUpperCase() : q.toLowerCase(); }
+  a[m.to] = pc; a[m.from] = '.';
+  return a.join('');
+}
+/* papan untuk interaksi/tampilan: posisi nyata + semua premove yang mengantre */
+function vBoard() {
+  if (!game) return '';
+  if (!premoves.length) return game.board;
+  const white = game.you === 'w';
+  return premoves.reduce((b, m) => applyPre(b, m, white), game.board);
+}
+const isPre = () => !!(game && game.status === 'active' && game.turn !== game.you && view === 'game' && viewPly == null && window.CHMARK);   // giliran lawan (termasuk saat langkahmu sedang dikirim ke server)
+const canPre = () => isPre() && !promo && !drag;
+const canAct = () => canPlay() || canPre();
+function preTargetsOf(i) {
+  const vb = vBoard(), p = vb[i];
+  if (!p || p === '.' || isW(p) !== (game.you === 'w')) return null;
+  const t = CHMARK.preTargets(vb, i, game.you === 'w');
+  return t.length ? t : null;
+}
+const movesOf = i => (game && game.moves && game.yourTurn) ? legalOf(i) : (isPre() ? preTargetsOf(i) : null);
 const youName = () => (game && game.white && game.black) ? (game.you === 'w' ? game.white : game.black) : null;
 const oppOf = () => (game && game.opp) ? game.opp : (game ? (game.you === 'w' ? game.black : game.white) : null);
 const capStr = arr => arr.slice().sort((a, b) => CH_VAL[b.toLowerCase()] - CH_VAL[a.toLowerCase()]).map(p => CH_G[p.toLowerCase()]).join('');
@@ -207,6 +277,12 @@ function hStep(v) {
 }
 const initial = (name) => (name || '?').trim().charAt(0).toUpperCase() || '?';
 
+/* foto profil: <img> kalau ada URL, kalau tidak (atau gagal dimuat) huruf awal nama. Dipakai juga chess-page.js (window.avIn). */
+const avIn = (url, name) => { const i = initial(name); return url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-i="' + esc(i) + '">' : esc(i); };
+window.avIn = window.avIn || avIn;
+if (!window.__avErr) { window.__avErr = 1; document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.i != null) t.replaceWith(document.createTextNode(t.dataset.i)); }, true); } // foto gagal dimuat -> inisial
+const myAv = () => { try { return store.get('authav') || ''; } catch { return ''; } };
+
 /* ---------- render papan (kelas .ch-* dari games.css; indeks tetap absolut 0..63) ---------- */
 function boardHtml(board, o) {
   o = o || {};
@@ -221,6 +297,7 @@ function boardHtml(board, o) {
     const cls = ['ch-sq', ((i >> 3) + (i & 7)) % 2 ? 'ch-d' : 'ch-l'];
     if (o.last && (o.last.f === i || o.last.t === i)) cls.push('ch-last');
     if (o.sel === i) cls.push('ch-sel');
+    if (o.mine && o.mine.has(i)) cls.push('ch-mine');
     if (o.check === i) cls.push('ch-chk');
     if (targets.includes(i)) cls.push(p !== '.' ? 'ch-cap' : 'ch-dot');
     const nm = p !== '.' ? CH_NAME[p.toLowerCase()] + ' ' + (isW(p) ? 'putih' : 'hitam') : 'kosong';
@@ -285,11 +362,14 @@ function render() {
   if (drag) { pendingPaint = true; return; }
   const b = host();
   if (!b) return;
-  const gm = $('games'); if (gm) gm.classList.toggle('ch-ingame', view === 'game' || view === 'review' || view === 'replay'); // HP: header Minigame disembunyikan agar papan tampil utuh
+  clkWatch(view === 'game' && !!game && game.status === 'active'); // interval jam hanya saat papan berjalan (lihat clkArm)
+  b.dataset.bt = boardTheme;
+  const gm = $('games'); if (gm) gm.classList.toggle('ch-ingame', view === 'game' || view === 'review' || view === 'replay' || preOn()); // HP: header Minigame disembunyikan agar papan tampil utuh
   // chat: simpan fokus input & posisi gulir supaya render ulang (langkah lawan, dst.) tidak memutus pengetikan
   const ci0 = view === 'game' ? b.querySelector('#cmchat') : null, lg0 = view === 'game' ? b.querySelector('#cmchatlog') : null;
   const keep = ci0 ? { focus: document.activeElement === ci0, s: ci0.selectionStart, e: ci0.selectionEnd } : null;
   const stick = lg0 ? lg0.scrollHeight - lg0.scrollTop - lg0.clientHeight < 30 : true, top0 = lg0 ? lg0.scrollTop : 0;
+  const pin = (view === 'lobby' || view === 'host') ? ['cmjoin', 'cmadd'].map(id => { const el = b.querySelector('#' + id); return el ? { id, v: el.value, f: document.activeElement === el, s: el.selectionStart, e: el.selectionEnd } : null; }).filter(Boolean) : [];
   b.innerHTML = view === 'game' ? gameScreen()
     : view === 'host' ? hostScreen()
     : view === 'review' ? reviewScreen()
@@ -297,6 +377,8 @@ function render() {
     : view === 'stats' ? statsScreen()
     : lobbyScreen();
   afterPaint();
+  for (const x of pin) { const el = b.querySelector('#' + x.id); if (el) { el.value = x.v; if (x.f) { el.focus(); try { el.setSelectionRange(x.s, x.e); } catch {} } } }
+  frEnsure();
   if (view === 'game') {
     const lg = b.querySelector('#cmchatlog'); if (lg) lg.scrollTop = stick ? lg.scrollHeight : top0;
     if (keep && keep.focus) { const ci = b.querySelector('#cmchat'); if (ci) { ci.focus(); try { ci.setSelectionRange(keep.s, keep.e); } catch {} } }
@@ -307,7 +389,11 @@ function afterPaint() {
   const b = host();
   if (view === 'game') {
     const ml = b.querySelector('.cm-mvl');
-    if (ml && viewPly == null) ml.scrollTop = ml.scrollHeight;
+    if (ml) {
+      const on = viewPly != null ? ml.querySelector('.cm-mvbtn.on') : null;
+      if (on) ml.scrollTop = Math.max(0, on.offsetTop - ml.clientHeight / 2);   // telusur riwayat: langkah aktif tetap terlihat
+      else if (viewPly == null) ml.scrollTop = ml.scrollHeight;
+    }
   }
   if (CN()) CN().attach();     // render mengganti seluruh papan: pasang lagi indikator langkah yang masih aktif
 }
@@ -320,46 +406,156 @@ function lobbyScreen() {
       '<p class="gm-hint">Lawan teman lewat kode ruangan: main bersamaan, lengkap dengan analisis permainan, statistik, dan replay.</p>' +
       '<button class="gm-btn full" type="button" data-act="login">Masuk dulu</button></div>';
   }
-  const colorPick = '<div class="cm-colorpick" role="radiogroup" aria-label="Pilih warna">' +
-    [['w', 'Putih'], ['b', 'Hitam'], ['r', 'Acak']].map(c =>
-      '<button type="button" class="cm-cbtn" role="radio" aria-checked="' + (pickColor === c[0]) + '" data-cm="pick" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>';
-  const create = '<div class="cm-card"><h3><span class="ic">' + SVG.users + '</span>Buat Tantangan</h3>' +
-    '<p>Pilih warnamu, bagikan kode 6 karakter ke lawan, lalu tunggu dia masuk.</p>' + colorPick +
-    '<button class="gm-btn" type="button" data-cm="createroom">Buat kode ruangan</button></div>';
-  const join = '<div class="cm-card"><h3><span class="ic">' + SVG.hand + '</span>Masuk dengan Kode</h3>' +
-    '<p>Minta kode dari temanmu yang sudah membuat ruangan.</p>' +
-    '<div class="cm-joinrow"><input class="cm-code" id="cmjoin" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABC234" aria-label="Kode ruangan" enterkeyhint="go">' +
-    '<button class="gm-btn" type="button" data-cm="join">Masuk</button></div></div>';
-
-  let listHtml = '';
-  if (lobby.loading && !lobby.games) {
-    listHtml = '<div class="cm-skel"><i></i><i></i><i></i></div>';
-  } else if (lobby.err) {
-    listHtml = '<div class="cm-empty-mini">' + esc(lobby.err) + '</div><button class="cm-more" type="button" data-cm="reloadlobby">Coba lagi</button>';
-  } else if (!lobby.games || !lobby.games.length) {
-    listHtml = '<div class="cm-empty-mini">Belum ada permainan. Buat tantangan atau masuk dengan kode untuk mulai.</div>';
-  } else {
-    listHtml = '<div class="cm-list">' + lobby.games.map(rowHtml).join('') + '</div>' +
-      (lobby.more ? '<button class="cm-more" type="button" data-cm="moregames">Muat lebih lama</button>' : '');
-  }
-
-  const s = stats.data && stats.data.stats;
-  const strip = s ? '<div class="cm-stat-strip">' +
-    '<span class="k"><span class="n">' + s.played + '</span><span class="l">main</span></span>' +
-    '<span class="k"><span class="n">' + s.won + '<small style="color:var(--ok)">W</small></span><span class="l">menang</span></span>' +
-    '<span class="k"><span class="n">' + s.drawn + '<small>D</small></span><span class="l">seri</span></span>' +
-    '<span class="k"><span class="n">' + s.lost + '<small style="color:var(--rec)">L</small></span><span class="l">kalah</span></span>' +
-    '<span class="k"><span class="n">' + (s.accuracy == null ? '–' : s.accuracy.toFixed(1)) + '</span><span class="l">akurasi</span></span>' +
-    '<button class="gm-ghost link" type="button" data-cm="openstats">Statistik lengkap</button></div>' : '';
-
-  return back +
-    '<div class="gm-panel"><h2>Catur Multiplayer</h2><p class="gm-hint">Lawan teman lewat kode ruangan. Aturan lengkap divalidasi server, plus analisis, statistik, dan replay setelah permainan.</p>' +
-    '<div class="cm-lobby-top">' + create + join + '</div>' +
-    '<p class="gm-msg' + (msg[1] ? ' ' + msg[1] : '') + '" role="status">' + esc(msg[0]) + '</p></div>' +
-    '<div class="cm-sec"><div class="cm-sec-h"><h3>Permainanmu</h3><span class="cm-badge' + (lobby.active ? '' : ' zero') + '">' + (lobby.active ? lobby.active + ' aktif' : 'tidak ada aktif') + '</span></div>' + listHtml + '</div>' +
-    (strip || '<button class="cm-more" type="button" data-cm="openstats">Lihat statistik caturku</button>');
+  return preScreen();
 }
 let pickColor = 'r';
+
+/* ============================================================
+   LAYAR SEBELUM MAIN (menggantikan lobi lama): langsung tampil seperti saat bermain, bidak lawan masih kosong.
+   Panel kanan: "Info room" (buat room / masuk dengan kode / permainanmu) dan "Teman" (undang teman langsung ke room;
+   belum punya room -> room dibuat otomatis saat menekan Undang). Daftar teman & undangan masuk dari long-poll /api/auth/fr/sync.
+   ============================================================ */
+let fr = { friends: null, incoming: [], outgoing: [], roomInv: [], err: '', add: '' };
+let preTab = 'info', frLive = false, frV = 0, frSig = '', frIncSig = '', frSent = {}, frBusy = {}, frSeenInv = null;
+const preOn = () => (view === 'lobby' || view === 'host') && inTab() && !!atok && !!aOn;
+const START_BOARD = 'rnbqkbnrpppppppp' + '.'.repeat(32) + 'PPPPPPPPRNBQKBNR';
+const myName = () => { try { return store.get('authname') || 'Kamu'; } catch { return 'Kamu'; } };
+const frBadge = () => (fr.incoming ? fr.incoming.length : 0) + (fr.roomInv ? fr.roomInv.length : 0);
+
+function frApply(r) {
+  for (const ev of r.events || []) {
+    if (ev.t === 'friends') fr.friends = ev.friends || [];
+    else if (ev.t === 'invites') fr._incIds = (ev.incoming || []).map(x => x.id).join(',') + '|' + (ev.outgoing || []).map(x => x.id).join(',');
+    else if (ev.t === 'roominv') fr.roomInv = ev.list || [];
+  }
+}
+async function frList() {   // permintaan pertemanan lengkap dengan nama (sync hanya memuat id)
+  try { const r = await aApi('fr/list', {}); if (r && r.ok) { fr.friends = r.friends || []; fr.incoming = r.incoming || []; fr.outgoing = r.outgoing || []; fr.err = ''; } }
+  catch (e) { fr.err = e.message || 'Gagal memuat teman.'; }
+}
+async function frLoop() {
+  if (frLive) return;
+  frLive = true;
+  let first = true;
+  try {
+    while (preOn()) {
+      if (document.hidden) { await sleep(3000); continue; }
+      let r = null;
+      try { r = await aApi('fr/sync', { v: frV, wait: first ? 0 : 1 }); }
+      catch (e) { if (e.status === 401) break; fr.err = e.message || ''; await sleep(5000); continue; }
+      if (!preOn()) break;
+      if (!r || !r.ok) { await sleep(5000); continue; }
+      frV = r.v || 0; frApply(r);
+      if (first || fr._incIds !== frIncSig) { frIncSig = fr._incIds; await frList(); }
+      first = false;
+      const sig = JSON.stringify([fr.friends, fr.incoming, fr.outgoing, fr.roomInv]);
+      if (sig !== frSig) {
+        frSig = sig;
+        const codes = (fr.roomInv || []).map(x => x.code);
+        if (frSeenInv) for (const x of fr.roomInv || []) if (!frSeenInv.includes(x.code)) toast(x.by.name + ' mengajakmu main catur');
+        frSeenInv = codes;
+        render();
+      }
+    }
+  } finally { frLive = false; }
+}
+function frEnsure() { if (!frLive && preOn()) frLoop(); }
+
+async function inviteFriend(un) {
+  if (!un || frBusy[un]) return;
+  frBusy[un] = 1; render();
+  try {
+    if (!room) { const ok = await createRoom(); if (!ok) throw new Error(msg[0] || 'Gagal membuat room.'); }
+    const r = await aApi('fr/roominv', { username: un, code: room.code });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Gagal mengirim undangan.');
+    frSent[un] = Date.now(); msg = ['', '']; toast('Undangan terkirim');
+  } catch (e) { msg = [e.message || 'Gagal mengundang.', 'err']; toast(msg[0]); }
+  delete frBusy[un]; render();
+}
+async function addFriend() {
+  const inp = $('cmadd'), un = (inp ? inp.value : '').trim().toLowerCase().replace(/^@/, '');
+  if (!un) return;
+  try { const r = await aApi('fr/invite', { username: un }); if (r && r.ok) { fr.add = ''; msg = ['Permintaan pertemanan terkirim ke @' + un + '.', 'ok']; toast('Permintaan pertemanan terkirim'); await frList(); } else { msg = [(r && r.error) || 'Gagal.', 'err']; toast(msg[0]); } }
+  catch (e) { msg = [e.message || 'Gagal mengirim permintaan.', 'err']; toast(msg[0]); }
+  render();
+}
+async function frAnswer(id, accept) {
+  try { await aApi(accept ? 'fr/accept' : 'fr/decline', { id }); } catch (e) { msg = [e.message || 'Gagal.', 'err']; }
+  await frList(); render();
+}
+async function clearRoomInv(code) {
+  fr.roomInv = (fr.roomInv || []).filter(x => x.code !== code); render();
+  try { await aApi('fr/roominv/clear', { code }); } catch {}
+}
+
+function prePlayer(who, isMe, label) {
+  return '<div class="cm-pl"><span class="cm-pl-av" aria-hidden="true">' + (isMe ? avIn(myAv(), who) : '?') + '</span>' +
+    '<span class="cm-pl-m"><b>' + esc(who) + (isMe ? ' (kamu)' : '') + '</b></span>' +
+    '<span class="cm-pp" style="display:flex;align-items:center;gap:8px"><span class="cm-turnchip">' + label + '</span></span></div>';
+}
+function infoPane() {
+  let h = '';
+  if (room) {
+    h += '<div class="cm-room"><p class="gm-hint" style="margin:0 0 8px">Kamu main <b>' + (room.color === 'w' ? 'Putih' : 'Hitam') + '</b>. Bagikan kode ini ke lawanmu:</p>' +
+      '<div class="cm-room-code"><b>' + esc(room.code) + '</b><button type="button" class="cm-copy" data-cm="copycode" aria-label="Salin kode">' + SVG.copy + '</button></div>' +
+      '<button class="gm-ghost" type="button" data-cm="copylink">Salin tautan ajakan</button>' +
+      '<div class="cm-room-wait"><span class="dot"></span>Menunggu lawan masuk…</div>' +
+      '<p class="cm-ttl" id="cm-ttl" role="timer">Kode berlaku 60:00</p>' +
+      '<button class="gm-ghost" type="button" data-cm="cancelroom">Batalkan room</button></div>';
+  } else {
+    h += '<div class="cm-pre-sec"><h4>Buat room</h4><div class="cm-colorpick" role="radiogroup" aria-label="Pilih warna">' +
+      [['w', 'Putih'], ['b', 'Hitam'], ['r', 'Acak']].map(c => '<button type="button" class="cm-cbtn" role="radio" aria-checked="' + (pickColor === c[0]) + '" data-cm="pick" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
+      '<button class="gm-btn full" type="button" data-cm="createroom">Buat kode room</button></div>' +
+      '<div class="cm-pre-sec"><h4>Masuk dengan kode</h4><div class="cm-joinrow"><input class="cm-code" id="cmjoin" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABC234" aria-label="Kode room" enterkeyhint="go"><button class="gm-btn" type="button" data-cm="join">Masuk</button></div></div>';
+  }
+  const gl = (lobby.games || []).slice(0, 5);
+  if (gl.length) h += '<div class="cm-pre-sec"><h4>Permainanmu' + (lobby.active ? ' · ' + lobby.active + ' aktif' : '') + '</h4><div class="cm-list">' + gl.map(rowHtml).join('') + '</div></div>';
+  h += '<button class="cm-more" type="button" data-cm="openstats">Statistik caturku</button>';
+  return h;
+}
+function friendsPane() {
+  let h = '';
+  const inv = fr.roomInv || [];
+  if (inv.length) h += '<div class="cm-pre-sec"><h4>Diajak main</h4>' + inv.map(x => '<div class="cm-fr"><span class="cm-row-av" aria-hidden="true">' + avIn(x.by.avatar, x.by.name) + '</span><span class="cm-fr-m"><b>' + esc(x.by.name) + '</b><small>@' + esc(x.by.username) + ' · kamu ' + (x.color === 'w' ? 'Putih' : 'Hitam') + '</small></span>' +
+    '<button class="gm-btn" type="button" data-cm="joininv" data-code="' + esc(x.code) + '">Gabung</button><button class="gm-ghost" type="button" data-cm="declineinv" data-code="' + esc(x.code) + '" aria-label="Abaikan">✕</button></div>').join('') + '</div>';
+  const inc = fr.incoming || [];
+  if (inc.length) h += '<div class="cm-pre-sec"><h4>Permintaan teman</h4>' + inc.map(x => {
+    const v = x.fromView || {};
+    return '<div class="cm-fr"><span class="cm-row-av" aria-hidden="true">' + avIn(v.avatar, v.name) + '</span><span class="cm-fr-m"><b>' + esc(v.name || 'Pengguna') + '</b><small>@' + esc(v.username || '') + '</small></span>' +
+      '<button class="gm-btn" type="button" data-cm="fraccept" data-id="' + esc(x.id) + '">Terima</button><button class="gm-ghost" type="button" data-cm="frdecline" data-id="' + esc(x.id) + '" aria-label="Tolak">✕</button></div>';
+  }).join('') + '</div>';
+  h += '<div class="cm-pre-sec"><h4>Teman' + (room ? ' · undang ke room ' + esc(room.code) : '') + '</h4>';
+  if (fr.friends == null) h += '<div class="cm-skel"><i></i><i></i></div>';
+  else if (!fr.friends.length) h += '<div class="cm-empty-mini">Belum ada teman. Tambahkan lewat username di bawah.</div>';
+  else {
+    const fs = fr.friends.slice().sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
+    h += fs.map(f => {
+      const sent = frSent[f.username] && Date.now() - frSent[f.username] < 120000, busy = !!frBusy[f.username];
+      return '<div class="cm-fr"><span class="cm-row-av" aria-hidden="true">' + avIn(f.avatar, f.name) + '</span><span class="cm-fr-m"><b>' + esc(f.name) + '</b><small><span class="cm-pres' + (f.online ? ' on' : '') + '"></span> ' + (f.online ? 'online' : 'offline') + ' · @' + esc(f.username) + '</small></span>' +
+        '<button class="gm-ghost cm-inv" type="button" data-cm="invite" data-u="' + esc(f.username) + '"' + (busy || f.inv === false ? ' disabled' : '') + (f.inv === false ? ' title="Temanmu sedang tidak menerima undangan"' : '') + '>' + (busy ? '…' : f.inv === false ? 'Dimatikan' : sent ? 'Kirim lagi' : 'Undang') + '</button></div>';
+    }).join('');
+  }
+  h += '</div><div class="cm-pre-sec"><h4>Tambah teman</h4><div class="cm-joinrow"><input class="cm-code" id="cmadd" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="username" aria-label="Username teman" enterkeyhint="send" style="text-transform:none;letter-spacing:0"><button class="gm-btn" type="button" data-cm="addfriend">Kirim</button></div></div>';
+  if (fr.err) h += '<div class="cm-empty-mini">' + esc(fr.err) + '</div>';
+  return h;
+}
+function preScreen() {
+  const back = '<button class="gm-back" type="button" data-act="hub">' + SVG.back + 'Semua game</button>';
+  const my = room ? room.color : (pickColor === 'b' ? 'b' : 'w');
+  const board = START_BOARD.split('').map(c => c !== '.' && isW(c) === (my === 'w') ? c : '.').join('');   // bidak lawan dikosongkan
+  const eff = my === 'b';
+  const bd = boardHtml(board, { flip: eff, interactive: false });
+  const bn = frBadge();
+  const tabs = '<div class="cm-tabs" role="tablist">' +
+    '<button type="button" role="tab" class="cm-tab' + (preTab === 'info' ? ' on' : '') + '" aria-selected="' + (preTab === 'info') + '" data-cm="ptab" data-t="info">' + SVG.list + '<span>Info room</span></button>' +
+    '<button type="button" role="tab" class="cm-tab' + (preTab === 'friends' ? ' on' : '') + '" aria-selected="' + (preTab === 'friends') + '" data-cm="ptab" data-t="friends">' + SVG.users + '<span>Teman</span><i class="cm-tb"' + (bn ? '' : ' hidden') + '>' + (bn > 9 ? '9+' : bn) + '</i></button></div>';
+  const wait = room ? '<span class="dot"></span> menunggu' : 'kosong';
+  return back + '<div class="cm-game cm-pre"><div class="cm-main">' +
+    prePlayer('Menunggu lawan…', false, wait) + '<div class="cm-brow">' + bd + '</div>' + prePlayer(myName(), true, my === 'w' ? 'putih' : 'hitam') +
+    '</div><div class="cm-side"><div class="cm-panel">' + tabs +
+    '<div class="cm-pane cm-pane-pre" role="tabpanel">' + (preTab === 'friends' ? friendsPane() : infoPane()) + '</div>' +
+    '<div class="cm-foot"><div class="cm-status' + (msg[1] ? ' ' + msg[1] : '') + '" role="status">' + esc(msg[0]) + '</div></div></div></div></div>';
+}
 
 function rowHtml(g) {
   const res = g.result;
@@ -377,24 +573,75 @@ function rowHtml(g) {
     acts = '<button class="gm-ghost" type="button" data-cm="review" data-id="' + esc(g.id) + '">' + (g.reviewed ? 'Analisis' : 'Analisis ✦') + '</button>' +
       '<button class="gm-ghost" type="button" data-cm="replay" data-id="' + esc(g.id) + '">Replay</button>';
   }
-  return '<div class="cm-row"><span class="cm-row-av" aria-hidden="true">' + esc(initial(g.opp && g.opp.name)) + '</span>' +
+  return '<div class="cm-row"><span class="cm-row-av" aria-hidden="true">' + avIn(g.opp && g.opp.avatar, g.opp && g.opp.name) + '</span>' +
     '<span class="cm-row-m"><b>' + esc((g.opp && g.opp.name) || 'Lawan') + '</b><small>' + (g.status === 'active' ? 'sedang berjalan' : isAborted ? 'dibatalkan' : 'selesai') + ' · ' + ago(g.updatedAt) + '</small></span>' +
     '<span class="cm-res">' + right + '</span>' + acts + '</div>';
 }
 
 /* ---------- host: menunggu lawan ---------- */
-function hostScreen() {
-  const back = '<button class="gm-back" type="button" data-act="hub">' + SVG.back + 'Semua game</button>';
-  if (!room) return back + lobbyScreen().slice(back.length);
-  const colorName = room.color === 'w' ? 'Putih' : 'Hitam';
-  return back + '<div class="gm-panel"><h2>Menunggu Lawan</h2>' +
-    '<p class="gm-hint">Kamu main <b>' + colorName + '</b>. Bagikan kode ini ke lawanmu:</p>' +
-    '<div class="cm-room"><div class="cm-room-code"><b>' + esc(room.code) + '</b>' +
-    '<button type="button" class="cm-copy" data-cm="copycode" aria-label="Salin kode">' + SVG.copy + '</button></div>' +
-    '<div class="cm-room-wait"><span class="dot"></span>Menunggu lawan masuk…</div>' +
-    '<p class="cm-ttl" id="cm-ttl" role="timer">Kode berlaku 60:00</p>' +
-    '<button class="gm-ghost" type="button" data-cm="cancelroom">Batalkan ruangan</button></div>' +
-    '<p class="gm-msg' + (msg[1] ? ' ' + msg[1] : '') + '" role="status">' + esc(msg[0]) + '</p></div>';
+function hostScreen() { return lobbyScreen(); }   // room dibuat = layar yang sama (preScreen), hanya panel Info room yang berubah
+
+/* ============================================================
+   JAM CATUR: 10 menit per pemain (angka & aturan ada di server, lib/chessmp.js).
+   Client hanya menghitung mundur dari angka terakhir yang dikirim server (game.clock = { w, b, run, tc, _at }),
+   lalu menggambar dua bar vertikal di kiri papan. Yang sedang jalan menyusut, yang menunggu berhenti & redup.
+   Bar/angka diperbarui langsung di DOM (tanpa render ulang), jadi tidak mengganggu drag bidak.
+   ============================================================ */
+function clkNow() {
+  const c = game && game.clock; if (!c) return null;
+  const el = c.run && game.status === 'active' ? Math.max(0, performance.now() - (c._at || 0)) : 0;
+  return { w: Math.max(0, c.w - (c.run === 'w' ? el : 0)), b: Math.max(0, c.b - (c.run === 'b' ? el : 0)), run: c.run, tc: c.tc || 600000 };
+}
+function fmtClk(ms) {
+  if (ms <= 0) return '0:00';
+  if (ms < 10000) return '0:0' + (Math.floor(ms / 100) / 10).toFixed(1);      // < 10 dtk: tampil per sepersepuluh detik
+  const t = Math.ceil(ms / 1000);
+  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+}
+const clkLv = ms => ms < 20000 ? 'crit' : ms < 60000 ? 'low' : 'ok';
+function clkPaint() {
+  if (view !== 'game' || !game || !game.clock) return;
+  const n = clkNow(); if (!n) return;
+  const live = game.status === 'active';
+  document.querySelectorAll('[data-clk]').forEach(el => {
+    const c = el.dataset.clk, v = n[c], t = fmtClk(v);
+    if (el.textContent !== t) el.textContent = t;
+    el.dataset.lv = live ? clkLv(v) : 'ok';
+    el.classList.toggle('on', live && game.turn === c);
+  });
+  document.querySelectorAll('[data-clkbar]').forEach(el => {
+    const c = el.dataset.clkbar, v = n[c], f = el.firstElementChild;
+    if (f) f.style.transform = 'scaleY(' + Math.min(1, v / n.tc).toFixed(4) + ')';
+    el.dataset.lv = live ? clkLv(v) : 'ok';
+    el.classList.toggle('on', live && game.turn === c);
+    el.classList.toggle('run', live && n.run === c);
+  });
+  // jam pemain yang jalan sudah 0 di layar ini: minta server memastikan (server yang memutuskan kalah-waktu)
+  if (live && n.run && n[n.run] <= 0) {
+    const key = game.id + ':' + game.ply;
+    if (clkZeroKey !== key) { clkZeroKey = key; setTimeout(clkResolve, 700); }
+  }
+}
+let clkZeroKey = '';
+async function clkResolve() {
+  if (!game || game.status !== 'active') return;
+  await fetchGame(game.id, true);      // server menyelesaikan permainan kalau memang habis (fetchGame lalu memunculkan hasilnya)
+  clkZeroKey = '';                     // masih aktif (selisih sepersekian detik)? biarkan tick berikutnya mencoba lagi
+}
+/* Jam pemain diperbarui 5x/dtk — HANYA selama layar permainan aktif & halaman kelihatan.
+   (Dulu: interval jalan terus dari halaman dibuka, apa pun tabnya -> CPU terpakai terus.) */
+let clkIv = 0, clkOn = false;
+function clkArm() {
+  const need = clkOn && !document.hidden;
+  if (need && !clkIv) clkIv = setInterval(clkPaint, 200);
+  else if (!need && clkIv) { clearInterval(clkIv); clkIv = 0; }
+}
+function clkWatch(on) { clkOn = !!on; clkArm(); }
+document.addEventListener('visibilitychange', clkArm);
+function clkBarsHtml(g, topColor, bottomColor) {
+  const n = clkNow(); if (!n) return '';
+  const bar = c => '<div class="cm-clk ' + c + (g.status === 'active' && g.turn === c ? ' on' : '') + (g.status === 'active' && n.run === c ? ' run' : '') + '" data-clkbar="' + c + '" data-lv="' + (g.status === 'active' ? clkLv(n[c]) : 'ok') + '" title="' + (c === 'w' ? 'Waktu Putih' : 'Waktu Hitam') + '"><i style="transform:scaleY(' + Math.min(1, n[c] / n.tc).toFixed(4) + ')"></i></div>';
+  return '<div class="cm-clks" role="group" aria-label="Sisa waktu">' + bar(topColor) + bar(bottomColor) + '</div>';
 }
 
 /* ============================================================
@@ -418,6 +665,7 @@ function gameScreen() {
   // bidak tertangkap diturunkan dari papan (respons sync tidak memuat capsW/capsB; penurunan
   // otomatis benar lagi setelah promosi juga, pion yang "hilang" tetap terhitung)
   const dc = deriveCaps(g.board);
+  const cn0 = clkNow();
   const pl = c => {
     const who = c === 'w' ? g.white : g.black;
     const isMe = c === g.you;
@@ -426,12 +674,13 @@ function gameScreen() {
     const turn = g.status === 'active' && g.turn === c;
     const online = isMe ? true : (g.opp && g.opp.online !== undefined ? g.opp.online : true);
     return '<div class="cm-pl' + (turn ? ' turn' : '') + '">' +
-      '<span class="cm-pl-av" aria-hidden="true">' + esc(initial(who && who.name)) + '</span>' +
+      '<span class="cm-pl-av" aria-hidden="true">' + avIn(who && who.avatar, who && who.name) + '</span>' +
       '<span class="cm-pl-m"><b>' + esc((who && who.name) || (c === 'w' ? 'Putih' : 'Hitam')) + (isMe ? ' (kamu)' : '') + '</b>' +
       (isMe ? '' : '<span class="cm-pres' + (online ? ' on' : '') + '" title="' + (online ? 'Lawan online' : 'Lawan tampak offline') + '"></span>') + '</span>' +
       '<span class="cm-pp" style="display:flex;align-items:center;gap:8px">' +
       '<span class="cm-pc' + (c === 'b' ? ' w' : '') + '" style="font-family:' + "'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',serif" + '">' + capStr(mine) + (diff !== 0 && (c === 'w' ? diff > 0 : diff < 0) ? ' <b>+' + Math.abs(diff) + '</b>' : '') + '</span>' +
-      '<span class="cm-turnchip' + (turn ? (c === g.you ? ' me' : '') : '') + '">' + (turn ? (c === g.you ? 'Giliranmu' : 'Lawan') : (c === 'w' ? 'putih' : 'hitam')) + '</span></span></div>';
+      '<span class="cm-turnchip' + (turn ? (c === g.you ? ' me' : '') : '') + '">' + (turn ? (c === g.you ? 'Giliranmu' : 'Lawan') : (c === 'w' ? 'putih' : 'hitam')) + '</span></span>' +
+      (cn0 ? '<span class="cm-tm' + (turn ? ' on' : '') + '" data-clk="' + c + '" data-lv="' + (g.status === 'active' ? clkLv(cn0[c]) : 'ok') + '" role="timer" aria-label="Sisa waktu ' + (c === 'w' ? 'Putih' : 'Hitam') + '">' + fmtClk(cn0[c]) + '</span>' : '') + '</div>';
   };
   const arrows = [];
   if (hintOk() && hint && hint.best) arrows.push({ f: hint.best.from, t: hint.best.to, color: hint.k === 'brilliant' ? '#26c2a3' : '#f5c542', op: .85 });
@@ -439,10 +688,14 @@ function gameScreen() {
   const C = CN();
   const vp = (viewPly != null && C && C.ok(g.id) && viewPly >= 0 && viewPly < (g.ply || 0) && C.board(g.id, viewPly)) ? viewPly : null;
   if (vp == null) viewPly = null;
-  const board = boardHtml(vp != null ? C.board(g.id, vp) : g.board, {
+  const shown = vp != null ? C.board(g.id, vp) : (premoves.length && isPre() ? vBoard() : g.board);
+  const mine = new Set();   // bidakmu yang bisa jalan: kursor grab + boleh diseret (touch-action:none hanya di kotak ini)
+  if (vp == null && canAct()) for (let k = 0; k < 64; k++) { const pc = shown[k]; if (pc && pc !== '.' && isW(pc) === (g.you === 'w') && movesOf(k)) mine.add(k); }
+  const board = boardHtml(shown, {
+    mine,
     flip: eff, last: vp != null ? C.last(g.id, vp) : (g.last || null), check: vp != null ? -1 : checkIdx, sel: vp != null ? -1 : sel,
-    targets: vp == null && sel >= 0 ? (legalOf(sel) || []) : [],
-    interactive: canPlay(), arrows: vp != null ? '' : arrowSvg(arrows)
+    targets: vp == null && sel >= 0 ? (movesOf(sel) || []) : [],
+    interactive: canAct(), arrows: vp != null ? '' : arrowSvg(arrows)
   });
   const hview = vp != null ? (() => {
     const rt = C.get(g.id, vp), sn = (g.sans && g.sans.length) ? g.sans[g.sans.length - (g.ply - vp) - 1] : '';
@@ -469,13 +722,40 @@ function gameScreen() {
     (g.status === 'done' ? '<button class="gm-ghost" type="button" data-cm="review" data-id="' + esc(g.id) + '">Analisis</button><button class="gm-ghost" type="button" data-cm="replay" data-id="' + esc(g.id) + '">Replay</button>' : '') +
     '<button class="gm-ghost" type="button" data-cm="lobby">Ke lobby</button></div>' : '';
   const totalPly = g.ply || (g.sans ? g.sans.length : 0);
+  const chatOn = g.status !== 'aborted';
+  if (!chatOn) sideTab = 'moves';
+  const un = unreadN();
+  const cur = vp == null ? totalPly : vp;
+  const navBtn = (v, ic, lab, dis) => '<button class="cm-nb" type="button" data-cm="hstep" data-v="' + v + '" aria-label="' + lab + '"' + (dis ? ' disabled' : '') + '>' + ic + '</button>';
+  const canNav = !!(C && C.ok(g.id) && totalPly > 0);
+  const navRow = '<div class="cm-nav">' +
+    navBtn('first', SVG.first, 'Awal', !canNav || cur <= 0) + navBtn('prev', SVG.prev, 'Langkah sebelumnya', !canNav || cur <= 0) +
+    navBtn('next', SVG.next, 'Langkah berikutnya', !canNav || vp == null) + navBtn('live', SVG.last, 'Posisi terkini', !canNav || vp == null) + '</div>';
+  const acts2 = '<div class="cm-acts2">' +
+    (g.status === 'active' ?
+      '<button class="cm-ab' + (resignArm ? ' arm' : '') + '" type="button" data-cm="resign">' + SVG.flag + '<span>' + (g.ply < 2 ? (resignArm ? 'Tap lagi' : 'Batalkan') : (resignArm ? 'Tap lagi' : 'Menyerah')) + '</span></button>' +
+      '<button class="cm-ab" type="button" data-cm="draw">' + SVG.half + '<span>Seri</span></button>' +
+      (hintOk() ? '<button class="cm-ab" type="button" data-cm="hint"' + (yourTurn ? '' : ' disabled') + '>' + SVG.bulb + '<span>' + (hintBusy ? '…' : 'Hint') + '</span></button>' : '') : '') +
+    '<button class="cm-ab" type="button" data-cm="flip" aria-label="Putar papan">' + SVG.flip + '<span>Putar</span></button>' +
+    '<button class="cm-ab" type="button" data-cm="theme" aria-label="Ganti tema papan">' + SVG.palette + '<span>' + esc((THEMES.find(t => t[0] === boardTheme) || THEMES[0])[1]) + '</span></button>' +
+    (window.CHSFX ? '<button class="cm-ab" type="button" data-cm="snd" aria-pressed="' + CHSFX.on() + '" aria-label="' + (CHSFX.on() ? 'Matikan suara' : 'Nyalakan suara') + '">' + CHSFX.icon(CHSFX.on()) + '<span>Suara</span></button>' : '') + '</div>';
+  const tabs = '<div class="cm-tabs" role="tablist">' +
+    '<button type="button" role="tab" class="cm-tab' + (sideTab === 'moves' ? ' on' : '') + '" aria-selected="' + (sideTab === 'moves') + '" data-cm="tab" data-t="moves">' + SVG.list + '<span>Langkah</span></button>' +
+    (chatOn ? '<button type="button" role="tab" class="cm-tab' + (sideTab === 'chat' ? ' on' : '') + '" aria-selected="' + (sideTab === 'chat') + '" data-cm="tab" data-t="chat">' + SVG.chat + '<span>Chat</span><i class="cm-tb" data-cm-badge' + (un ? '' : ' hidden') + '>' + (un > 9 ? '9+' : un) + '</i></button>' : '') + '</div>';
+  const moves = '<div class="cm-pane cm-pane-moves"' + (sideTab === 'moves' ? '' : ' hidden') + ' role="tabpanel">' +
+    (g.sans && g.sans.length ? '<div class="cm-mvl">' + sanRowsHtml(g.sans, totalPly, vp == null ? -1 : vp, false, null, C && C.ok(g.id) ? g.id : null) + '</div>' : '<p class="gm-cap cm-nomv">Belum ada langkah.<br>Putih melangkah lebih dulu.</p>') +
+    hview + '</div>';
+  const chat = chatOn ? '<div class="cm-pane cm-pane-chat"' + (sideTab === 'chat' ? '' : ' hidden') + ' role="tabpanel">' + chatHtml(g) + '</div>' : '';
+  // HP: panel samping (langkah, chat, tombol aksi) disembunyikan, dibuka lewat tombol dock (public/chesstray.js + chessfit.css); di layar lebar dock tidak tampil
+  const dockSt = vp != null ? 'Melihat langkah lama' : (msg[0] ? esc(msg[0]) : status) + drawChip;
+  const dock = '<div class="ch-dock"><span class="ch-dock-st" aria-hidden="true">' + dockSt + '</span>' +
+    '<button type="button" class="ch-dock-btn" data-tray aria-expanded="false" aria-label="Buka atau tutup panel langkah, chat, dan menu">' + SVG.list + '<span class="on-closed">' + (chatOn ? 'Chat &amp; menu' : 'Menu') + '</span><span class="on-open">Tutup</span>' +
+    (chatOn ? '<i class="cm-tb" data-cm-dockbadge' + (un ? '' : ' hidden') + '>' + (un > 9 ? '9+' : un) + '</i>' : '') + '</button></div>';
   return back + '<div class="cm-game"><div class="cm-main">' +
-    pl(topColor) + board + pl(bottomColor) + hview +
-    '<div class="cm-status' + (msg[1] ? ' ' + msg[1] : '') + '" role="status">' + (msg[0] ? esc(msg[0]) : status) + drawChip + '</div>' +
-    (promo ? promoHtml() : '') + acts + done +
-    '</div><div class="cm-side"><div class="gm-info"><h3>Langkah (' + totalPly + ')</h3>' +
-    (g.sans && g.sans.length ? '<div class="cm-mvl">' + sanRowsHtml(g.sans, totalPly, vp == null ? -1 : vp, false, null, C && C.ok(g.id) ? g.id : null) + '</div>' : '<p class="gm-cap">Belum ada langkah.</p>') +
-    '</div>' + chatHtml(g) + '</div></div>' + overlaysHtml();
+    pl(topColor) + '<div class="cm-brow">' + clkBarsHtml(g, topColor, bottomColor) + board + '</div>' + pl(bottomColor) + (promo ? promoHtml() : '') + dock +
+    '</div><div class="cm-side"><div class="cm-panel">' + tabs + moves + chat +
+    '<div class="cm-foot"><div class="cm-status' + (msg[1] ? ' ' + msg[1] : '') + '" role="status">' + (msg[0] ? esc(msg[0]) : status) + drawChip + '</div>' +
+    navRow + acts2 + done + '</div></div></div></div>' + overlaysHtml();
 }
 
 function promoHtml() {
@@ -560,7 +840,7 @@ function phaseIcon(v) {
 const cntOf = (rv, c, k) => ((rv.counts && rv.counts[c]) || {})[k] || 0;
 
 function avatarHtml(who, big) {
-  return '<span class="cm-av' + (big ? ' big' : '') + '" aria-hidden="true">' + esc(initial(who && who.name)) + '</span>';
+  return '<span class="cm-av' + (big ? ' big' : '') + '" aria-hidden="true">' + avIn(who && who.avatar, who && who.name) + '</span>';
 }
 function oppLine(win, draw, rv, me, rp) {
   if (!rv) return win ? 'Selamat! Permainan yang bagus.' : draw ? 'Seri yang adil. Mau coba lagi?' : 'Permainan yang seru. Rematch?';
@@ -573,6 +853,30 @@ function oppLine(win, draw, rv, me, rp) {
   if (cntOf(rv, me, 'blunder') > 2) return 'Beberapa blunder menentukan hasilnya. Cek Game Review!';
   return 'Kamu sudah berusaha. Lihat di mana kuncinya lewat Game Review.';
 }
+/* ---------- animasi hasil: menang (konfeti + piala), kalah (raja tumbang + vinyet merah), seri (dua sisi bertemu) ----------
+   Hero kecil ada di dalam modal (CSS saja, hanya saat modal pertama muncul: kelas .still mematikannya saat render ulang).
+   Lapisan layar penuh (konfeti / vinyet) ditaruh di <body> sendiri supaya tidak ikut ter-render ulang bersama modal, lalu dihapus otomatis. */
+const KING = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1.5h2V4h2.5v2H13v2.3c3.2.9 5.3 3.5 5.3 6.5 0 1.3-.3 2.4-.9 3.4l1.3 2.8H5.3l1.3-2.8c-.6-1-.9-2.1-.9-3.4 0-3 2.1-5.6 5.3-6.5V6H8.5V4H11z" fill="currentColor"/><path d="M5 19.8h14v2.2H5z" fill="currentColor"/></svg>';
+const HERO = {
+  win: '<span class="rw-ring"></span><span class="rw-ring r2"></span>' + TROPHY +
+    '<i class="sp" style="--x:-44px;--y:-26px;--d:.55s">✦</i><i class="sp" style="--x:34px;--y:-34px;--d:.8s">✦</i><i class="sp" style="--x:46px;--y:8px;--d:1.05s">✦</i><i class="sp" style="--x:-38px;--y:14px;--d:1.3s">✦</i>',
+  lose: '<span class="rl-king">' + KING + '</span><span class="rl-dust"><i></i><i></i><i></i></span>',
+  draw: '<span class="rd-ring"></span><span class="rd-d l"></span><span class="rd-d d"></span><span class="rd-half">½</span>'
+};
+function playResultFx(kind) {
+  try {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const old = document.getElementById('cm-fx'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'cm-fx'; el.className = 'cm-fx ' + kind; el.setAttribute('aria-hidden', 'true');
+    let h = '';
+    if (kind === 'win') {
+      const cols = ['#f5c542', '#ffffff', '#81b64c', '#5aa9ff', '#ff6b6b', '#c792ea'], R = Math.random;
+      for (let i = 0; i < 54; i++) h += '<i style="--x:' + (R() * 100).toFixed(1) + 'vw;--w:' + ((R() - .5) * 140).toFixed(0) + 'px;--s:' + (6 + R() * 6).toFixed(1) + 'px;--t:' + (2.3 + R() * 1.7).toFixed(2) + 's;--d:' + (R() * .7).toFixed(2) + 's;--r:' + ((R() - .5) * 900).toFixed(0) + 'deg;--c:' + cols[i % cols.length] + '"></i>';
+    }
+    el.innerHTML = h; document.body.appendChild(el);
+    setTimeout(() => el.remove(), kind === 'win' ? 5200 : 3600);
+  } catch { }
+}
 /* Modal hasil generik (dipakai Multiplayer & Catur vs AI).
    o: { key, me, result:{won,reason,score?}, reasons (peta alasan), opp:{name,avatar?}, rv, rp, loading, canReview, aborted,
         extra (html tambahan), acts:{ review, close, again, newgame, replay?, pgn? } -> string atribut, mis. 'data-cm="review" data-id="x"' } */
@@ -583,7 +887,9 @@ function resultModalGeneric(o) {
   const title = aborted ? 'Permainan Dibatalkan' : win ? 'Kamu Menang!' : draw ? 'Seri' : 'Kamu Kalah';
   const why = (o.reasons || REASONS)[r.reason] || r.reason;
   const by = aborted ? 'Dibatalkan sebelum dua langkah' : (draw ? 'Karena ' : 'Oleh ') + why + (r.score ? ' · ' + r.score : '');
-  const icon = aborted ? '' : win ? TROPHY : draw ? '<span class="cm-rico">½</span>' : '<span class="cm-rico lose">⚑</span>';
+  const kind = aborted ? '' : win ? 'win' : draw ? 'draw' : 'lose';
+  const hero = kind ? '<div class="cm-rhero ' + kind + '" aria-hidden="true">' + HERO[kind] + '</div>' : '';
+  if (kind && !o.still) playResultFx(kind);   // sekali saja per hasil (still = render ulang modal yang sama)
   const stat = (k, n, label) => '<div class="cm-rs"><span class="ic">' + markIcon(k, 24) + '</span><b' + (n == null ? ' class="sk"' : '') + '>' + (n == null ? '' : n) + '</b><small>' + label + '</small></div>';
   const stats = aborted || o.noStats ? '' : '<div class="cm-rstats' + (loading ? ' load' : '') + '">' +
     stat('great', rv ? cntOf(rv, me, 'great') : null, 'Great') + stat('best', rv ? cntOf(rv, me, 'best') : null, 'Best') + stat('excellent', rv ? cntOf(rv, me, 'excellent') : null, 'Excellent') + '</div>';
@@ -593,7 +899,7 @@ function resultModalGeneric(o) {
   const still = o.still ? ' still' : '';
   return '<div class="cm-ovl" data-cm-ovl="result" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="cm-rmod' + still + '">' +
     '<button class="cm-res-x" type="button" ' + A.close + ' aria-label="Tutup">×</button>' +
-    '<div class="cm-res-top"><h3>' + icon + '<span>' + esc(title) + '</span></h3><p>' + esc(by) + '</p></div>' +
+    '<div class="cm-res-top">' + hero + '<h3><span>' + esc(title) + '</span></h3><p>' + esc(by) + '</p></div>' +
     bubble + (o.extra || '') + stats +
     (o.canReview ? '<button class="cm-res-main" type="button" ' + A.review + '><span class="st">★</span>Game Review</button>' : '') +
     '<div class="cm-res-row"><button type="button" ' + A.newgame + '>' + (o.newLabel || 'Game Baru') + '</button><button type="button" ' + A.again + (aborted ? ' disabled' : '') + '>' + (o.againLabel || 'Rematch') + '</button></div>' +
@@ -863,19 +1169,20 @@ function setSel(i) { if (sel !== i) { sel = i; render(); } }
 
 function onPointerDown(e) {
   if (e.pointerType === 'keyboard') return;
-  if (view !== 'game' || !canPlay()) return;
+  if (view !== 'game' || !canAct()) return;
   const sqEl = e.target.closest ? e.target.closest('[data-cm-sq]') : null;
   if (!sqEl || sqEl.disabled) return;
   const i = +sqEl.dataset.i;
   if (!(e.pointerType === 'mouse' ? e.button === 0 : true)) return;
   // klik-klik: kotak tujuan sah saat ada bidak terpilih
   if (sel >= 0 && i !== sel) {
-    const ts = legalOf(sel);
+    const ts = movesOf(sel);
     if (ts && ts.includes(i)) { e.preventDefault(); tryMove(sel, i); return; }
   }
-  const p = game.board[i];
+  const p = (isPre() ? vBoard() : game.board)[i];
   const own = p !== '.' && isW(p) === (game.you === 'w');
-  if (own && legalOf(i)) {
+  if (premoves.length && sel < 0 && !(own && movesOf(i))) { setPre(null); render(); return; }   // klik sembarang di papan: semua premove batal
+  if (own && movesOf(i)) {
     e.preventDefault();
     const wasSel = sel === i;
     sel = i; render();                       // tampilkan titik tujuan dulu (render aman: belum menyeret)
@@ -898,7 +1205,7 @@ function onPointerMove(e) {
   if (!drag.moved) {
     if (Math.hypot(dx, dy) < 7) return;
     drag.moved = true;
-    drag.piece.classList.add('cm-drag');
+    drag.piece.classList.add('cm-drag'); document.body.classList.add('ch-dragging');
     const be = boardEl();
     if (be) be.classList.add('cm-dragsrc');
     vibrate(5);
@@ -910,7 +1217,7 @@ function onPointerMove(e) {
     const t = squareAt(e.clientX, e.clientY);
     be.querySelectorAll('.cm-sqhov').forEach(el => el.classList.remove('cm-sqhov'));
     if (t != null && t !== drag.from) {
-      const ts = legalOf(drag.from);
+      const ts = movesOf(drag.from);
       const el = be.querySelector('.ch-sq[data-i="' + t + '"]');
       if (el && ts && ts.includes(t)) el.classList.add('cm-sqhov');
     }
@@ -920,6 +1227,7 @@ function onPointerMove(e) {
 function onPointerUp(e) {
   if (!drag || e.pointerId !== drag.pid) return;
   const d = drag; drag = null;
+  document.body.classList.remove('ch-dragging');
   const be = boardEl();
   if (be) { be.classList.remove('cm-dragsrc'); be.querySelectorAll('.cm-sqhov').forEach(el => el.classList.remove('cm-sqhov')); }
   d.piece.classList.remove('cm-drag');
@@ -927,7 +1235,7 @@ function onPointerUp(e) {
   if (d.moved) {
     const t = squareAt(e.clientX, e.clientY);
     if (t != null && t !== d.from) {
-      const ts = legalOf(d.from);
+      const ts = movesOf(d.from);
       if (ts && ts.includes(t)) { finishDrag(); tryMove(d.from, t); return; }
       msg = ['Tidak bisa ke sana.', '']; render(); snapBack(d.from, t);
     } else if (t === d.from) {
@@ -1005,9 +1313,11 @@ function runAnim(plan) {
 function tryMove(from, to) {
   const g = game;
   if (!g || g.status !== 'active') return;
-  const p = g.board[from];
-  const lastRow = g.you === 'w' ? to < 8 : to >= 56;
-  if ((p === 'P' || p === 'p') && lastRow) { promo = { from, to }; sel = -1; msg = ['', '']; render(); return; }
+  const pre = isPre();
+  const p = (pre ? vBoard() : g.board)[from];
+  const lastRow = g.you === 'w' ? to < 8 : to >= 56;                                            // giliran lawan: ini premove, bukan langkah langsung
+  if ((p === 'P' || p === 'p') && lastRow) { promo = { from, to, pre }; sel = -1; msg = ['', '']; render(); return; }
+  if (pre) { sel = -1; msg = ['', '']; addPre({ gid: g.id, from, to, promo: '' }); render(); return; }
   sendMove(from, to);
 }
 
@@ -1022,6 +1332,7 @@ async function sendMove(from, to, promoP) {
   const mid = { ...pre, board: midBoard(oldBoard, from, to, promoP), turn: pre.you === 'w' ? 'b' : 'w', moves: null, check: -1, last: { f: from, t: to }, ply: (pre.ply || 0) + 1,
     ...(vic ? (pre.you === 'w' ? { capsW: [...pre.capsW, vic] } : { capsB: [...pre.capsB, vic] }) : {}) };
   mid.sans = [...(pre.sans || [])]; // sans diperbarui saat respons server datang
+  { const cn = clkNow(); if (cn) mid.clock = { w: cn.w, b: cn.b, tc: cn.tc, run: mid.ply >= 2 ? mid.turn : null, _at: performance.now() }; } // jamku berhenti, jam lawan jalan (server mengoreksi di respons)
   game = mid; myPly = mid.ply;
   viewPly = null;
   // Live Move Analysis: catat langkah di pelacak (analisis jalan di worker; indikator muncul begitu ratingnya siap)
@@ -1053,6 +1364,7 @@ async function sendMove(from, to, promoP) {
     if (e.status === 409) startPoll(true);
   }
   busyMove = false;
+  if (premoves.length && game && game.status === 'active' && game.yourTurn && game.moves) runPremove();   // giliranku sudah tiba lagi (balasan lawan ikut di respons)
 }
 
 /* ---------- menyerah / batal / seri / hint ---------- */
@@ -1120,9 +1432,9 @@ async function doHint() {
 }
 function onGameDone() {
   const rs = game && game.result;
-  if (rs && rs.won && window.CHSFX) setTimeout(() => CHSFX.end(rs.won === 'd' ? 'draw' : rs.won === game.you ? 'win' : 'lose'), 450);
+  if (rs && rs.won && window.CHSFX) setTimeout(() => CHSFX.end(rs.won === 'd' ? 'draw' : rs.won === game.you ? 'win' : 'lose', rs.reason), 450);   // reason 'mate' → gameover3, 'stale' → gameover2, lainnya → gameover1
   resultShown = false;           // biarkan overlaysHtml menampilkan modal sekali untuk hasil ini
-  hint = null; sel = -1; promo = null;
+  hint = null; sel = -1; promo = null; setPre(null);
   vibrate([30, 60, 30]);
   stopPoll();
   chatUntil = Date.now() + 300000; startPoll(false);
@@ -1130,9 +1442,10 @@ function onGameDone() {
 
 /* ============================================================
    SINKRONISASI MULTIPLAYER — polling POST /mp/sync (kontrak §3)
-   Interval 2.5 dtk saat menunggu lawan, 4 dtk saat giliranmu
-   (untuk menangkap tawaran seri / menyerah), berhenti saat game
-   selesai atau tab tidak aktif. 429 -> mundur otomatis.
+   Server sendiri: LONG-POLL. Client mengirim `wait:1` + apa yang sudah diketahuinya (ply, chat, status, tawaran seri); server menahan
+   permintaan sampai ada yang baru (langkah lawan, chat, seri, menyerah) atau ~20 dtk, lalu client langsung sync lagi — langkah lawan
+   sampai dalam hitungan ms. Respons membawa `lp:1`; tanpa itu (serverless / MP_LONGPOLL=0) interval lama dipakai:
+   2.5 dtk saat menunggu lawan, 4 dtk saat giliranmu. Berhenti saat game selesai atau tab tidak aktif. 429 -> mundur otomatis.
    ============================================================ */
 /* polling berjalan saat game aktif, dan 5 menit setelah selesai supaya chat penutup ("gg") tetap sampai */
 const pollWanted = () => !!game && (game.status === 'active' || (game.status === 'done' && Date.now() < chatUntil));
@@ -1146,11 +1459,11 @@ function startPoll(immediate) {
     if (!pollWanted()) return;
     if (document.hidden) { pollT = setTimeout(tick, 3000); return; }
     try {
-      const r = await api('sync', { id: game.id, ply: myPly, chat: chatKnown() });
+      const r = await api('sync', { id: game.id, ply: myPly, chat: chatKnown(), wait: 1, st: game.status, dr: game.draw ? game.draw.by : '', nm: (game.yourTurn && game.status === 'active' && !game.moves) ? 1 : 0 });
       if (gen !== pollGen) return;
-      applySync(r);
+      await applySync(r);        // tunggu animasi/penerapan selesai dulu: sync berikutnya tidak boleh menimpa di tengah jalan
       if (gen !== pollGen || !game || !pollWanted()) return;
-      pollT = setTimeout(tick, pollFast > Date.now() ? 5200 : (r.yourTurn ? 4000 : 2500));
+      pollT = setTimeout(tick, pollFast > Date.now() ? 5200 : r.lp ? 150 : (r.yourTurn ? 4000 : 2500));
     } catch (e) {
       if (gen !== pollGen) return;
       if (e.status === 404) { msg = ['Permainan tidak ditemukan.', 'err']; goLobby(); return; }
@@ -1164,6 +1477,7 @@ function startPoll(immediate) {
 
 async function applySync(r) {
   if (!game || r.id !== game.id) return;
+  if (r.clock) game.clock = r.clock;     // jam selalu disegarkan (bar dihitung mundur dari angka ini)
   // tidak ada perubahan papan/status? cukup perbarui chat (tanpa render ulang: input chat tetap fokus)
   const sigOf = (b_, ply_, t_, st_, ck_, yt_, on_, dr_, rv_) => [b_, ply_, t_, st_, ck_, yt_, on_, dr_ ? dr_.by + ':' + dr_.mine : '', rv_ ? 1 : 0].join('|');
   const sigBefore = sigOf(game.board, game.ply, game.turn, game.status, game.check, game.yourTurn, game.opp && game.opp.online, game.draw, game.reviewed);
@@ -1215,18 +1529,46 @@ async function applySync(r) {
     if (r.pgn) game.pgn = r.pgn;
     if (game.status !== 'active') { render(); onGameDone(); render(); return; }
   }
-  if (r.yourTurn && game.status === 'active') await fetchGame(game.id, true); // dapatkan moves utk interaksi
-  else render();
+  if (r.yourTurn && game.status === 'active') {
+    // dapatkan moves utk interaksi: server sendiri sudah menyertakan game lengkap di sync (r.game), jadi tidak perlu /mp/game lagi
+    if (r.game && r.game.id === game.id) adoptGame(r.game);
+    else await fetchGame(game.id, true);
+    if (premoves.length) runPremove();
+  } else render();
   if (Array.isArray(r.newMoves) && r.newMoves.length) cnSync(true);    // pelacak tertinggal (mis. buka di tengah game)? lengkapi + tampilkan langkah lawan
 }
 
+function runPremove() {
+  const pm = premoves[0];
+  if (!pm) return;
+  if (!game || game.id !== pm.gid || game.status !== 'active') { setPre(null); return; }
+  if (!game.yourTurn || !game.moves || busyMove) return;   // belum waktunya: antrean tetap
+  const ts = legalOf(pm.from);
+  if (!ts || !ts.includes(pm.to)) { setPre(null); msg = ['Premove dibatalkan: langkahnya sudah tidak sah.', '']; render(); return; }   // satu tidak sah -> semua batal (urutannya sudah tak berlaku)
+  premoves.shift(); syncPre();   // sisanya menunggu langkah lawan berikutnya
+  const pw = game.board[pm.from], promoMv = (pw === 'P' || pw === 'p') && (game.you === 'w' ? pm.to < 8 : pm.to >= 56);
+  sel = -1;
+  sendMove(pm.from, pm.to, promoMv ? (pm.promo || 'Q') : undefined);
+}
+document.addEventListener('chmark:rclick', e => {   // klik kanan sekali (tanpa seret) = batalkan semua premove (bukan beri tanda kotak)
+  if (premoves.length) { e.preventDefault(); setPre(null); sel = -1; render(); }
+});
+
+function adoptGame(g) {   // sama dengan bagian akhir fetchGame, untuk game yang sudah di tangan (respons sync / langkah)
+  game = g; myPly = g.ply;
+  resetChatFor(game.id); mergeChat(game.chat, chatList.length > 0);
+  cnSync();
+  if (view === 'game') render();
+}
 async function fetchGame(id, quiet) {
   try {
     const r = await api('game', { id });
     if (r.game.id !== (game && game.id) && view === 'game' && game) { /* game sama saja */ }
+    const wasLive = !!game && game.id === r.game.id && game.status === 'active';
     game = r.game; myPly = r.game.ply;
     resetChatFor(game.id); mergeChat(game.chat, chatList.length > 0);
     cnSync();
+    if (wasLive && game.status !== 'active') { stopPoll(); onGameDone(); }   // berakhir di server selagi layar ini menunggu (waktu habis)
     if (view === 'game') render();
     return true;
   } catch (e) {
@@ -1278,15 +1620,16 @@ function startRoomPoll() {
 }
 
 async function createRoom() {
-  if (busyMove) return;
+  if (busyMove) return false;
   busyMove = true; msg = ['', ''];
   try {
     const color = pickColor === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pickColor;
     const r = await api('room', { color });
     room = { code: r.code, color: r.color, ttlMin: r.ttlMin || 60, createdAt: Date.now() };
     view = 'host'; render(); startRoomPoll();
+    busyMove = false; return true;
   } catch (e) { msg = [e.message || 'Gagal membuat ruangan.', 'err']; render(); }
-  busyMove = false;
+  busyMove = false; return false;
 }
 async function cancelRoom() {
   if (!room) return;
@@ -1296,16 +1639,17 @@ async function cancelRoom() {
   try { await api('cancel', { code }); } catch {}
   loadLobby();
 }
-async function joinRoom() {
+async function joinRoom(codeArg) {
   const inp = $('cmjoin');
-  const code = (inp ? inp.value : '').trim().toUpperCase();
+  const code = (typeof codeArg === 'string' ? codeArg : (inp ? inp.value : '')).trim().toUpperCase();
   if (!/^[A-Z2-9]{6}$/.test(code)) { msg = ['Kode ruangan 6 karakter (huruf & angka, tanpa 0/1/I/O).', 'err']; if (inp) inp.focus(); render(); return; }
+  if (room) { const mine = room.code; stopRoomPoll(); room = null; api('cancel', { code: mine }).catch(() => {}); }   // masuk room orang lain: room sendiri dibatalkan
   msg = ['Mencari ruangan…', '']; render();
   try {
     const r = await api('join', { code });
     game = r.game; myPly = r.game.ply; view = 'game'; gameFrom = 'lobby';
     msg = ['', r.game.yourTurn ? 'Kamu melangkah duluan!' : 'Lawan melangkah duluan.'];
-    sel = -1; hint = null; promo = null; resultShown = false; drawShownFor = null; viewPly = null;
+    sel = -1; hint = null; promo = null; setPre(null); resultShown = false; drawShownFor = null; viewPly = null;
     cnSync();
     render(); startPoll(true);
     if (window.CHSFX) CHSFX.start();
@@ -1436,7 +1780,7 @@ function replayToggle() {
 /* ---------- navigasi ---------- */
 function goLobby() {
   stopPoll(); stopRoomPoll(); stopAuto();
-  view = 'lobby'; game = null; sel = -1; promo = null; hint = null; viewPly = null;
+  view = 'lobby'; game = null; sel = -1; promo = null; hint = null; viewPly = null; setPre(null);
   if (CN()) CN().clear();
   resultShown = false; drawShownFor = null;
   loadLobby();   // selalu segarkan: hasil/daftar permainan bisa saja berubah
@@ -1455,10 +1799,18 @@ function onHostClick(e) {
   if (!b || b.disabled) return;
   const a = b.dataset.cm;
   if (a === 'pick') { pickColor = b.dataset.v || 'r'; render(); }
+  else if (a === 'ptab') { preTab = b.dataset.t === 'friends' ? 'friends' : 'info'; render(); }
+  else if (a === 'invite') inviteFriend(b.dataset.u);
+  else if (a === 'addfriend') addFriend();
+  else if (a === 'fraccept') frAnswer(b.dataset.id, true);
+  else if (a === 'frdecline') frAnswer(b.dataset.id, false);
+  else if (a === 'joininv') { const c = b.dataset.code; clearRoomInv(c); joinRoom(c); }
+  else if (a === 'declineinv') clearRoomInv(b.dataset.code);
   else if (a === 'createroom') createRoom();
   else if (a === 'cancelroom') cancelRoom();
   else if (a === 'join') joinRoom();
   else if (a === 'copycode') { copyText(room ? room.code : ''); toast('Kode disalin'); }
+  else if (a === 'copylink') { if (room) { copyText(location.origin + '/games/chess/multiplayer/' + room.code); toast('Tautan disalin'); } }
   else if (a === 'copypgn') { if (view === 'replay' && replay.data && replay.data.meta) { copyText(replay.data.meta.pgn || ''); toast('PGN disalin'); } else if (game && game.pgn) { copyText(game.pgn); toast('PGN disalin'); } }
   else if (a === 'reloadlobby') { msg = ['', '']; loadLobby(0); }
   else if (a === 'moregames') loadLobby(lobby.page + 1);
@@ -1477,9 +1829,21 @@ function onHostClick(e) {
   else if (a === 'drawaccept') doDraw('accept');
   else if (a === 'drawdecline') doDraw('decline');
   else if (a === 'chatsend') doChat();
+  else if (a === 'quick') { const t = QUICK[+b.dataset.q]; if (t) { chatDraft = t; doChat(); } }
+  else if (a === 'tab') {
+    const t = b.dataset.t === 'chat' ? 'chat' : 'moves';
+    if (t === sideTab) return;
+    sideTab = t; if (t === 'chat' && chatSeen >= 0) chatSeen = chatMax();
+    render();
+    if (t === 'chat') { const lg = $('cmchatlog'); if (lg) lg.scrollTop = lg.scrollHeight; if (window.matchMedia && matchMedia('(min-width:900px)').matches) { const ci = $('cmchat'); if (ci) ci.focus(); } }
+  }
+  else if (a === 'theme') {
+    const k = THEMES.findIndex(t => t[0] === boardTheme);
+    boardTheme = THEMES[(k + 1) % THEMES.length][0]; store.set('cm_bt', boardTheme); render();
+  }
   else if (a === 'hint') { if (hintOk()) doHint(); }
   else if (a === 'flip') { flip = !flip; render(); }
-  else if (a === 'pickpromo') { if (promo) { const { from, to } = promo; promo = null; sendMove(from, to, b.dataset.p); } }
+  else if (a === 'pickpromo') { if (promo) { const { from, to, pre } = promo; promo = null; if (pre && game) { addPre({ gid: game.id, from, to, promo: b.dataset.p }); render(); } else sendMove(from, to, b.dataset.p); } }
   else if (a === 'cancelpromo') { promo = null; render(); }
   else if (a === 'closeovl') { resultShown = true; render(); }
   else if (a === 'newgame') { resultShown = true; goLobby(); }
@@ -1504,11 +1868,28 @@ function onHostClick(e) {
   else if (a === 'step') replayStep(b.dataset.v);
   else if (a === 'play') replayToggle();
 }
+/* ← → ↑ ↓ menelusuri langkah (game berjalan, review, replay) — seperti chess.com */
+function onArrowKey(e) {
+  if (!inTab() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const k = e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (document.querySelector('.cm-ovl:not([hidden])')) return;
+  const d = k === 'ArrowLeft' ? 'prev' : k === 'ArrowRight' ? 'next' : k === 'ArrowUp' ? 'first' : 'last';
+  if (view === 'game' && game) hStep(d === 'last' ? 'live' : d);
+  else if (view === 'replay' && replay.data) replayStep(d);
+  else if (view === 'review' && review.data) {
+    const N = review.data.moves.length;
+    review.ply = d === 'first' ? 1 : d === 'last' ? N : d === 'prev' ? Math.max(1, review.ply - 1) : Math.min(N, review.ply + 1);
+    render();
+  } else return;
+  e.preventDefault();
+}
 function onHostKey(e) {
   if (e.key !== 'Enter' || e.isComposing) return;
   const t = e.target;
   if (t && t.id === 'cmchat') { e.preventDefault(); chatDraft = t.value; doChat(); }
   else if (t && t.id === 'cmjoin') { e.preventDefault(); joinRoom(); }
+  else if (t && t.id === 'cmadd') { e.preventDefault(); addFriend(); }
   else if (t && t.id === 'cmuser') { e.preventDefault(); openStats((t.value || '').trim().toLowerCase()); }
   else if (t && t.classList && t.classList.contains('cm-graph')) { /* grafik: biarkan click handler */ }
 }
@@ -1517,14 +1898,14 @@ function onHostKey(e) {
 function onHostKeyClick(e) {
   if (e.detail !== 0) return;                     // klik mouse/sentuhan sudah ditangani pointer events
   const sq = e.target.closest ? e.target.closest('[data-cm-sq]') : null;
-  if (!sq || sq.disabled || view !== 'game' || !canPlay()) return;
+  if (!sq || sq.disabled || view !== 'game' || !canAct()) return;
   const i = +sq.dataset.i;
   if (sel >= 0 && i !== sel) {
-    const ts = legalOf(sel);
+    const ts = movesOf(sel);
     if (ts && ts.includes(i)) { tryMove(sel, i); return; }
   }
-  const p = game.board[i];
-  if (p !== '.' && isW(p) === (game.you === 'w') && legalOf(i)) setSel(i); else setSel(-1);
+  const p = (isPre() ? vBoard() : game.board)[i];
+  if (p !== '.' && isW(p) === (game.you === 'w') && movesOf(i)) setSel(i); else setSel(-1);
 }
 
 /* grafik evaluasi: klik/tap memilih ply; hover menampilkan tooltip */
@@ -1585,6 +1966,7 @@ function attachOnce() {
   b.addEventListener('click', onHostClick);
   b.addEventListener('click', onHostKeyClick);
   b.addEventListener('keydown', onHostKey);
+  document.addEventListener('keydown', onArrowKey);
   b.addEventListener('input', e => { if (e.target && e.target.id === 'cmchat') chatDraft = e.target.value; if (e.target && e.target.id === 'cmjoin') { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6); } });
   b.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.cmSlider != null) onSlider(e); });
   b.addEventListener('pointermove', e => { const g = e.target && e.target.closest && e.target.closest('[data-cm-graph]'); if (g) onGraphMove(e, g); });
@@ -1594,13 +1976,13 @@ function attachOnce() {
 function resetAll() {
   stopPoll(); stopRoomPoll(); stopAuto();
   view = 'lobby'; lobby = { games: null, page: 0, more: false, active: 0, loading: false, err: '' };
-  room = null; game = null; myPly = 0; sel = -1; promo = null; hint = null;
+  room = null; game = null; myPly = 0; sel = -1; promo = null; hint = null; setPre(null);
   review = { loading: false, err: '', data: null, pos: null, ply: 0, gameId: '' };
   replay = { loading: false, err: '', data: null, idx: -1, playing: false, gameId: '' };
   stats = { loading: false, err: '', data: null, user: '' };
   msg = ['', '']; resultShown = false; resultAnim = ''; resCache = { id: '', loading: false, rv: null, rp: null, err: '' }; drawShownFor = null; flip = false; resignArm = 0;
 }
-function suspend() { stopPoll(); stopRoomPoll(); stopAuto(); }   // keluar tab games / layar: timer berhenti, state tetap
+function suspend() { stopPoll(); stopRoomPoll(); stopAuto(); clkWatch(false); }   // keluar tab games / layar: timer berhenti, state tetap
 
 /* Mode dev dimatikan: buang hint aktif & sembunyikan tombolnya */
 window.addEventListener('devmode', () => { if (!hintOk()) hint = null; if (view === 'game') render(); });
@@ -1636,7 +2018,14 @@ function openExtReview(o) {
 }
 window.CHMP = {
   ui: { resultModal: resultModalGeneric, summary: null },
+  inviteFriend,   // dipakai tab Teman di beranda Catur (chess-page.js): buat room kalau belum ada, lalu kirim undangan ke @username
   openExtReview,
+  /* state ringan (read-only) — dipakai alat uji & debugging; tidak bisa mengubah permainan */
+  get g() { return game },
+  get premove() { return premoves[0] || null },
+  get premoves() { return premoves.slice() },
+  get canPre() { return canPre() },
+  get flip() { return flip },
   enter() {
     attachOnce();
     if (atok !== lastTok) { lastTok = atok; resetAll(); }
@@ -1648,6 +2037,17 @@ window.CHMP = {
     if (!lobby.games && !lobby.loading) loadLobby(); else render();
   },
   render() { render(); },
-  leave() { suspend(); }
+  leave() { suspend(); },
+  /* Masuk ruangan langsung dari tautan /games/chess/multiplayer/<kode> (public/chess-shim.js; alamat lama /games/multiplayer/<kode> dialihkan server). Belum masuk akun: layar lobi menampilkan ajakan masuk
+     (setelah masuk, halaman dimuat ulang di alamat yang sama dan kode ini dipakai lagi). Sedang ada permainan berjalan: tidak ditimpa. */
+  joinCode(code) {
+    attachOnce();
+    code = String(code || '').trim().toUpperCase();
+    if (!atok || !aOn || !code) return false;
+    if (view === 'game' && game && game.status === 'active') return false;
+    view = 'lobby'; render();
+    joinRoom(code);
+    return true; // true = sudah dicoba masuk (alamat boleh dirapikan ke /games/chess/multiplayer)
+  }
 };
 })();

@@ -1,0 +1,87 @@
+/* ===== Catur di HP: layar main muat satu layar, TANPA scroll =====
+   - Hanya layar yang punya dock (.ch-dock, dibuat games.js "Catur vs AI" & chessmp.js "Multiplayer" saat bermain); lobi, ruang tunggu,
+     review dan replay tidak berubah.
+   - Papan dibesarkan sesuai sisa tinggi layar (--bs); kartu pemain dipadatkan; panel samping (langkah, navigasi, menyerah, seri, hint,
+     putar, tema, suara, chat) disembunyikan dan dibuka lewat tombol dock "Langkah & menu" (klik lagi untuk menutup), muncul sebagai
+     lembar melayang di atas papan sehingga tidak mendorong layout. Pilihan promosi pion juga melayang.
+   - Layar >= 800px tidak berubah (dock disembunyikan). Dimuat PALING AKHIR supaya menimpa chessmp.css / chessbig.css / chess.css.
+   Hanya memakai token yang ada: --ink --mut --bg --surface --line --gl --gl-bd --blur. */
+
+.ch-dock{display:none}
+
+@media(max-width:799px){
+  #games.ch-ingame:has(.ch-dock){
+    --pad:10px;--back:34px;--strip:44px;--gap:6px;--dock:52px;
+    --vh:100vh;
+    --gbo:env(safe-area-inset-bottom,0px);                       /* jarak dock dari tepi bawah #games (halaman catur: area aman; app utama: + bar bawah 64px) */
+    --top:calc(env(safe-area-inset-top,0px) + 4px);
+    --H:calc(var(--vh) - var(--gbo) - var(--top) - var(--dock) - 12px - var(--back) - 2 * var(--strip) - 4 * var(--gap));   /* sisa tinggi untuk papan */
+    overflow-y:auto;
+  }
+  @supports(height:100dvh){#games.ch-ingame:has(.ch-dock){--vh:100dvh}}
+  body:not(.chess-page) #games.ch-ingame:has(.ch-dock){--gbo:calc(64px + env(safe-area-inset-bottom,0px))}
+  body.chess-page #games.ch-ingame:has(.ch-dock){padding-bottom:env(safe-area-inset-bottom,0px)}
+
+  /* kerangka: tombol kembali di atas, tumpukan (pemain-papan-pemain) di tengah sisa ruang */
+  #games.ch-ingame:has(.ch-dock) .gm-in{height:100%;box-sizing:border-box;max-width:none;display:flex;flex-direction:column;padding:var(--top) var(--pad) calc(var(--dock) + 12px)}
+  #games.ch-ingame:has(.ch-dock) #gmbody{flex:1 1 auto;min-height:0;max-width:none;display:flex;flex-direction:column;align-items:center}
+  #games.ch-ingame:has(.ch-dock) #gmbody>.gm-back{align-self:flex-start;flex:none;height:var(--back);margin:0 0 0 -4px;padding:0 12px 0 6px}
+  #games.ch-ingame:has(.ch-dock) :is(.ch-stage,.cm-game){
+    --rw:0px;
+    --bs:max(200px,min(calc(100vw - 2 * var(--pad) - var(--rw)),var(--H)));      /* sisi papan */
+    flex:1 1 auto;min-height:0;width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+  #games.ch-ingame:has(.ch-dock) .cm-game{--rw:calc(var(--clkw,30px) + 8px)}        /* + bar jam di kiri papan (multiplayer) */
+  #games.ch-ingame:has(.ch-dock) :is(.ch-main,.cm-main){width:calc(var(--bs) + var(--rw));max-width:100%;flex:none;gap:var(--gap)}
+  #games.ch-ingame:has(.ch-dock) .ch-board{max-width:none}
+
+  /* kartu pemain: ringkas, tinggi tetap */
+  #games.ch-ingame:has(.ch-dock) .cm-pl{height:var(--strip);box-sizing:border-box;padding:0 10px 0 8px;gap:8px}
+  #games.ch-ingame:has(.ch-dock) .cm-pl-av{width:30px;height:30px;font-size:12px}
+  #games.ch-ingame:has(.ch-dock) .cm-pl-m b{font-size:13px}
+
+  /* dock bawah: status singkat + tombol buka/tutup panel */
+  #games.ch-ingame:has(.ch-dock) .ch-dock{
+    display:flex;position:absolute;z-index:46;left:var(--pad);right:var(--pad);bottom:calc(var(--gbo) + 6px);height:var(--dock);box-sizing:border-box;
+    align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:99px;
+    background:var(--gl,var(--surface));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+    box-shadow:inset 0 0 0 1px var(--gl-bd,var(--line)),0 6px 18px rgba(0,0,0,.12)}
+  .ch-dock-st{flex:1 1 auto;min-width:0;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ch-dock-st b{color:var(--ink);font-weight:600}
+  .ch-dock-btn{position:relative;flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px 0 13px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  .ch-dock-btn:active{transform:scale(.96)}
+  .ch-dock-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .ch-dock-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ch-dock-btn .on-open{display:none}
+  #games.ch-tray-open .ch-dock-btn .on-closed{display:none}
+  #games.ch-tray-open .ch-dock-btn .on-open{display:inline}
+  .ch-dock-btn .cm-tb{position:absolute;top:-5px;right:-3px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+  #games.ch-tray-open .ch-dock-btn .cm-tb{display:none}
+  /* permainan selesai: tombol dock jadi penanda ada tombol "Main lagi" / "Analisis" di panel */
+  #games:has(.cm-foot .gm-result,.cm-foot .cm-pgn) .ch-dock-btn:not([aria-expanded="true"])::after{content:'';position:absolute;top:-3px;right:-2px;width:10px;height:10px;border-radius:50%;background:#d54a38;box-shadow:0 0 0 2px var(--bg)}
+
+  /* panel samping -> lembar melayang di atas dock (tertutup = tak terlihat, tak bisa difokus) */
+  #games.ch-ingame:has(.ch-dock) :is(.ch-side,.cm-side){
+    position:absolute;z-index:45;left:var(--pad);right:var(--pad);bottom:calc(var(--gbo) + var(--dock) + 14px);margin:0;top:auto;
+    max-height:calc(var(--vh) - var(--gbo) - var(--top) - var(--dock) - 14px - var(--back) - 20px);display:flex;flex-direction:column;
+    visibility:hidden;opacity:0;transform:translateY(14px);pointer-events:none;
+    transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.3,1),visibility 0s linear .22s}
+  #games.ch-ingame.ch-tray-open:has(.ch-dock) :is(.ch-side,.cm-side){visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
+  #games.ch-ingame:has(.ch-dock) :is(.ch-side,.cm-side) .cm-panel{flex:1 1 auto;min-height:0;margin:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;
+    box-shadow:inset 0 0 0 1px var(--gl-bd,var(--line)),0 16px 44px rgba(0,0,0,.3)}
+  #games.ch-ingame:has(.ch-dock) .cm-panel .cm-pane{height:auto;flex:1 1 auto;min-height:96px;max-height:min(24 * var(--vh) / 100,220px);overflow:auto}   /* daftar langkah / chat bergulir sendiri di dalam lembar */
+  #games.ch-ingame:has(.ch-dock) .cm-panel .cm-foot{flex:none;gap:6px;padding-top:8px;padding-bottom:8px}
+  #games.ch-ingame:has(.ch-dock) .cm-panel .cm-foot .cm-status{display:none}                      /* status yang sama sudah tampil di dock */
+  #games.ch-ingame:has(.ch-dock) .cm-panel .cm-acts2{flex-wrap:nowrap;gap:2px}                    /* semua tombol aksi dalam satu baris */
+  #games.ch-ingame:has(.ch-dock) .cm-panel .cm-ab{min-width:0;padding:6px 2px 5px;font-size:10.5px}
+  #games.ch-ingame:has(.ch-dock) .cm-panel .ch-hist,
+  #games.ch-ingame:has(.ch-dock) .cm-panel .cm-mvl{max-height:none}
+
+  /* pilihan promosi pion: kartu melayang (bukan baris tambahan yang mendorong papan keluar layar) */
+  #games.ch-ingame:has(.ch-dock) :is(.ch-promo,.cm-promo){
+    position:absolute;z-index:50;left:var(--pad);right:var(--pad);bottom:calc(var(--gbo) + var(--dock) + 14px);margin:0;padding:12px;border-radius:22px;
+    background:var(--bg);box-shadow:inset 0 0 0 1px var(--gl-bd,var(--line)),0 16px 44px rgba(0,0,0,.3)}
+}
+@media(prefers-reduced-motion:reduce){
+  #games.ch-ingame:has(.ch-dock) :is(.ch-side,.cm-side){transition:none}
+  .ch-dock-btn{transition:none}
+}

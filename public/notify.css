@@ -93,3 +93,4 @@
   .nt-panel,.nt-scrim,.nt-row,.nt-dot{transition:none}
   #nbell.ring svg,#nbell .nb-badge.shrink,.nt-sk span,.nt-sk i{animation:none}
 }
+.nt-row.un .nt-ic.t-friend,.nt-row.un .nt-ic.t-game{color:var(--ok)}

@@ -31,7 +31,8 @@ const CFG = {
   TTS_MS: 20000,           // batas tunggu satu permintaan suara (/api/tts); gagal/lambat -> coba sekali lagi, lalu tampil sebagai teks
   MSGMAX: 400, AUDMAX: 30  // maks pesan per grup, dan maks voice note yang audionya disimpan
 };
-const SECRET = 3761943960696751; // hash dari kode rahasia (huruf besar/kecil dan spasi diabaikan)
+/* hash kode rahasia dibaca LIVE dari window.__srv.groupHash (server env GROUP_HASH via /api/config)
+   saat kode diketik — bukan const saat load, karena fetch /api/config selesai setelah script ini dimuat. */
 const LN = { id: 'Indonesia', jp: 'Jepang', en: 'Inggris', ko: 'Korea', zh: 'Mandarin' }; // label bahasa voice note (untuk ekspor); selaras dengan VL di index.html
 const PRESETS = [
   ['Kafe', 'Mereka nongkrong di kafe'],
@@ -119,7 +120,7 @@ function notify(title, sub) {
 /* Pesan rahasia ke Reze: dicegat di browser, tidak dikirim ke server (jadi tidak memanggil ChatGPT maupun Fish Audio).
    Mengembalikan true kalau pesan itu kode rahasia; pemanggil (submit di index.html) lalu membuang pesannya: tidak jadi bubble, tidak dicatat. */
 GX.trySecret = text => {
-  if (!ch || ch.id !== 'reze' || hash(norm(text)) !== SECRET) return false;
+  if (!ch || ch.id !== 'reze' || hash(norm(text)) !== +((window.__srv || {}).groupHash || 0)) return false; /* baca live: fetch /api/config selesai setelah script ini dimuat */
   if (enabled()) notify('Fitur grup sudah terbuka', 'Buka Obrolan Terakhir → tab Grup → "Buat grup".');
   else {
     store.set('gx', '1');

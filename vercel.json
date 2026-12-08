@@ -1,75 +1,24 @@
 {
-  "framework": null,
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api"
-    },
-    {
-      "source": "/chat",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/chat/:id",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/global",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/bonus",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/leaderboard",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/wallet",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/games",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/shop",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tools",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tools/:id",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/profile",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/profile/:username",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/music",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/settings",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/login",
-      "destination": "/index.html"
-    }
-  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{char/**,public/**,data/**}"
+      "includeFiles": "{char/**,data/tebakgambar.json,data/wordS.json}"
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/media/(.*)", "destination": "/api/index.js" },
+    { "source": "/games/chess", "destination": "/chess.html" },
+    { "source": "/games/chess/(.*)", "destination": "/chess.html" },
+    { "source": "/(chat|global|bonus|leaderboard|games|shop|tools|profile|settings|wallet|login)", "destination": "/index.html" },
+    { "source": "/(chat|tools|profile)/(.*)", "destination": "/index.html" }
+  ],
+  "redirects": [
+    { "source": "/games/solo", "destination": "/games/chess/solo", "permanent": true },
+    { "source": "/games/practice", "destination": "/games/chess/practice", "permanent": true },
+    { "source": "/games/multiplayer", "destination": "/games/chess/multiplayer", "permanent": true },
+    { "source": "/games/multiplayer/:code", "destination": "/games/chess/multiplayer/:code", "permanent": true }
+  ]
 }

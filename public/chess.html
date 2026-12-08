@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- ===== Halaman Catur sendiri (TANPA sidebar/rail aplikasi utama) =====
+     Alamat (semuanya dijawab file ini oleh lib/app.js):
+       /games/chess                  beranda: Timer + tingkat AI (kiri), papan Solo / Multiplayer (kanan)
+       /games/chess/solo             Catur vs AI
+       /games/chess/multiplayer      Catur vs teman (langsung tampil papan; panel kanan: Info room + Teman)
+       /games/chess/multiplayer/<kode> langsung masuk ruangan dengan kode itu
+       /games/chess/practice         Practice: papan bebas, jalankan kedua pihak sendiri, bisa maju/mundur langkah (chesspractice.js)
+     (Alamat lama /games/solo, /games/multiplayer, /games/practice diarahkan 301 ke alamat baru oleh server.)
+     TANPA duplikasi kode game: memuat games.js (Catur vs AI) dan chessmp.js (Multiplayer) yang sama dengan index.html.
+     Konteks yang biasanya disediakan index.html ditangani chess-shim.js; pindah layar oleh chess-page.js. -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<title>Catur · neyhra chat</title>
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('bg')==='2')document.documentElement.dataset.bg='2'}catch(e){}</script>
+<link rel="stylesheet" href="/games.css">
+<link rel="stylesheet" href="/chessmp.css?v=6">
+<link rel="stylesheet" href="/chessmarks.css?v=1">
+<link rel="stylesheet" href="/chessan.css">
+<link rel="stylesheet" href="/minigame.css?v=20261124a">
+<link rel="stylesheet" href="/bg.css?v=20261124a">
+<link rel="stylesheet" href="/chessbig.css?v=2">
+<link rel="stylesheet" href="/chess.css?v=10">
+<link rel="stylesheet" href="/chesspractice.css?v=1">
+<link rel="stylesheet" href="/chessfit.css?v=1">
+</head>
+<body class="chess-page">
+<div id="app" data-view="hub" data-tab="chesshub">
+  <div id="bgfx" aria-hidden="true"><i class="bg1"></i><i class="bg1s"></i><i class="bg2"></i></div>
+
+  <!-- ===== /games/chess : beranda Catur =====
+       Kiri: Timer (10 menit / 30 menit / 1 jam) + tingkat AI (Mudah / Sedang / Sulit; deskripsi muncul saat di-hover).
+       Kanan: dua papan, Solo (mulai lawan AI dengan tingkat terpilih) dan Multiplayer. Memilih tingkat TIDAK langsung masuk permainan. -->
+  <section id="chub" aria-label="Beranda Catur">
+    <div class="chub-shell">
+    <!-- Panel kiri: Balik ke Neyhra Chat / Beranda / Pengaturan Catur (papan + izin undangan). Beranda / Teman / Pengaturan = tiga panel di beranda yang sama (tanpa alamat baru, jadi tidak butuh rute server) -->
+    <nav class="chub-nav" aria-label="Menu Catur">
+      <a class="chub-nv" href="/" target="_top"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Balik ke Neyhra Chat</span></a>
+      <div class="chub-nv-sep" aria-hidden="true"></div>
+      <a class="chub-nv on" href="/games/chess" data-nv="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Beranda</span></a>
+      <a class="chub-nv" href="/games/chess" data-nv="friends"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 5a3.5 3.5 0 010 6.6M17.5 14.7c2.3.7 3.8 2.5 4 5.3"/></svg><span>Teman</span></a>
+      <div class="chub-nv-sp" aria-hidden="true"></div>
+      <button type="button" class="chub-me" id="chubMe" aria-label="Akun"><span class="chub-me-av" id="chubMeAv">?</span><span class="chub-me-t"><b id="chubMeName">Tamu</b><small id="chubMeU">Belum masuk</small></span></button>
+      <a class="chub-nv" href="/games/chess" data-nv="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.8-1.4-1.8-3.1-2.1.8a7.5 7.5 0 0 0-2.6-1.5L14.4 3h-3.6l-.3 2.3a7.5 7.5 0 0 0-2.6 1.5l-2.1-.8-1.8 3.1 1.8 1.4a7.6 7.6 0 0 0 0 3l-1.8 1.4 1.8 3.1 2.1-.8a7.5 7.5 0 0 0 2.6 1.5l.3 2.3h3.6l.3-2.3a7.5 7.5 0 0 0 2.6-1.5l2.1.8 1.8-3.1z"/></svg><span>Pengaturan</span></a>
+    </nav>
+    <div class="chub-in">
+      <div class="chub-head">
+        <span class="chub-eyebrow">Arcade</span>
+        <h1>Catur</h1>
+      </div>
+      <div class="chub-main">
+        <div class="chub-side">
+          <h2 class="chub-h">Timer</h2>
+          <div class="chub-tc" role="radiogroup" aria-label="Timer">
+            <button type="button" role="radio" aria-checked="true" data-tc="10">10 min</button>
+            <button type="button" role="radio" aria-checked="false" data-tc="30">30 min</button>
+            <button type="button" role="radio" aria-checked="false" data-tc="60">1 hour</button>
+          </div>
+          <button type="button" class="chub-resume hide" id="chubResume"><span><b>Lanjutkan</b><small id="chubResumeSub"></small></span><svg class="f" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+          <h2 class="chub-h chub-h2">Lawan AI</h2>
+          <div class="chub-lvs" role="radiogroup" aria-label="Tingkat kesulitan AI">
+            <button type="button" class="chub-lv" role="radio" aria-checked="true" data-lv="1"><span class="chub-lv-n">Mudah<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="chub-lv-d"><span>AI sering ngawur, cocok buat pemanasan.</span></span></button>
+            <button type="button" class="chub-lv" role="radio" aria-checked="false" data-lv="2"><span class="chub-lv-n">Sedang<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="chub-lv-d"><span>AI jago sedikit, mikir 2 langkah.</span></span></button>
+            <button type="button" class="chub-lv" role="radio" aria-checked="false" data-lv="3"><span class="chub-lv-n">Sulit<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="chub-lv-d"><span>AI jago, mikir 3 langkah. Berani?</span></span></button>
+          </div>
+        </div>
+        <div class="chub-card">
+          <div class="chub-bd" aria-hidden="true"><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"><u class="p b">♜︎</u></i><i class="d"></i><i class="l"><u class="p b">♚︎</u></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"><u class="p b">♟︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"><u class="p b">♛︎</u></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"><u class="p w">♞︎</u></i><i class="l"></i><i class="d"><u class="p w">♝︎</u></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="l"></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"></i><i class="l"></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"><u class="p w">♜︎</u></i><i class="l"></i><i class="d"><u class="p w">♚︎</u></i><i class="l"></i></div>
+          <div class="chub-meta"><span class="chub-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.8" r="3.1"/><path d="M9.8 9.4C8.5 10.4 7.6 12 7.6 13.8c0 1.2.4 2.3 1.1 3.2l-1.5 2.5c-.2.4.1.9.5.9h8.6c.4 0 .7-.5.5-.9l-1.5-2.5c.7-.9 1.1-2 1.1-3.2 0-1.8-.9-3.4-2.2-4.4"/><path d="M5.5 21.5h13"/></svg></span><span><b>Catur Solo</b><small id="chubSoloSub">Mudah · 10 min</small></span></div>
+          <button type="button" class="chub-btn" id="chubSolo">Solo</button>
+        </div>
+        <div class="chub-card">
+          <div class="chub-bd" aria-hidden="true"><i class="l"><u class="p b">♜︎</u></i><i class="d"><u class="p b">♞︎</u></i><i class="l"><u class="p b">♝︎</u></i><i class="d"><u class="p b">♛︎</u></i><i class="l"><u class="p b">♚︎</u></i><i class="d"><u class="p b">♝︎</u></i><i class="l"><u class="p b">♞︎</u></i><i class="d"><u class="p b">♜︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♜︎</u></i><i class="l"><u class="p w">♞︎</u></i><i class="d"><u class="p w">♝︎</u></i><i class="l"><u class="p w">♛︎</u></i><i class="d"><u class="p w">♚︎</u></i><i class="l"><u class="p w">♝︎</u></i><i class="d"><u class="p w">♞︎</u></i><i class="l"><u class="p w">♜︎</u></i></div>
+          <div class="chub-meta"><span class="chub-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 5a3.5 3.5 0 010 6.6M17.5 14.7c2.3.7 3.8 2.5 4 5.3"/></svg></span><span><b>Multiplayer</b><small>Lawan teman lewat kode ruangan</small></span></div>
+          <a class="chub-btn" href="/games/chess/multiplayer" data-go>Multiplayer</a>
+        </div>
+        <div class="chub-card">
+          <div class="chub-bd" aria-hidden="true"><i class="l"><u class="p b">♜︎</u></i><i class="d"></i><i class="l"><u class="p b">♝︎</u></i><i class="d"><u class="p b">♛︎</u></i><i class="l"><u class="p b">♚︎</u></i><i class="d"></i><i class="l"><u class="p b">♞︎</u></i><i class="d"><u class="p b">♜︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="d"></i><i class="l"><u class="p b">♟︎</u></i><i class="d"><u class="p b">♟︎</u></i><i class="l"><u class="p b">♟︎</u></i><i class="l"></i><i class="d"></i><i class="l"><u class="p b">♞︎</u></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"><u class="p b">♝︎</u></i><i class="l"></i><i class="d"><u class="p b">♟︎</u></i><i class="l"></i><i class="d"></i><i class="l"></i><i class="l"></i><i class="d"></i><i class="l"><u class="p w">♝︎</u></i><i class="d"></i><i class="l"><u class="p w">♟︎</u></i><i class="d"></i><i class="l"></i><i class="d"></i><i class="d"></i><i class="l"></i><i class="d"><u class="p w">♞︎</u></i><i class="l"></i><i class="d"></i><i class="l"><u class="p w">♞︎</u></i><i class="d"></i><i class="l"></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="l"></i><i class="d"><u class="p w">♟︎</u></i><i class="l"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♟︎</u></i><i class="d"><u class="p w">♜︎</u></i><i class="l"></i><i class="d"><u class="p w">♝︎</u></i><i class="l"><u class="p w">♛︎</u></i><i class="d"><u class="p w">♚︎</u></i><i class="l"></i><i class="d"></i><i class="l"><u class="p w">♜︎</u></i></div>
+          <div class="chub-meta"><span class="chub-ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M19 6v12"/></svg></span><span><b>Practice</b><small>Maju mundur langkah sesukamu</small></span></div>
+          <a class="chub-btn" href="/games/chess/practice" data-go>Practice</a>
+        </div>
+      </div>
+    </div>
+      <div class="cfr-in">
+        <div class="chub-head">
+          <span class="chub-eyebrow">Catur</span>
+          <h1>Teman</h1>
+        </div>
+        <section class="cset-card cfr-card" aria-label="Daftar teman">
+          <p class="cset-d">Tekan Undang: room langsung dibuat di Multiplayer dan ajakan (beserta tautan room) dikirim ke temanmu.</p>
+          <div class="cfr-list" id="cfrList" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="cset-in">
+        <div class="chub-head">
+          <span class="chub-eyebrow">Catur</span>
+          <h1>Pengaturan</h1>
+        </div>
+        <div class="cset-grid">
+          <section class="cset-card" aria-labelledby="csetBH">
+            <h2 class="chub-h" id="csetBH">Papan</h2>
+            <p class="cset-d">Tema warna papan. Berlaku di Solo dan Multiplayer, tersimpan di perangkat ini.</p>
+            <div class="cset-themes" id="csetThemes" role="radiogroup" aria-label="Tema papan"><button type="button" class="cset-th" role="radio" aria-checked="false" data-bt="kayu"><span class="cset-bd" data-bt="kayu"></span><span class="cset-n">Kayu<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="cset-th" role="radio" aria-checked="true" data-bt="hijau"><span class="cset-bd" data-bt="hijau"></span><span class="cset-n">Hijau<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="cset-th" role="radio" aria-checked="false" data-bt="biru"><span class="cset-bd" data-bt="biru"></span><span class="cset-n">Biru<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="cset-th" role="radio" aria-checked="false" data-bt="abu"><span class="cset-bd" data-bt="abu"></span><span class="cset-n">Abu-abu<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+          </section>
+          <section class="cset-card" aria-labelledby="csetIH">
+            <h2 class="chub-h" id="csetIH">Undangan</h2>
+            <div class="cset-row">
+              <span><b>Izinkan undangan</b><small>Teman bisa mengajakmu main ke ruangan, lewat aplikasi dan WhatsApp.</small></span>
+              <button type="button" class="cset-sw" id="csetInv" role="switch" aria-checked="true" aria-label="Izinkan undangan" disabled><i></i></button>
+            </div>
+            <p class="cset-note" id="csetInvNote"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== /games/chess/practice : layar Practice (chesspractice.js menggambar isi #cprBody) ===== -->
+  <section id="cpr" aria-label="Practice">
+    <div class="cpr-in">
+      <div class="cpr-top"><a class="cpr-back" href="/games/chess" data-go><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Semua game</span></a></div>
+      <div class="cpr-head">
+        <span class="cpr-eyebrow">Catur</span>
+        <h1>Practice</h1>
+        <p class="cpr-sub">Jalankan Putih dan Hitam sendiri, tanpa AI dan tanpa timer. Mundur dan maju langkah sesukamu untuk mencoba variasi.</p>
+      </div>
+      <div id="cprBody"><div class="cpr-load">Memuat…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== /games/chess/solo , /games/chess/multiplayer : layar permainan (games.js / chessmp.js menggambar isi #gmbody) ===== -->
+  <section id="games" aria-label="Catur">
+    <div class="gm-in">
+      <div class="gm-top">
+        <div><span class="gm-eyebrow">Arcade</span><h1>Catur</h1><p class="gm-sub" id="gmsub">Pilih cara mainmu.</p></div>
+        <div class="gm-wallet" role="group" aria-label="Saldo" data-w title="Masuk untuk punya coin &amp; gems"><span class="w-cur" data-k="coins"><img src="/coin.svg" alt="" draggable="false"><b class="w-n">–</b><span class="w-l">Coin</span></span><span class="w-cur" data-k="gems"><img src="/gems.png" alt="" draggable="false"><b class="w-n">–</b><span class="w-l">Gems</span></span><span class="w-cur" data-k="chips"><img src="/chip.svg" alt="" draggable="false"><b class="w-n">–</b><span class="w-l">Chip</span></span></div>
+      </div>
+      <div id="gmbody"><div class="gm-empty"><h2>Memuat…</h2></div></div>
+    </div>
+  </section>
+
+  <div id="smodal" class="hide" aria-hidden="true"></div><!-- games.js mengamati modal Pengaturan aplikasi utama; di halaman ini tidak ada, jadi cukup penampung kosong -->
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="/chess-shim.js?v=2"></script>
+<script src="/chesssfx.js?v=1"></script>
+<script src="/chessmarks.js?v=2"></script>
+<script src="/chessan-engine.js?v=6"></script>
+<script src="/chessan.js?v=2"></script>
+<script src="/chessmp.js?v=20261204a"></script>
+<script src="/chesspractice.js?v=1"></script>
+<script src="/games.js?v=20261204e"></script>
+<script src="/chesstray.js?v=1"></script>
+<script src="/chess-page.js?v=11"></script>
+<script src="/bg.js?v=20261124a"></script>
+</body>
+</html>

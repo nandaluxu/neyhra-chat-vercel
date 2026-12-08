@@ -22,6 +22,7 @@
   let applying = 0, idx = 0, paths = [location.pathname] // paths[i] = alamat pada entri riwayat ke-i (hanya yang kita buat)
 
   const norm = p => (p.length > 1 ? p.replace(/\/+$/, '') : p) || '/'
+  const chessUrl = p => !!(window.__SPA_FAM && __SPA_FAM.test(norm(p)))   // alamat catur = urusan spa-nav.js (overlay), bukan router ini
 
   // alamat yang sesuai dengan layar yang sedang tampil (urutan = layar paling atas dulu)
   function curPath() {
@@ -30,7 +31,6 @@
     if (gcEl.classList.contains('show')) return '/global'
     if (appEl.dataset.tab === 'bonus') return '/bonus'
     if (appEl.dataset.tab === 'leaderboard') return '/leaderboard'
-    if (appEl.dataset.tab === 'music') return '/music'
     if (appEl.dataset.tab === 'wallet') return '/wallet'
     if (appEl.dataset.tab === 'games') return '/games'
     if (appEl.dataset.tab === 'shop') return '/shop'
@@ -50,6 +50,7 @@
   // buat layar sesuai alamat (dipakai saat halaman dimuat, dan saat back/forward)
   async function apply(path) {
     path = norm(path)
+    if (chessUrl(path)) return true                 // alamat catur (dijawab chess.html / overlay): bukan layar aplikasi — jangan digambar, jangan dirapikan ke '/'
     if (path === curPath()) return true
     applying++
     try {
@@ -72,8 +73,6 @@
         Shell.setTab('bonus', { auto: false })
       } else if (path === '/leaderboard') {
         Shell.setTab('leaderboard', { auto: false })
-      } else if (path === '/music') {
-        Shell.setTab('music', { auto: false })
       } else if (path === '/wallet') {
         Shell.setTab('wallet', { auto: false })
       } else if (path === '/games') {
@@ -100,6 +99,7 @@
   function sync() {
     if (applying) return
     const p = curPath(), here = norm(location.pathname)
+    if (chessUrl(here)) return                        // URL sedang di keluarga catur (overlay terbuka): jangan ditimpa alamat aplikasi (bug "refresh balik ke aplikasi")
     if (p === here) return
     const target = p
     if (here === '/profile' && target.startsWith('/profile/')) { history.replaceState({ i: idx }, '', target); paths[idx] = target; return } // /profile -> /profile/<usernameku>: rapikan tanpa menambah riwayat
@@ -121,8 +121,25 @@
   // satu observe per elemen: observe() kedua pada elemen yang sama MENIMPA filter yang pertama, jadi atribut appEl digabung di sini
 for (const [el, a] of [[appEl, ['class', 'data-tab', 'data-tool']], [setEl, ['class']], [gcEl, ['class']]]) mo.observe(el, { attributes: true, attributeFilter: a })
 
-  // saat dimuat: alamat awal -> layar yang sesuai
+  // /login?next=/games/solo : halaman lain yang berdiri sendiri (Catur, Musik) mengirim ke sini untuk masuk, lalu kembali ke alamat asalnya.
+  // NEXT dicatat sekali saat dimuat (sync() membuang ?next= dari URL). Hanya alamat dalam situs ini (diawali satu "/").
+  const NEXT = (() => { if (norm(location.pathname) !== '/login') return ''; const n = new URLSearchParams(location.search).get('next'); return n && /^\/(?![\/\\])/.test(n) ? n : '' })()
+  if (NEXT) {
+    let seen = false
+    new MutationObserver(() => {
+      const on = appEl.classList.contains('login-open')
+      if (on) seen = true
+      else if (seen) { seen = false; if (typeof atok === 'string' && atok) location.replace(NEXT) } // halaman Masuk ditutup setelah berhasil masuk
+    }).observe(appEl, { attributes: true, attributeFilter: ['class'] })
+    if (typeof atok === 'string' && atok) { location.replace(NEXT); return } // sudah masuk sebelumnya: langsung kembali
+  }
+
+  // saat dimuat: alamat awal -> layar yang sesuai (alamat catur dilewati: spa-nav.js membuka overlaynya)
   const start = norm(location.pathname)
-  history.replaceState({ i: 0 }, '', location.pathname + location.search)
-  if (start !== '/') apply(start).then(ok => { if (ok === false) history.replaceState({ i: 0 }, '', '/') })
+  if (chessUrl(start)) {
+    history.replaceState(history.state, '', location.pathname + location.search) // pertahankan entri riwayat apa adanya (milik spa-nav.js)
+  } else {
+    history.replaceState({ i: 0 }, '', location.pathname + location.search)
+    if (start !== '/') apply(start).then(ok => { if (ok === false) history.replaceState({ i: 0 }, '', '/') })
+  }
 })()

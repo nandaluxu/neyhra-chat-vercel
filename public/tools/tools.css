@@ -16,7 +16,7 @@
 
 /* hub */
 .tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:20px}
-.tl-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;border-radius:22px;background:var(--surface);text-align:left;transition:transform .2s,background .2s}
+.tl-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;border-radius:22px;background:var(--surface);text-align:left;transition:transform .2s,background .2s}
 .tl-card:hover{transform:translateY(-2px)}
 .tl-card:active{transform:scale(.98)}
 .tl-card .ic{width:44px;height:44px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;margin-bottom:6px}
@@ -53,3 +53,14 @@ textarea.tl-field{resize:vertical;min-height:112px;line-height:1.45}
 .tl-chip.on{background:var(--ink);color:var(--bg)}
 .tl-spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:tlspin .7s linear infinite}
 @keyframes tlspin{to{transform:rotate(360deg)}}
+
+/* tool terkunci (butuh nomor WhatsApp tertaut) */
+.tl-card .lk{display:none;position:absolute;top:16px;right:16px;color:var(--mut)}
+.tl-card.lock .lk{display:block}
+.tl-card .lk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tl-lock{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:40px;padding:32px 22px;border-radius:24px;background:var(--surface)}
+.tl-lock .ic{width:56px;height:56px;display:grid;place-items:center;margin-bottom:8px}
+.tl-lock .ic img{display:block;width:100%;height:100%}
+.tl-lock b{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.tl-lock p{max-width:320px;font-size:13.5px;line-height:1.5;color:var(--mut);margin-bottom:12px}
+

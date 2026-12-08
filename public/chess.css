@@ -1,0 +1,233 @@
+/* ===== chess.css: halaman Catur sendiri (chess.html) =====
+   Tidak menduplikasi games.css / minigame.css / chessmp.css / chessbig.css: file-file itu dimuat apa adanya lewat <link>.
+   Di sini hanya:
+   1) tema dasar yang biasanya milik index.html (:root + reset + tombol + svg + tema paksa Terang/Gelap)
+   2) layout tanpa rail kiri / bar bawah (#app bukan grid; #games & #chub memenuhi layar)
+   3) beranda /games/chess (#chub): Timer + tingkat AI di kiri, papan Solo / Multiplayer di kanan
+   4) toast */
+
+:root{--bg:#fff;--surface:#f3f3f4;--ink:#111;--mut:#73737e;--line:#e8e8ea;--me:#111;--me-ink:#fff;--on:#111;--off:#d4d4d8;--rec:#e5484d;--ok:#30a46c}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--surface:#1a1a1c;--ink:#f2f2f3;--mut:#73737e;--line:#26262a;--me:#f2f2f3;--me-ink:#0b0b0c;--on:#f2f2f3;--off:#3a3a40}}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--surface:#f3f3f4;--ink:#111;--mut:#8b8b92;--line:#e8e8ea;--me:#111;--me-ink:#fff;--on:#111;--off:#d4d4d8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0c;--surface:#1a1a1c;--ink:#f2f2f3;--mut:#8b8b92;--line:#26262a;--me:#f2f2f3;--me-ink:#0b0b0c;--on:#f2f2f3;--off:#3a3a40}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--surface);font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{overflow:clip}
+button{background:none;border:0;color:inherit;cursor:pointer;display:grid;place-items:center;font:inherit}
+a{color:inherit;text-decoration:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.f{fill:currentColor;stroke:none}
+.hide{display:none!important}
+
+/* ---------- layout: satu layar penuh, tanpa rail ---------- */
+#app{position:relative;height:100%;max-width:none;margin:0;background:var(--bg);overflow:hidden}
+@supports(height:100dvh){#app{height:100dvh}}
+
+#chub,#games{position:absolute;inset:0;grid-column:auto;grid-row:auto;padding-bottom:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:transparent}
+#chub::-webkit-scrollbar,#games::-webkit-scrollbar{display:none}
+#app[data-view="hub"] #games{display:none}
+#app[data-view="game"] #chub{display:none}
+#app[data-view="hub"] #chub{display:block}
+#app[data-view="game"] #games{display:block}
+#games .gm-in{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- /games/chess : beranda (Timer + tingkat AI di kiri, papan Solo / Multiplayer di kanan) ---------- */
+.chub-in{flex:1;min-width:0;min-height:100%;max-width:none;margin:0;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+@media(min-width:800px){.chub-in{padding:32px 40px 48px}}
+@media(min-width:1280px){.chub-in{padding:40px clamp(40px,4.5vw,88px) 56px}}
+
+.chub-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chub-back{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 8px;border-radius:99px;font-size:13.5px;font-weight:600;
+  background:color-mix(in srgb,var(--ink) 5.5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent);transition:background .15s}
+.chub-back svg{width:18px;height:18px}
+@media(hover:hover){.chub-back:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+.chub-back:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+.chub-head{padding:clamp(16px,3.5vh,30px) 0 clamp(14px,2.6vh,22px)}
+.chub-eyebrow{display:block;font:600 11px/1 var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.chub-head h1{font-size:clamp(28px,4vw,42px);font-weight:750;letter-spacing:-.045em;line-height:1}
+
+/* tiga kolom di layar lebar: panel kiri + dua papan; HP: panel dulu, lalu papan bertumpuk */
+.chub-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:760px){.chub-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.chub-side{grid-column:1/-1}}
+@media(min-width:1040px){.chub-main{grid-template-columns:clamp(280px,22vw,360px) repeat(3,minmax(0,1fr));gap:clamp(16px,1.6vw,28px)}.chub-side{grid-column:auto}}
+/* 3 papan (Solo, Multiplayer, Practice): di 760-1039px kartu ketiga memenuhi satu baris sendiri supaya tidak menggantung */
+@media(min-width:760px) and (max-width:1039px){.chub-main>.chub-card:last-child{grid-column:1/-1;max-width:calc(50% - 9px)}}
+
+.chub-side,.chub-card{border-radius:24px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.chub-side{padding:20px 18px 20px}
+.chub-h{font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+.chub-h2{margin-top:22px}
+
+/* Timer */
+.chub-tc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chub-tc button{height:40px;border-radius:12px;font-size:13px;font-weight:650;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mut);
+  box-shadow:inset 0 0 0 1.5px transparent;transition:background .15s,box-shadow .15s,color .15s}
+.chub-tc button[aria-checked=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media(hover:hover){.chub-tc button:not([aria-checked=true]):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+
+/* Lanjutkan permainan yang belum selesai (muncul di bawah Timer hanya kalau ada) */
+.chub-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:12px 16px;border-radius:14px;text-align:left;
+  background:var(--ink);color:var(--bg);transition:transform .15s,opacity .15s}
+.chub-resume span{display:flex;flex-direction:column;gap:2px}
+.chub-resume b{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.chub-resume small{font-size:12.5px;opacity:.7}
+.chub-resume svg{width:20px;height:20px;flex:none}
+.chub-resume:active{transform:scale(.985)}
+@media(hover:hover){.chub-resume:hover{opacity:.88}}
+.chub-resume:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Tingkat AI: default hanya nama; saat di-hover / fokus memanjang ke bawah dan deskripsi muncul */
+.chub-lvs{display:flex;flex-direction:column;gap:8px}
+.chub-lv{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:0 16px;border-radius:14px;text-align:left;
+  background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 0 0 1.5px transparent;transition:background .15s,box-shadow .15s}
+.chub-lv-n{display:flex;align-items:center;justify-content:space-between;height:48px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.chub-lv-n svg{width:18px;height:18px;stroke-width:2.4;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s}
+.chub-lv[aria-checked=true]{background:color-mix(in srgb,var(--ink) 11%,transparent);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chub-lv[aria-checked=true] .chub-lv-n svg{opacity:1;transform:none}
+.chub-lv-d{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}
+.chub-lv-d>span{overflow:hidden;min-height:0;font-size:13px;line-height:1.5;color:var(--mut);opacity:0;transition:opacity .18s}
+@media(hover:hover){
+  .chub-lv:hover .chub-lv-d,.chub-lv:focus-visible .chub-lv-d{grid-template-rows:1fr}
+  .chub-lv:hover .chub-lv-d>span,.chub-lv:focus-visible .chub-lv-d>span{opacity:1;padding-bottom:14px}
+  .chub-lv:not([aria-checked=true]):hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+}
+/* layar sentuh tidak punya hover: deskripsi tingkat yang terpilih langsung terlihat */
+@media(hover:none){
+  .chub-lv[aria-checked=true] .chub-lv-d{grid-template-rows:1fr}
+  .chub-lv[aria-checked=true] .chub-lv-d>span{opacity:1;padding-bottom:14px}
+}
+.chub-lv:focus-visible,.chub-tc button:focus-visible,.chub-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Papan Solo / Multiplayer */
+.chub-card{display:flex;flex-direction:column;gap:14px;padding:14px 14px 16px;overflow:hidden}
+.chub-bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:14px;overflow:hidden;width:100%;container-type:inline-size;--bl:#eeeed2;--bdk:#769656}
+.chub-bd i{display:grid;place-items:center;font-style:normal;min-width:0}
+.chub-bd i.l{background:var(--bl)}
+.chub-bd i.d{background:var(--bdk)}
+.chub-bd .p{text-decoration:none;font-size:clamp(14px,9.2cqw,64px);line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif}
+.chub-bd .p.w{color:#fff;-webkit-text-stroke:1px #333;paint-order:stroke fill;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.chub-bd .p.b{color:#262626;-webkit-text-stroke:.6px #000;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.chub-meta{display:flex;align-items:center;gap:12px;padding:0 4px}
+.chub-ico{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--bg)}
+.chub-ico svg{width:22px;height:22px}
+.chub-meta b{display:block;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.chub-meta small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.chub-btn{display:grid;place-items:center;height:48px;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:-.01em;background:var(--ink);color:var(--bg);
+  transition:transform .15s,opacity .15s}
+.chub-btn:active{transform:scale(.985)}
+.chub-btn:disabled{opacity:.55;cursor:default}
+@media(hover:hover){.chub-btn:hover{opacity:.88}}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+
+/* Multiplayer: tanpa saldo di header (Solo tetap menampilkannya) */
+#app[data-mode=multi] .gm-wallet{display:none!important}
+
+/* ---------- panel kiri beranda: Balik ke Neyhra Chat / Beranda / Pengaturan ---------- */
+.chub-shell{display:flex;min-height:100%}
+.chub-nav{flex:none;width:248px;display:flex;flex-direction:column;gap:6px;padding:28px 14px;position:sticky;top:0;align-self:flex-start;height:100vh;
+  background:color-mix(in srgb,var(--ink) 3%,var(--bg));box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ink) 10%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+@supports(height:100dvh){.chub-nav{height:100dvh}}
+.chub-nv{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--mut);white-space:nowrap;transition:background .15s,color .15s}
+.chub-nv svg{flex:none;width:20px;height:20px}
+.chub-nv.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 55%,transparent)}
+.chub-nv-sep{height:1px;margin:6px 8px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+@media(hover:hover){.chub-nv:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}}
+.chub-nv:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:899px){
+  .chub-shell{flex-direction:column}
+  .chub-nav{width:auto;height:auto;position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+  .chub-nav::-webkit-scrollbar{display:none}
+  .chub-nv{flex:none;height:38px;padding:0 12px;gap:8px;font-size:13px}
+  .chub-nv-sep{width:1px;height:20px;margin:0 2px;flex:none}
+}
+
+/* ---------- Pengaturan Catur (panel di beranda: tema papan + izinkan undangan) ---------- */
+#app[data-pane="settings"] .chub-in,#app[data-pane="friends"] .chub-in{display:none}
+#app:not([data-pane="settings"]) .cset-in,#app:not([data-pane="friends"]) .cfr-in{display:none}
+.cset-in,.cfr-in{flex:1;min-width:0;min-height:100%;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+@media(min-width:800px){.cset-in,.cfr-in{padding:32px 40px 48px}}
+@media(min-width:1280px){.cset-in,.cfr-in{padding:40px clamp(40px,4.5vw,88px) 56px}}
+.cset-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;max-width:980px}
+@media(min-width:1100px){.cset-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.cset-card{padding:20px 18px;border-radius:24px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.cset-d{font-size:13px;line-height:1.5;color:var(--mut);margin:-4px 0 16px}
+.cset-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.cset-themes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cset-th{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);transition:background .15s;text-align:left}
+.cset-th[aria-checked=true]{background:color-mix(in srgb,var(--ink) 11%,transparent);box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media(hover:hover){.cset-th:not([aria-checked=true]):hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+.cset-th:focus-visible,.cset-sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cset-n{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;letter-spacing:-.02em;padding:0 4px 2px}
+.cset-n svg{width:17px;height:17px;stroke-width:2.4;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s}
+.cset-th[aria-checked=true] .cset-n svg{opacity:1;transform:none}
+/* contoh papan 4x4 (warna sama dengan papan di dalam permainan) */
+.cset-bd{--l:#ececef;--d:#8d8d95;display:block;aspect-ratio:1;border-radius:10px;background:conic-gradient(var(--d) 25%,var(--l) 0 50%,var(--d) 0 75%,var(--l) 0);background-size:50% 50%}
+@media(prefers-color-scheme:dark){.cset-bd[data-bt="kayu"]{--l:#c4c4ca;--d:#55555d}}
+.cset-bd[data-bt="hijau"]{--l:#eeeed2;--d:#769656}
+.cset-bd[data-bt="biru"]{--l:#dee3e6;--d:#8ca2ad}
+.cset-bd[data-bt="abu"]{--l:#e9e9e9;--d:#9a9a9a}
+.cset-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cset-row b{display:block;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.cset-row small{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.cset-sw{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:var(--off);transition:background .2s;display:block}
+.cset-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.cset-sw[aria-checked=true]{background:var(--on)}
+.cset-sw[aria-checked=true] i{transform:translateX(20px)}
+.cset-sw:disabled{opacity:.5;cursor:default}
+.cset-note{min-height:0;margin-top:12px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.cset-note:empty{display:none}
+
+/* papan contoh di beranda mengikuti tema papan pilihan (bawaan hijau) */
+#app[data-bt="kayu"] .chub-bd{--bl:#ececef;--bdk:#8d8d95}
+#app[data-bt="biru"] .chub-bd{--bl:#dee3e6;--bdk:#8ca2ad}
+#app[data-bt="abu"] .chub-bd{--bl:#e9e9e9;--bdk:#9a9a9a}
+@media(prefers-color-scheme:dark){#app[data-bt="kayu"] .chub-bd{--bl:#c4c4ca;--bdk:#55555d}}
+
+
+
+/* ---------- panel kiri: akun (di atas Pengaturan) ---------- */
+.chub-nv-sp{flex:1;min-height:12px}
+.chub-me{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;text-align:left;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent);margin-bottom:2px}
+@media(hover:hover){.chub-me:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+.chub-me:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chub-me-av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700}
+.chub-me-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.chub-me-t b{font-size:14px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chub-me-t small{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:899px){
+  .chub-nv-sp{display:none}
+  .chub-me{width:auto;flex:none;padding:4px 12px 4px 4px;margin:0 0 0 auto;border-radius:99px;gap:8px}
+  .chub-me-av{width:30px;height:30px;font-size:13px}
+  .chub-me-t small{display:none}
+  .chub-me-t b{max-width:110px;font-size:13px}
+}
+
+/* ---------- panel Teman ---------- */
+.cfr-card{max-width:860px}
+.cfr-list{display:flex;flex-direction:column;gap:8px}
+.cfr-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.cfr-av{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent);font-size:16px;font-weight:700}
+.cfr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cfr-m b{font-size:15px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfr-m small{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfr-pres{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--off);margin-right:4px;vertical-align:1px}
+.cfr-pres.on{background:var(--ok)}
+.cfr-inv{flex:none;height:38px;padding:0 18px;border-radius:12px;font-size:13.5px;font-weight:700;background:var(--ink);color:var(--bg);transition:opacity .15s,transform .1s}
+.cfr-inv:active{transform:scale(.97)}
+.cfr-inv:disabled{opacity:.5;cursor:default}
+@media(hover:hover){.cfr-inv:not(:disabled):hover{opacity:.88}}
+.cfr-inv:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cfr-empty{padding:18px 6px;font-size:13.5px;line-height:1.55;color:var(--mut);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cfr-empty .cfr-inv{display:inline-grid}
+.cfr-av,.chub-me-av{overflow:hidden}
+.cfr-av img,.chub-me-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}

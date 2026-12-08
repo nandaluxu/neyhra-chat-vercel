@@ -1,0 +1,21 @@
+# ===== _redirects (Netlify) =====
+# Catur = public/chess.html. Alamat BARU (yang dipakai aplikasi sejak 2026-12):
+#   /games/chess, /games/chess/solo, /games/chess/multiplayer, /games/chess/multiplayer/<kode>, /games/chess/practice
+# Alamat LAMA dialihkan permanen supaya tautan/undangan/bookmark lama tetap sampai.
+# (Aturan 200 tidak menimpa file statis yang memang ada; taruh SPA fallback PALING AKHIR.)
+
+# --- halaman Catur (alamat baru) ---
+/games/chess              /chess.html   200
+/games/chess/solo         /chess.html   200
+/games/chess/practice     /chess.html   200
+/games/chess/multiplayer  /chess.html   200
+/games/chess/multiplayer/* /chess.html  200
+
+# --- alamat lama -> baru (301 permanen) ---
+/games/solo               /games/chess/solo          301
+/games/practice           /games/chess/practice     301
+/games/multiplayer        /games/chess/multiplayer  301
+/games/multiplayer/*      /games/chess/multiplayer/:splat 301
+
+# --- SPA aplikasi utama (paling akhir: alamat lain tanpa file -> index.html) ---
+/*                        /index.html  200

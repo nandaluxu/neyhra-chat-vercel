@@ -1,0 +1,93 @@
+/* ===== Minigame Block Blast (layar 'bb' di tab Minigame) =====
+   Logika di blockblast.js. Kerangka layar (gm-panel, gm-intro, gm-info, gm-btn, ...) memakai games.css.
+   Panggung permainan (.bb-stage) sengaja selalu gelap di tema terang maupun gelap, supaya balok berwarna terlihat tajam seperti game aslinya.
+   Semua selector di sini diawali .bb-stage / bb- dan minigame.css tidak menimpanya. */
+
+.bb-panel{padding:14px 14px 18px}
+.bb-help{margin-top:8px;text-align:center}
+
+/* panggung */
+.bb-stage{--bg-n:#1c2552;--cell:rgba(255,255,255,.075);--cell-2:rgba(255,255,255,.04);--tx:#f3f5ff;--tx2:rgba(243,245,255,.62);
+  position:relative;padding:14px 14px 16px;border-radius:24px;color:var(--tx);
+  background:radial-gradient(120% 80% at 50% 0%,#2c3a7a 0%,var(--bg-n) 55%,#141a3d 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 34px -20px rgba(10,14,40,.7)}
+.bb-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bb-best{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;border-radius:99px;background:rgba(255,255,255,.08);font:700 13px/1 var(--mono,ui-monospace,monospace);color:#ffd45e;font-variant-numeric:tabular-nums}
+.bb-best svg{width:16px;height:16px;fill:currentColor}
+.bb-best b{font-weight:700}
+.bb-newb{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--tx);font-size:12.5px;font-weight:600;transition:background .15s,transform .15s}
+.bb-newb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bb-newb:active{transform:scale(.96)}
+@media(hover:hover){.bb-newb:hover{background:rgba(255,255,255,.18)}}
+.bb-newb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bb-score{position:relative;display:flex;justify-content:center;margin:10px 0 12px}
+.bb-score b{font-size:clamp(40px,12vw,54px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bb-plus{position:absolute;left:50%;top:4px;margin-left:46px;font-style:normal;font-size:15px;font-weight:800;color:#7dffb0;pointer-events:none;animation:bbplus .8s ease-out forwards}
+@keyframes bbplus{from{transform:translateY(0)}to{transform:translateY(-20px);opacity:0}}
+
+/* warna balok: 1 biru, 2 sian, 3 kuning, 4 jingga, 5 merah, 6 ungu, 7 hijau */
+.bb-b,.bb-c.clr{--bc:#4a78f0;--bd:#2f52c4}
+.k1{--bc:#4a78f0;--bd:#2f52c4}.k2{--bc:#2cc3e0;--bd:#1a93ad}.k3{--bc:#f6c935;--bd:#c79a14}.k4{--bc:#f48a35;--bd:#c2611a}.k5{--bc:#e95353;--bd:#b83434}.k6{--bc:#a36af0;--bd:#7541c2}.k7{--bc:#3fc96e;--bd:#25984c}
+body .bb-stage i.bb-b,body .bb-ghost i.bb-b,.bb-c.clr::after{background:linear-gradient(160deg,color-mix(in srgb,var(--bc) 82%,#fff) 0%,var(--bc) 46%,var(--bd) 100%);
+  box-shadow:inset 0 .14em 0 rgba(255,255,255,.45),inset .1em 0 0 rgba(255,255,255,.18),inset -.1em 0 0 rgba(0,0,0,.14),inset 0 -.18em 0 rgba(0,0,0,.26)}
+
+/* papan */
+.bb-stage .bb-board{--g:clamp(3px,1vw,5px);position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto;padding:var(--g);border-radius:18px;background:rgba(6,10,32,.45);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 6px 18px rgba(0,0,0,.28);
+  container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bb-stage .bb-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:var(--g);width:100%;height:100%;font-size:4.6cqw}
+.bb-stage .bb-c{position:relative;display:block;border-radius:22%;background:var(--cell);opacity:1}
+.bb-c.bb-b{border-radius:22%}
+.bb-c.pop{animation:bbpop .22s ease-out}
+@keyframes bbpop{45%{transform:scale(1.12)}}
+/* hapus garis: kotak kosong tetap di bawah, lapisan balok mengecil dan memudar (tidak ada kedipan) */
+.bb-c.clr::after{content:"";position:absolute;inset:0;border-radius:22%;animation:bbclr .3s cubic-bezier(.5,0,.8,.4) var(--d,0ms) forwards}
+@keyframes bbclr{35%{transform:scale(1.1);filter:brightness(1.5) saturate(1.2)}to{transform:scale(.15);opacity:0;filter:brightness(1.8)}}
+/* pratinjau saat menyeret */
+.bb-c.pv{background:color-mix(in srgb,var(--bc) 58%,transparent)}
+.bb-c.pv[data-pk="1"]{--bc:#4a78f0}.bb-c.pv[data-pk="2"]{--bc:#2cc3e0}.bb-c.pv[data-pk="3"]{--bc:#f6c935}.bb-c.pv[data-pk="4"]{--bc:#f48a35}.bb-c.pv[data-pk="5"]{--bc:#e95353}.bb-c.pv[data-pk="6"]{--bc:#a36af0}.bb-c.pv[data-pk="7"]{--bc:#3fc96e}
+.bb-c.ln{box-shadow:inset 0 0 0 2px #fff,0 0 12px rgba(255,255,255,.55)}
+.bb-c.bb-b.ln{filter:brightness(1.25)}
+
+/* teks kombo di tengah papan */
+.bb-pop{position:absolute;left:50%;top:44%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;text-align:center;transform:translate(-50%,-50%);animation:bbpopup 1s cubic-bezier(.2,.8,.3,1) forwards;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.bb-pop strong{font-size:clamp(22px,7vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.bb-pop.big strong{font-size:clamp(30px,9vw,42px)}
+.bb-pop em{font-style:normal;font-size:12.5px;font-weight:700;color:#ffd45e;letter-spacing:.02em}
+.bb-pop span{font-size:15px;font-weight:700;color:#7dffb0}
+@keyframes bbpopup{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-62%) scale(1)}100%{opacity:0;transform:translate(-50%,-82%) scale(1)}}
+
+/* tray */
+.bb-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:440px;margin:12px auto 0;container-type:inline-size}
+.bb-tray.fresh .bb-slot{animation:bbin .32s cubic-bezier(.2,.9,.3,1.2) both}
+.bb-tray.fresh .bb-slot:nth-child(2){animation-delay:.06s}.bb-tray.fresh .bb-slot:nth-child(3){animation-delay:.12s}
+@keyframes bbin{from{opacity:0;transform:translateY(12px) scale(.88)}}
+.bb-stage .bb-slot{display:grid;place-items:center;height:calc(33cqw * .9);min-height:84px;border-radius:16px;background:var(--cell-2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bb-stage .bb-slot.used{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);cursor:default}
+.bb-slot.lift .bb-pc{opacity:.2}
+.bb-pc{display:grid;grid-template-columns:repeat(var(--cols),var(--u));grid-template-rows:repeat(var(--rows),var(--u));gap:calc(var(--u) * .1);font-size:var(--u);transition:transform .15s,opacity .1s}
+.bb-pc i{display:block;border-radius:22%}
+.bb-pc i:not(.bb-b){visibility:hidden}
+.bb-slot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover){.bb-slot:not(.used):hover .bb-pc{transform:scale(1.07)}}
+
+/* balok yang sedang diseret (ukuran kotak diisi dari JS, sama dengan kotak papan) */
+.bb-ghost{position:fixed;left:0;top:0;z-index:9999;display:grid;pointer-events:none;will-change:transform;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));opacity:.94}
+.bb-ghost i{display:block;border-radius:22%;font-size:1.1rem}
+.bb-ghost i:not(.bb-b){visibility:hidden}
+
+/* overlay game over */
+.bb-ov{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;border-radius:18px;color:var(--tx);
+  background:rgba(14,18,48,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:bbfade .35s ease both}
+.bb-ov h3{font-size:32px;font-weight:800;letter-spacing:-.04em}
+.bb-ov p{max-width:28ch;font-size:13.5px;line-height:1.45;color:var(--tx2)}
+.bb-ov .gm-btn{margin-top:8px;background:#fff;color:#1c2552}
+.bb-ov .gm-prize{margin-top:2px;background:rgba(255,255,255,.12);color:var(--tx)}
+@keyframes bbfade{from{opacity:0}}
+
+/* tabel hadiah: skor yang sudah tercapai di permainan ini */
+.gm-rw .bb-got{background:var(--ink);color:var(--bg)}
+.gm-rw .bb-got b{color:var(--bg)}
+
+@media(max-width:380px){.bb-stage{padding:12px 10px 14px}.bb-tray{gap:6px}}
+@media(prefers-reduced-motion:reduce){.bb-c.pop,.bb-plus,.bb-ov,.bb-tray.fresh .bb-slot,.bb-pop{animation:none}.bb-c.clr::after{animation:none;opacity:0}.bb-pc{transition:none}}

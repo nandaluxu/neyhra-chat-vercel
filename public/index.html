@@ -12,14 +12,13 @@
 <title>neyhra chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <script>
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
 </script>
-<script defer src="/_vercel/speed-insights/script.js"></script>
 <style>
-:root{--bg:#fff;--surface:#f3f3f4;--ink:#111;--mut:#8b8b92;--line:#e8e8ea;--me:#111;--me-ink:#fff;--on:#111;--off:#d4d4d8;--rec:#e5484d;--ok:#30a46c}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--surface:#1a1a1c;--ink:#f2f2f3;--mut:#8b8b92;--line:#26262a;--me:#f2f2f3;--me-ink:#0b0b0c;--on:#f2f2f3;--off:#3a3a40}}
+:root{--bg:#fff;--surface:#f3f3f4;--ink:#111;--mut:#73737e;--line:#e8e8ea;--me:#111;--me-ink:#fff;--on:#111;--off:#d4d4d8;--rec:#e5484d;--ok:#30a46c}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--surface:#1a1a1c;--ink:#f2f2f3;--mut:#73737e;--line:#26262a;--me:#f2f2f3;--me-ink:#0b0b0c;--on:#f2f2f3;--off:#3a3a40}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--surface);font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 body{overflow:clip} /* harus SETELAH html,body{overflow:hidden}. clip = body bukan wadah scroll sama sekali: panel #gc yang disembunyikan di bawah layar membuat body bisa di-scroll lewat fokus/klik, aplikasi tergeser ke atas, muncul celah kosong di bawah (keyboard terlihat kepotong) */
@@ -581,18 +580,20 @@ header .pfp,header .who{cursor:pointer}
 <link rel="stylesheet" href="/cdetail.css?v=20261119h">
 <link rel="stylesheet" href="/bonus.css">
 <link rel="stylesheet" href="/leaderboard.css">
-<link rel="stylesheet" href="/games.css">
-<link rel="stylesheet" href="/chessmp.css">
+<link rel="stylesheet" href="/games.css?v=20261204a">
+<link rel="stylesheet" href="/chessmp.css?v=5">
+<link rel="stylesheet" href="/chessmarks.css?v=1">
 <link rel="stylesheet" href="/chessan.css">
 <link rel="stylesheet" href="/slot.css">
 <link rel="stylesheet" href="/g2048.css">
+<link rel="stylesheet" href="/blockblast.css?v=20261203b">
 <link rel="stylesheet" href="/wordsearch.css">
 <link rel="stylesheet" href="/shop.css">
 <link rel="stylesheet" href="/wallet.css">
 <link rel="stylesheet" href="/market.css">
 <link rel="stylesheet" href="/job.css">
 <link rel="stylesheet" href="/economy.css">
-<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/tools.css?v=20261130b">
 <link rel="stylesheet" href="/scenario.css">
 <link rel="stylesheet" href="/scene.css">
 <link rel="stylesheet" href="/vision.css">
@@ -600,11 +601,12 @@ header .pfp,header .who{cursor:pointer}
 <link rel="stylesheet" href="/level.css?v=20261128a">
 <link rel="stylesheet" href="/profile.css?v=20261119h">
 <link rel="stylesheet" href="/notify.css">
-<link rel="stylesheet" href="/music.css">
-<link rel="stylesheet" href="/login.css">
+<link rel="stylesheet" href="/login.css?v=20261130b">
 <link rel="stylesheet" href="/chatui.css">
-<link rel="stylesheet" href="/minigame.css?v=20261124a">
+<link rel="stylesheet" href="/minigame.css?v=20261203b">
 <link rel="stylesheet" href="/bg.css?v=20261124a">
+<link rel="stylesheet" href="/chessbig.css?v=2">
+<link rel="stylesheet" href="/chessfit.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -642,10 +644,6 @@ header .pfp,header .who{cursor:pointer}
     <button class="r-item" id="rlb" type="button" data-tab="leaderboard" title="Peringkat">
       <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>
       <span class="r-label">Peringkat</span>
-    </button>
-    <button class="r-item hide" id="rmusic" type="button" data-tab="music" title="Musik">
-      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-      <span class="r-label">Musik</span>
     </button>
     <button class="r-item" id="rtools" type="button" data-tab="tools" title="Tools">
       <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
@@ -711,6 +709,7 @@ header .pfp,header .who{cursor:pointer}
     </div>
   </div>
   <section id="games" aria-label="Minigame">
+    <div class="gm-stagehud" role="group" aria-label="Saldo" data-w title="Masuk untuk punya coin &amp; gems"><span class="w-cur" data-k="coins"><img src="/coin.svg" alt="" draggable="false"><b class="w-n">–</b><span class="w-l">Coin</span></span><span class="w-cur" data-k="gems"><img src="/gems.png" alt="" draggable="false"><b class="w-n">–</b><span class="w-l">Gems</span></span></div>
     <div class="gm-in">
       <div class="gm-top">
         <div><span class="gm-eyebrow">Arcade</span><h1>Minigame</h1><p class="gm-sub">Main game singkat, menangkan coin.</p></div>
@@ -763,9 +762,6 @@ header .pfp,header .who{cursor:pointer}
       <nav id="wtnav" class="seg" role="tablist" aria-label="Bagian Dompet"></nav>
       <div id="wtbody"></div>
     </div>
-  </section>
-  <section id="music" aria-label="Musik">
-    <div class="mu-in"><div id="mubody"></div></div>
   </section>
   <div id="chatview">
   <header>
@@ -861,6 +857,9 @@ header .pfp,header .who{cursor:pointer}
         <div id="ain" class="hide">
           <div class="stor"><div class="sl"><span>Masuk sebagai</span><span id="aname"></span></div><div class="sl" style="margin-top:6px"><span>Cadangan cloud</span><span id="acloud">…</span></div></div>
           <div class="stor hide" id="grow"><div class="sl"><span>Google</span><span id="gtxt">…</span></div><div id="gbtn"></div><button class="mkvn hide" id="gunl" type="button">Lepas Google</button></div>
+          <div class="stor hide" id="wrow"><div class="sl"><span>WhatsApp</span><span id="wtxt">…</span></div>
+            <div id="wlink" class="wl hide"><button class="mkvn" id="wlopen" type="button">Hubungkan WhatsApp</button></div>
+            <button class="mkvn hide" id="wunl" type="button">Lepas WhatsApp</button></div>
           <label class="srow"><span><b>Sembunyikan statistik profil</b><i>Tab Ringkasan &amp; Karakter di profilmu tidak dilihat orang lain. Profilmu sendiri tetap lengkap. Default: terlihat.</i></span><input type="checkbox" id="shide" class="sw"></label>
           <button class="srow" id="async" type="button"><span><b>Sinkronkan sekarang</b><i>Ambil obrolan dari akunmu lalu simpan yang terbaru. Otomatis juga saat aplikasi dibuka dan tab kembali aktif. Teks, memori, dan hubungan karakter ikut; voice note dan chat grup tidak.</i></span><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button>
           <button class="srow" id="aout2" type="button"><span><b>Keluar</b><i>Obrolan disimpan ke akun dulu, lalu dihapus dari perangkat ini. Voice note dan chat grup tidak ikut tersimpan.</i></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -894,6 +893,9 @@ header .pfp,header .who{cursor:pointer}
           </div>
           <p class="mhelp" id="lhelp">Hanya untuk chat 1-lawan-1 (voice note ikut). Grup dan ringkasan memori tetap ChatGPT. Ganti mesin atau model = percakapan di server dimulai baru, riwayat tetap ikut.</p>
         </div>
+      </div>
+      <div class="sgroup"><h3>Aplikasi</h3>
+        <button class="srow" id="srefresh" type="button"><span><b>Segarkan aplikasi</b><i>Muat ulang semua halaman (termasuk Crypto, Tools, Game) dengan file terbaru. Kalau tampilan terasa kuno atau ada bagian yang kosong, tekan ini. Obrolan, akun, dan pengaturanmu tidak dihapus.</i></span><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
       </div>
       <div class="sgroup"><h3>Reset</h3>
         <button class="srow danger" id="sreset" type="button"><span><b>Reset semua</b><i>Hapus semua obrolan (karakter &amp; grup), voice note, nama, grup, dan pengaturan di perangkat ini. Nggak bisa dibatalkan.</i></span><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg></button>
@@ -1233,6 +1235,30 @@ function typingBubble(){
 
 /* ===== Pengaturan voice (diatur di Pengaturan, tersimpan di localStorage) ===== */
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+
+/* ===== Jaringan: fetch dengan batas waktu + cache data ringan =====
+   fetchT: koneksi lambat/terputus tidak lagi menggantung selamanya ("Memuat…" tanpa akhir):
+   lewat `ms` request dibatalkan dan error-nya diberi tanda e.net=true (offline/timeout) agar
+   pemanggil bisa memakai data cadangan / tombol coba lagi. */
+function fetchT(url,opts={},ms=12000){
+  const ctl=new AbortController(); let late=false
+  const tm=setTimeout(()=>{late=true;ctl.abort()},ms)
+  const onOuter=()=>ctl.abort()                                  // signal luar ikut membatalkan
+  if(opts.signal){ if(opts.signal.aborted){clearTimeout(tm);return Promise.reject(Object.assign(new Error('Dibatalkan'),{name:'AbortError',aborted:true}))} opts.signal.addEventListener('abort',onOuter,{once:true}) }
+  return fetch(url,{...opts,signal:ctl.signal}).catch(e=>{
+    const err=e&&e.name==='AbortError'?Object.assign(new Error(late?'Koneksi lambat, tidak ada respons dari server.':'Dibatalkan'),{net:true,aborted:!late}):Object.assign(new Error((e&&e.message)||'Tidak bisa terhubung ke server.'),{net:true})
+    throw err
+  }).finally(()=>{clearTimeout(tm);if(opts.signal)opts.signal.removeEventListener('abort',onOuter)})
+}
+/* GCACHE: salinan data terakhir yang berhasil diambil (dipakai layar Minigame/Bonus/Peringkat
+   dan daftar karakter): tampil SEKARANG saat jaringan lambat/mati, lalu disegarkan di belakang.
+   maxAgeMs = batas usia sebelum salinan dianggap kedaluwarsa dan tidak dipakai lagi. */
+window.GCACHE={
+  get(k,maxAgeMs){ try{ const o=JSON.parse(store.get('gc:'+k)||'null'); if(o&&typeof o==='object'&&o.v!==undefined){ if(!maxAgeMs||!Number.isFinite(o.t)||Date.now()-o.t<=maxAgeMs) return o.v } }catch{} return null },
+  set(k,v){ try{ store.set('gc:'+k,JSON.stringify({t:Date.now(),v})) }catch{} },
+  clear(k){ store.set('gc:'+k,null) }
+}
+addEventListener('offline',()=>{ try{ toast('Koneksi terputus. Data tersimpan tetap bisa dipakai.') }catch{} },{once:false})
 const rpOn=()=>store.get('rp')==='1'; /* Mode roleplay (Pengaturan) */
 const SUBS={both:'Indonesia + Jepang',id:'Indonesia saja',jp:'Jepang saja',auto:'Ikuti bahasa voice'}; /* kunci opsi subtitle (label tombolnya dinamis, lihat paintVoice) */
 const VL={id:'Indonesia',jp:'Jepang',en:'Inggris',ko:'Korea',zh:'Mandarin'}; /* bahasa voice note; selain Indonesia, blok subtitle ikut bahasa voice itu */
@@ -1355,14 +1381,18 @@ async function restoreChat(id,tok){
   placeGoon();
 }
 const ph = n => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#667"/><text x="20" y="27" font-size="20" text-anchor="middle" fill="#fff" font-family="Helvetica,sans-serif" font-weight="700">${n[0]}</text></svg>`);
-function img(c, cls){ const i=new Image(); i.className=cls||''; i.alt=c.name; i.onerror=()=>{i.onerror=null;i.src=ph(c.name)}; i.src=c.avatar||ph(c.name); return i; }
+function img(c, cls){ const i=new Image(); i.className=cls||''; i.alt=c.name; i.loading='lazy'; i.decoding='async'; i.onerror=()=>{i.onerror=null;i.src=ph(c.name)}; i.src=c.avatar||ph(c.name); return i; }
 
-async function post(url, body, headers){
-  /* token akun ikut dikirim kalau ada: dipakai server untuk mencatat progres misi harian/piala di /api/chat (tanpa token = tamu, tidak tercatat) */
+async function post(url, body, headers, tmo){
+  /* token akun ikut dikirim kalau ada: dipakai server untuk mencatat progres misi harian/piala di /api/chat (tanpa token = tamu, tidak tercatat)
+     tmo (ms, opsional): batas waktu request — dipakai endpoint ringan (status game, saldo, config) supaya koneksi menggantung
+     tidak membuat layar berhenti di "Memuat…" selamanya. Endpoint lambat (chat AI, TTS, unggah cadangan) tetap tanpa batas. */
   const hd={'Content-Type':'application/json',...headers};
   try{ if(typeof atok==='string'&&atok&&!(hd&&hd.Authorization)) hd.Authorization='Bearer '+atok; }catch{}
-  const r = await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});
-  if(!r.ok){ const j=await r.json().catch(()=>({})); const e=new Error(j.error||'Gagal terhubung'); e.status=r.status; e.scn=!!j.scn; throw e; }
+  let r;
+  try{ r = await (tmo?fetchT(url,{method:'POST',headers:hd,body:JSON.stringify(body)},tmo):fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)})); }
+  catch(e){ const err=e&&e.name==='AbortError'?e:Object.assign(new Error((e&&e.message)||'Tidak bisa terhubung ke server.'),{net:true}); throw err; }
+  if(!r.ok){ const j=await r.json().catch(()=>({})); const e=new Error(j.error||'Gagal terhubung'); e.status=r.status; e.scn=!!j.scn; if(j&&j.cooldown)e.cooldown=j.cooldown; if(j&&j.resendIn)e.resendIn=j.resendIn; throw e; }
   return r;
 }
 
@@ -1538,7 +1568,11 @@ async function submit(opt){
     relNote=gf?(gf.note||''):relApply(chId,r.dExp!=null?r.dExp:(Math.round(Number(r.dRel))||0)*3,r.dMood); /* hadiah: EXP/mood sudah dihitung server (shop.js), angka penilaian AI diabaikan supaya tidak dobel */ /* hubungan & mood: angka dari balasan AI (sudah di-clamp server) */ /* baca ulang h: karena peringkasan di latar bisa saja baru membuang bagian lamanya */
     if(!useVoice){ t.remove(); showThemSafe(chId,r.id); } /* pindah chat saat menunggu: balasan masuk log karakter aslinya, tidak nyasar */
     else await voiceReply(chId,r,lang,t); /* chat ditinggal: suara tetap dibuat dan dicatat ke log karakter itu */
-  }catch(e){ t.remove(); toast(e.message); if(window.SCN&&SCN.onErr) SCN.onErr(e); }
+  }catch(e){ t.remove(); toast(e.message); if(window.SCN&&SCN.onErr) SCN.onErr(e);
+    /* Audit F3: gagal kirim -> teks DIKEMBALIKAN ke kolom ketik + draf disimpan, tidak lenyap
+       (dulu: draf sudah terhapus di atas dan teks hilang bersama bubble loading). */
+    if(!vf&&text&&!gf){ try{ inp.value=text; grow(); store.set('draft:'+chId,text); }catch{} }
+  }
   setStatus(idleStat(),false); busy=false; refresh();
   if(relNote) toast(relNote);
   if(okReply&&r){
@@ -2095,6 +2129,23 @@ window.addEventListener('shell:tab',()=>{ if(!sm.classList.contains('hide')) clo
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!sm.classList.contains('hide')&&!document.querySelector('#vmodal:not(.hide),#mmodal:not(.hide),#dmmodal:not(.hide)')) closeSettings(); });
 sauto.onchange=()=>{ autoNext=sauto.checked; store.set('autonext',autoNext?'1':null); };
 
+/* Segarkan aplikasi: ambil ulang semua file situs (HTML, JS, CSS) dari server tanpa cache, hapus Cache Storage/service worker bila ada, lalu muat ulang.
+   Tidak menyentuh localStorage / IndexedDB, jadi obrolan, login, dan pengaturan aman. */
+$('srefresh').onclick=async()=>{
+  const b=$('srefresh'), lab=b.querySelector('b'); if(b.disabled) return;
+  b.disabled=true; lab.textContent='Menyegarkan…';
+  try{
+    if(navigator.serviceWorker){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }
+    if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }
+    const urls=new Set([location.pathname+location.search]);
+    document.querySelectorAll('script[src],link[rel~=stylesheet][href]').forEach(e=>urls.add(e.src||e.href));
+    performance.getEntriesByType('resource').forEach(r=>{ if(/^(script|link|css)$/.test(r.initiatorType)) urls.add(r.name); });
+    const own=[...urls].filter(u=>{ try{ const x=new URL(u,location.href); return x.origin===location.origin && !x.pathname.startsWith('/api'); }catch{ return false; } });
+    await Promise.allSettled(own.map(u=>fetch(u,{cache:'reload'})));
+  }catch{}
+  location.reload();
+};
+
 /* Reset semua: tap dua kali (tombol berubah merah + teks konfirmasi). Hapus localStorage situs ini + semua audio di IndexedDB, lalu muat ulang. */
 let rstT=0;
 $('sreset').onclick=async()=>{
@@ -2230,8 +2281,10 @@ let atok=store.get('authtok')||'', aOn=false;
 const ownerOf=()=>store.get('dataowner');
 const hasLocalData=()=>{ try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^(log|mem|rel|pin|h|alias):/.test(k)||k==='groups') return true; } }catch{} return false; };
 const setA=(t,err)=>{ astat.textContent=t||''; astat.classList.toggle('err',!!err); };
+const AAPI_SLOW=/^(?:login|register|google|push|pull|cloud|sync)/;   // endpoint besar (unggah/unduh cadangan obrolan): tanpa batas waktu
 const aApi=async(path,body)=>{
-  try{ return await (await post('/api/auth/'+path,body||{},atok?{Authorization:'Bearer '+atok}:undefined)).json(); }
+  /* endpoint ringan diberi batas 20 dtk: koneksi menggantung -> error jelas (e.net, tanpa status) -> pemanggil pakai data cadangan; sesi hanya dibuang untuk 401 */
+  try{ return await (await post('/api/auth/'+path,body||{},atok?{Authorization:'Bearer '+atok}:undefined,AAPI_SLOW.test(path)?0:20000)).json(); }
   catch(e){ if(e.status===401&&atok&&path!=='login'&&path!=='google'&&path!=='delete'){ atok=''; store.set('authtok',null); store.set('authname',null); saveWallet(null); paintAcct(); } throw e; }
 };
 /* Saldo coin & gems (disimpan di MongoDB, hanya dibaca di sini). Cache di localStorage `wallet` supaya angka langsung tampil saat dibuka. */
@@ -2257,16 +2310,29 @@ function paintAcct(cloud){
 }
 async function initAcct(){
   try{
-    const resp=await fetch('/api/auth/me',{method:'POST',headers:{'Content-Type':'application/json',...(atok?{Authorization:'Bearer '+atok}:{})},body:JSON.stringify({clientId:cid})});
+    const resp=await fetchT('/api/auth/me',{method:'POST',headers:{'Content-Type':'application/json',...(atok?{Authorization:'Bearer '+atok}:{})},body:JSON.stringify({clientId:cid})},12000);
     const r=await resp.json().catch(()=>({}));
-    if(r.enabled===false){ aOn=false; paintAcct(); return; }
+    if(r.enabled===false){ aOn=false; store.set('aon','0'); paintAcct(); return; }
     /* Error sementara (503 database lambat/cold start, 500, 429, respons bukan JSON) BUKAN tanda sesi berakhir: jangan logout. Token hanya dibuang kalau server menjawab 401. */
     if(!r.ok&&resp.status!==401){ paintAcct(); return; }
-    aOn=true;
-    window.__gacct=r.ok?{linked:!!(r.google&&r.google.linked),email:(r.google&&r.google.email)||'',hasPassword:!!r.hasPassword,pendingName:!!r.pendingName,username:r.username||''}:null;
+    aOn=true; store.set('aon','1');
+    window.__gacct=r.ok?{linked:!!(r.google&&r.google.linked),email:(r.google&&r.google.email)||'',hasPassword:!!r.hasPassword,pendingName:!!r.pendingName,username:r.username||'',wa:{linked:!!(r.wa&&r.wa.linked),phone:(r.wa&&r.wa.phone)||''}}:null;
     if(r.ok){ store.set('authname',r.name); store.set('gid',r.gid||null); store.set('gu',r.username||null); store.set('gcids',Array.isArray(r.cids)?JSON.stringify(r.cids):null); if(r.uid&&!ownerOf()) store.set('dataowner',r.uid); saveWallet(r); paintAcct(r.cloud); }
     else{ if(atok){ atok=''; store.set('authtok',null); store.set('authname',null); store.set('gid',null); store.set('gu',null); store.set('gcids',null); saveWallet(null); } paintAcct(); }
-  }catch{ aOn=false; paintAcct(); } /* server tak terjangkau -> sembunyikan, jangan ganggu pengaturan lain */
+  }catch{
+    /* Koneksi lambat/terputus: JANGAN dianggap "fitur akun mati" — pakai status terakhir yang diketahui
+       (cache 'aon') supaya layar berbasis data cadangan tetap bisa dipakai, dan coba lagi begitu online.
+       Sebelumnya: aOn=false + tanpa batas waktu -> layar Minigame/Bonus/Profil berhenti di "Memuat…" selamanya. */
+    aOn=store.get('aon')==='1';
+    paintAcct();
+    armAcctRetry();
+  }
+}
+let acctRetryArmed=false;
+function armAcctRetry(){
+  if(acctRetryArmed||navigator.onLine) return;
+  acctRetryArmed=true;
+  addEventListener('online',()=>{ if(!acctRetryArmed) return; acctRetryArmed=false; initAcct(); },{once:true});
 }
 /* Masuk / daftar / Google. body = {username,password} atau {credential}. ui = {set(teks,err), busy(bool)} (default: grup Akun di Pengaturan; overlay login punya ui sendiri).
    Mengembalikan respons server kalau berhasil, null kalau gagal atau dibatalkan. */
@@ -2604,7 +2670,7 @@ const dispName=c=>(c&&store.get('alias:'+c.id))||(c&&c.name)||''; /* nama tampil
    supaya hubungan tidak bisa dikebut dalam sekali duduk. Tabel tahap, kurva EXP, batas harian, dan laju mood datang dari /api/relation
    (satu sumber dengan prompt). Angka cadangan di bawah = nilai bawaan lib/relation.js kalau fetch belum selesai. */
 let REL=null;
-fetch('/api/relation').then(r=>r.json()).then(c=>{ if(c&&Array.isArray(c.stages)&&Array.isArray(c.moods)) REL=c; }).catch(()=>{});
+fetchT('/api/relation',{},10000).then(r=>r.json()).then(c=>{ if(c&&Array.isArray(c.stages)&&Array.isArray(c.moods)) REL=c; }).catch(()=>{});
 const rClamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const idxOf=(arr,v)=>arr.reduce((b,x,i)=>v>=x.min?i:b,0);
 const relKey=id=>'rel:'+id;
@@ -3047,13 +3113,29 @@ function openMem(id,memId){
   if(memId){ const el=mlist.querySelector('[data-m="'+memId+'"]'); if(el) el.scrollIntoView({block:'center'}); }
 }
 function closeMem(){ memModal.classList.add('hide'); }
-/* ===== Mode dev: kode rahasia ke Reze membuka switch di Pengaturan; kalau aktif, menu Memori punya tombol "Ringkas sekarang" ===== */
-const DEV_SECRET=3608493969801461; /* hash dari kodenya (GX.hash, huruf besar/kecil dan spasi diabaikan). Cuma pagar UI, bukan keamanan. */
-const MEDIA_SECRET=2451744368724302; /* hash kode fitur gambar (GX.hash; besar/kecil dan spasi diabaikan): membuka Scene Capture + Kirim Gambar. Pagar UI, bukan keamanan. */
+/* ===== Mode dev & fitur rahasia: kode ke Reze membuka switch di Pengaturan =====
+   Hash kode TIDAK lagi hardcoded di sini (dulu terbaca publik = backdoor; lihat audit K1).
+   Server mempublish hash aktif lewat /api/config (field devHash/mediaHash/callHash/chessHash/groupHash/voiceOn).
+   PENDEKATAN BARU: hash tidak lagi dibaca ke const saat script dimuat (race: fetch /api/config
+   selesai SETELEMEN const dievaluasi -> SECRET terbekukan 0 dan kode rahasia tidak pernah cocok),
+   melainkan dibaca LIVE dari window.__srv setiap kali kode diketik. */
+const srvHash = k => +((window.__srv || {})[k] || 0); /* baca hash server saat itu juga; 0 = fitur tidak diaktifkan */
 const devOn=()=>store.get('devu')==='1'&&store.get('dev')==='1';
-const CHESS_SECRET=3024233390946423; /* hash kode lawan karakter di Catur (GX.hash; besar/kecil dan spasi diabaikan). Pagar UI, bukan keamanan. */
-const CALL_SECRET=272077652811242; /* hash kode fitur telepon AI (GX.hash; besar/kecil dan spasi diabaikan): membuka tombol telepon di header chat (public/call.js). Pagar UI, bukan keamanan. */
 const mediaOn=()=>store.get('mediau')==='1'; /* fitur gambar (Scene Capture + Kirim Gambar, menu +) terbuka lewat kode rahasia ke Reze; Scene otomatis punya switch sendiri: scnauto */
+window.__srv = window.__srv || {}; /* diisi oleh fetch /api/config di bawah (beforeunload-safe) */
+
+/* Audit K4: fitur rahasia (telepon/gambar/catur lawan/voice) kini bergantung env server;
+   kalau server tidak mengaktifkannya, kode tidak berfungsi. Panel Pengaturan menampilkan status. */
+function paintSecretStatus(){
+  try{
+    const srv=window.__srv||{};
+    const el=$('wrow'); if(!el) return;
+    const items=[['Telepon AI',srv.callHash],['Kirim gambar',srv.mediaHash],['Lawan catur',srv.chessHash],['Voice note',srv.voiceOn]];
+    $('wtxt').textContent = items.some(i=>i[1])?'Sebagian fitur terkunci':'Fitur terkunci: tanya pemilik untuk akses';
+  }catch{}
+}
+
+(async()=>{ try{ const r=await fetchT('/api/config',{},10000); if(r.ok){ const j=await r.json(); window.__srv=j; paintSecretStatus(); } }catch{} })();
 /* Mesin AI uji (Mode dev): ChatGPT tetap utama. Lorka hanya terpakai kalau Mode dev aktif DAN dipilih di sini. */
 const engName=()=>devOn()&&store.get('eng')==='lorka'?'lorka':'chatgpt';
 const engPayload=()=>engName()==='lorka'?{engine:{name:'lorka',model:(store.get('lmodel')||'').trim()||undefined}}:{};
@@ -3099,14 +3181,10 @@ $('lmbtn').onclick=()=>{
   if(!box.classList.contains('hide')){ box.classList.add('hide'); $('lmbtn').textContent='Lihat daftar model'; return; }
   box.classList.remove('hide'); $('lmbtn').textContent='Tutup daftar model'; loadModels();
 };
-function paintDev(){ renderDevWallet(); $('sdevg').classList.toggle('hide',store.get('devu')!=='1'); $('sdev').checked=store.get('dev')==='1'; paintMusic(); paintEng(); }
-/* Musik: tab sekarang terbuka untuk semua orang. Pesan teknis (kode error, detail server, hint debug/env)
-   tetap hanya tampil di Mode dev — user biasa melihat pesan ramah (lihat tech() di public/music.js). */
-function paintMusic(){ $('rmusic').classList.remove('hide'); }
-paintMusic();
+function paintDev(){ renderDevWallet(); $('sdevg').classList.toggle('hide',store.get('devu')!=='1'); $('sdev').checked=store.get('dev')==='1'; paintEng(); }
 let devCodeMem=null; /* kode dev hanya di memori (hilang saat muat ulang; nanti ditanya lagi lewat prompt) */
 function tryDev(text){
-  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==DEV_SECRET) return false;
+  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==srvHash('devHash')) return false;
   devCodeMem=text.trim();
   const was=store.get('devu')==='1'; store.set('devu','1'); if(!was) store.set('dev','1');
   paintDev(); toast(was?'Mode dev sudah terbuka, atur di Pengaturan':'Mode dev terbuka dan aktif'); return true;
@@ -3116,14 +3194,14 @@ function tryDev(text){
    (ch.scene / ch.vision), plus grup "Gambar" di Pengaturan berisi switch "Scene otomatis" (default mati, scene.js). */
 function paintMedia(){ $('smediag').classList.toggle('hide',store.get('mediau')!=='1'); $('smedia').checked=store.get('scnauto')==='1'; }
 function tryMedia(text){
-  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==MEDIA_SECRET) return false;
+  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==srvHash('mediaHash')) return false;
   const was=mediaOn(); store.set('mediau','1');
   paintMedia(); toast(was?'Fitur gambar sudah terbuka. Scene otomatis diatur di Pengaturan':'Fitur rahasia terbuka: Scene Capture & Kirim Gambar di menu +');
   return true;
 }
 /* ===== Telepon AI: kode rahasia ke Reze, pola tryMedia. Membuka tombol telepon di header chat 1-lawan-1 (public/call.js, kunci `callu`). ===== */
 function tryCall(text){
-  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==CALL_SECRET) return false;
+  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==srvHash('callHash')) return false;
   const was=store.get('callu')==='1'; store.set('callu','1');
   if(window.CALL&&CALL.paint) CALL.paint();
   toast(was?'Fitur telepon sudah terbuka. Ketuk ikon telepon di header chat':'Fitur rahasia terbuka: ikon telepon di header chat');
@@ -3131,7 +3209,7 @@ function tryCall(text){
 }
 /* ===== Lawan karakter di Catur: kode rahasia ke Reze, pola tryMedia. Membuka pilihan "Lawan" di layar pembuka Catur (public/games.js, kunci `chessu`). ===== */
 function tryChess(text){
-  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==CHESS_SECRET) return false;
+  if(!window.GX||!GX.hash||GX.hash(text.trim().toLowerCase().replace(/\s+/g,''))!==srvHash('chessHash')) return false;
   const was=store.get('chessu')==='1'; store.set('chessu','1');
   toast(was?'Lawan karakter di Catur sudah terbuka':'Fitur rahasia terbuka: lawan karakter di Catur (Minigame)');
   return true;
@@ -3140,7 +3218,7 @@ $('smedia').onchange=()=>{ store.set('scnauto',$('smedia').checked?'1':null); };
 $('srp').checked=rpOn(); $('srp').onchange=()=>{ store.set('rp',$('srp').checked?'1':null); };
 $('sspam').checked=spamOn(); $('sspam').onchange=()=>{ store.set('spam',$('sspam').checked?'1':null); if(!spamOn()&&pend.length) pendFlush(false); }; /* dimatikan saat masih ada antrean: kirim sekarang */
 $('setbtn').addEventListener('click',()=>renderDevWallet()); /* segarkan status login tiap Pengaturan dibuka */
-$('sdev').onchange=()=>{ store.set('dev',$('sdev').checked?'1':null); renderDev(); renderDevWallet(); paintMusic(); paintEng(); window.dispatchEvent(new Event('devmode')); };
+$('sdev').onchange=()=>{ store.set('dev',$('sdev').checked?'1':null); renderDev(); renderDevWallet(); paintEng(); window.dispatchEvent(new Event('devmode')); };
 /* Dev: tambah Coin & Gems — baris di grup Dev Pengaturan (#sdevcoin), divalidasi server lewat kode dev (lib/dev.js) */
 function renderDevWallet(){
   const box=$('sdevcoin'); if(!box) return; box.textContent='';
@@ -3169,6 +3247,34 @@ function renderDevWallet(){
         btn.disabled=false;
       };
       row.append(ic,ig,btn,msg); box.appendChild(row);
+    }
+  }
+  /* Dev: ganti password user lain (lib/dev.js → /api/auth/dev/resetpw). Sesi lama akun itu ikut keluar. */
+  { const g4=document.createElement('span'); g4.className='vlab'; g4.textContent='Ganti password user (dev)'; box.appendChild(g4);
+    const ph=document.createElement('p'); ph.className='mhelp';
+    ph.textContent=atok?'Isi username target dan password baru (min. 6 karakter). Semua sesi login akun itu akan keluar.':'Masuk ke akun dulu untuk memakai fitur ini.'; box.appendChild(ph);
+    if(atok){
+      const row=document.createElement('div'); row.className='mdrow'; row.style.flexWrap='wrap'; row.style.gap='6px';
+      const mk=(ph,type)=>{ const i=document.createElement('input'); i.type=type||'text'; i.placeholder=ph; i.maxLength=100; i.autocomplete='off'; i.autocapitalize='none'; i.spellcheck=false; i.style.cssText='width:130px;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#444);background:transparent;color:inherit'; return i; };
+      const iu=mk('Username'), ip=mk('Password baru','password');
+      const btn=document.createElement('button'); btn.type='button'; btn.className='mdel'; btn.textContent='Ganti';
+      const msg=document.createElement('small'); msg.style.cssText='display:block;width:100%';
+      btn.onclick=async()=>{
+        const username=iu.value.trim().toLowerCase(), password=ip.value;
+        msg.classList.add('err');
+        if(!username||!password){ msg.textContent='Isi username dan password baru dulu.'; return; }
+        if(password.length<6){ msg.textContent='Password minimal 6 karakter.'; return; }
+        if(!confirm('Ganti password "'+username+'"? Semua sesi login akun itu akan keluar.')) return;
+        if(!devCodeMem){ const c=prompt('Masukkan kode dev:'); if(!c||!c.trim()) return; devCodeMem=c.trim(); }
+        btn.disabled=true; msg.classList.remove('err'); msg.textContent='Menyimpan…';
+        try{
+          const r=await aApi('dev/resetpw',{code:devCodeMem,username,password});
+          if(r.ok){ iu.value=''; ip.value=''; msg.textContent='Berhasil. Password "'+r.username+'" sudah diganti.'; }
+          else{ msg.textContent=r.error||'Gagal.'; msg.classList.add('err'); }
+        }catch(e){ if(e.status===403) devCodeMem=null; msg.textContent=e.message||'Gagal mengganti password.'; msg.classList.add('err'); }
+        btn.disabled=false;
+      };
+      row.append(iu,ip,btn,msg); box.appendChild(row);
     }
   }
 }
@@ -3206,7 +3312,7 @@ const q=$('q');
    Tata letak sebelum & sesudah hover sengaja beda (.b-front <-> .b-back, lihat shell.css). Layar sentuh tanpa hover hanya memakai tampilan awal.
    Tombol .b-open meliputi seluruh frame (ketuk = halaman detail, public/cdetail.js); .b-go membuka chat langsung. Angka dari /api/auth/charstats. */
 const tileStats=new Map(); /* charId -> [likes, komentar] */
-const GREET_PH='Tidak ada deskripsi. Fitur ini belum selesai.';
+const GREET_PH='Karakter ini belum menulis sapaan — langsung sapa dia aja!';
 const greetOf=c=>(c&&typeof c.greeting==='string'&&c.greeting.trim())||''; /* sapaan buatan pemilik AI (dari /api/chars); kosong = belum diisi */
 const nk=n=>!Number.isFinite(n)?'–':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'jt':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'rb':String(n);
 const mk=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
@@ -3406,11 +3512,11 @@ q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const
 
 function renderList(){ if(window.Shell) Shell.renderRecent(); } /* semua pemanggil lama (termasuk group.js) otomatis memperbarui daftar baru */
 /* Daftar karakter: bawaan + AI buatan sendiri (dikirim server hanya kalau token Bearer pemiliknya ada). Dipanggil ulang setelah masuk/keluar
-   atau setelah AI dibuat/diedit/dihapus di Profil > AI Saya (window.reloadChars). */
-let charsFirst=true;
-function loadAllChars(){
-return fetch('/api/chars',atok?{headers:{Authorization:'Bearer '+atok},cache:'no-store'}:{cache:'no-store'}).then(r=>r.json()).then(cs=>{
-  if(!Array.isArray(cs)) throw 0;
+   atau setelah AI dibuat/diedit/dihapus di Profil > AI Saya (window.reloadChars).
+   Cache GCACHE (kunci ikut status login: AI buatan cuma dikirim ke akunnya): daftar langsung tampil dari perangkat,
+   lalu disegarkan ke belakang — jaringan lambat/mati tidak lagi membuat Beranda kosong / berhenti di "Memuat…". */
+let charsFirst=true, charsFromCache=false;
+function paintAllChars(cs){
   allChars=cs;
   $('alllist').textContent=''; $('alllist').removeAttribute('aria-busy');
   rows=[]; heads=[]; { const frag=document.createDocumentFragment(); let cur='';
@@ -3424,7 +3530,25 @@ return fetch('/api/chars',atok?{headers:{Authorization:'Bearer '+atok},cache:'no
   if(window.GX) GX.paintAll();
   loadTileStats();
   if(charsFirst){ charsFirst=false; proArm(); } /* pesan proaktif: mulai mencari kandidat setelah karakter termuat (sekali) */
-}).catch(()=>{ if(charsFirst){ $('alllist').textContent='Gagal memuat karakter'; $('alllist').removeAttribute('aria-busy'); } });
+}
+function loadAllChars(){
+  const ck='chars'+(atok?'-me':'');            /* cache terpisah tamu vs yang sudah masuk (AI buatan privat) */
+  if(charsFirst){ const cached=GCACHE.get(ck); if(Array.isArray(cached)&&cached.length){ charsFromCache=true; charsFirst=false; try{ paintAllChars(cached) }catch{} } }
+return fetchT('/api/chars',atok?{headers:{Authorization:'Bearer '+atok},cache:'no-store'}:{cache:'no-store'},15000).then(r=>r.json()).then(cs=>{
+  if(!Array.isArray(cs)) throw 0;
+  GCACHE.set(ck,cs); charsFromCache=false;
+  paintAllChars(cs);
+}).catch(()=>{ if(charsFromCache){ /* daftar cadangan sudah tampil: cukup kabari, jangan kosongkan */ try{ toast('Koneksi bermasalah — menampilkan daftar tersimpan') }catch{} return; }
+  if(charsFirst){ /* Audit F4: gagal memuat karakter -> empty state ramah + tombol Coba lagi
+  (sebelumnya cuma satu kalimat teknis tanpa jalan keluar) + auto-retry saat koneksi kembali */
+  const box=$('alllist'); box.textContent=''; box.removeAttribute('aria-busy');
+  const w=mk('div','failbox'); w.style.cssText='text-align:center;padding:34px 18px';
+  const h=mk('h3',null,'Koneksi bermasalah'); h.style.cssText='margin:0 0 6px;font-size:17px';
+  const p=mk('p',null,'Daftar karakter gagal dimuat. Periksa jaringanmu lalu coba lagi.'); p.className='mhelp';
+  const b=mk('button','gm-btn'); b.type='button'; b.textContent='Coba lagi';
+  b.onclick=()=>{ box.setAttribute('aria-busy','true'); box.textContent='Memuat…'; loadAllChars(); };
+  w.append(h,p,b); box.append(w);
+} });
 }
 loadAllChars();
 window.reloadChars=loadAllChars;
@@ -3547,41 +3671,52 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeo
 })();
 
 </script>
-<script src="/turnpipe.js"></script>
-<script src="/group.js"></script>
-<script src="/globalchat.adapter.js"></script>
-<script src="/globalchat.js?v=20261128a"></script>
-<script src="/extras.js"></script>
-<script src="/shell.js"></script>
-<script src="/bonus.js"></script>
-<script src="/leaderboard.js"></script>
-<script src="/chesssfx.js?v=1"></script>
-<script src="/chessan-engine.js?v=2"></script>
-<script src="/chessan.js?v=2"></script>
-<script src="/games.js"></script>
-<script src="/chessmp.js"></script>
-<script src="/slot.js"></script>
-<script src="/g2048.js"></script>
-<script src="/wordsearch.js"></script>
-<script src="/scenario.js"></script>
-<script src="/level.js?v=20261128a"></script>
-<script src="/profile.js?v=20261128a"></script>
-<script src="/cdetail.js?v=20261123a"></script>
-<script src="/notify.js?v=20261119g"></script>
-<script src="/shop.js"></script>
-<script src="/economy.js"></script>
-<script src="/wallet.js"></script>
-<script src="/rob.js"></script>
-<script src="/trade.js"></script>
-<script src="/market.js"></script>
-<script src="/job.js"></script>
-<script src="/music.js"></script>
-<script src="/scene.js"></script>
-<script src="/vision.js"></script>
-<script src="/call.js"></script>
-<script src="/tools/tools.js"></script>
-<script src="/login.js"></script>
-<script src="/router.js"></script>
-<script src="/bg.js?v=20261124a"></script>
+<script defer src="/turnpipe.js"></script>
+<script defer src="/group.js"></script>
+<script defer src="/globalchat.adapter.js"></script>
+<script defer src="/globalchat.js?v=20261128a"></script>
+<script defer src="/extras.js"></script>
+<script defer src="/shell.js"></script>
+<script defer src="/bonus.js?v=20261204a"></script>
+<script defer src="/leaderboard.js?v=20261204a"></script>
+<!-- Kode game (slot/g2048/blockblast/wordsearch) + keluarga catur (chessmp/chessan/chesssfx/chessmarks/chesstray)
+     TIDAK lagi dimuat di sini: diimpor games.js begitu game-nya dibuka (hemat ±320 KB di muat awal).
+     Halaman Catur (/games/chess, public/chess.html) tetap memuat salinannya sendiri. -->
+<script defer src="/games.js?v=20261204e"></script>
+<script defer src="/scenario.js"></script>
+<script defer src="/level.js?v=20261128a"></script>
+<script defer src="/profile.js?v=20261128a"></script>
+<script defer src="/cdetail.js?v=20261123a"></script>
+<script defer src="/notify.js?v=20261202a"></script>
+<script defer src="/shop.js"></script>
+<script defer src="/economy.js"></script>
+<script defer src="/wallet.js"></script>
+<script defer src="/rob.js"></script>
+<script defer src="/trade.js"></script>
+<script defer src="/market.js"></script>
+<script defer src="/job.js"></script>
+<script defer src="/scene.js"></script>
+<script defer src="/vision.js"></script>
+<script defer src="/call.js"></script>
+<script defer src="/tools/tools.js?v=20261130b"></script>
+<script defer src="/login.js?v=20261130b"></script>
+<script defer src="/spa-nav.js?v=2"></script>
+<script defer src="/router.js?v=2"></script>
+<script defer src="/bg.js?v=20261124a"></script>
+<script>
+/* ===== Service Worker: aset & dokumen di-cache -> buka ulang instan + jalan tanpa internet.
+   Hanya di jendela teratas & konteks aman (https / localhost). Data /api/* tidak pernah
+   di-cache-nya (selalu segar); tombol "Segarkan aplikasi" di Pengaturan menghapus semuanya. ===== */
+(() => { if (window.parent !== window || !('serviceWorker' in navigator)) return
+  const secure = location.protocol === 'https:' || ['localhost','127.0.0.1'].includes(location.hostname)
+  if (!secure) return
+  let noted = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.register('/sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (!w) return
+      w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller && !noted) { noted = true; try { toast('Versi baru siap. Muat ulang untuk memakainya.') } catch {} } })
+    })
+  }).catch(() => {})
+})()
+</script>
 </body>
 </html>

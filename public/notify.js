@@ -1,6 +1,7 @@
 /* ===== Pusat Notifikasi (bel) — spesifikasi: docs/frontend/notification-center.md =====
    Bel `#nbell` ada di rail (desktop: sidebar; mobile: bar bawah), jadi terlihat di semua layar selama login.
    Panel: dropdown ±360px di sebelah bel (desktop) / bottom-sheet 80vh dengan handle geser (mobile).
+   Tipe sosial dari lib/friends.js: friend / friend-out (permintaan teman masuk, diterima / terkirim), game / game-out (diajak main catur / undangan terkirim).
    Backend (lib/notify.js): POST /api/auth/notify { before? } dan /api/auth/notify/seen { id | all:true }.
    Angka dan isi sepenuhnya dari server: badge = `unread` server, teks = `txt`. Semua teks lewat textContent (aman dari HTML).
 
@@ -35,8 +36,11 @@ const ICON = {
   market: '<path d="M4 9h16l-1.2 9.2A2 2 0 0116.8 20H7.2a2 2 0 01-2-1.8L4 9zM8 9l1.5-4h5L16 9"/>',
   rob: '<path d="M3 9c0-2 2-3 9-3s9 1 9 3v2c0 3-2 5-4 5-1.5 0-2.2-1-5-1s-3.5 1-5 1c-2 0-4-2-4-5V9zM8 11h2M14 11h2"/>',
   bank: '<path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM14 12a3 3 0 11-6 0 3 3 0 016 0zM17 9v6"/>',
-  sys: '<path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01"/>'
+  sys: '<path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01"/>',
+  friend: '<path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2.5 21c.5-4 3.2-6 6.5-6s6 2 6.5 6M19 8v6M16 11h6"/>',
+  game: '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8L12 3z"/>'
 };
+ICON['friend-out'] = ICON.friend; ICON['game-out'] = ICON.game;
 const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
 const BELL = svg('<path d="M6 9a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 19a2 2 0 004 0"/>');
 const X = svg('<path d="M6 6l12 12M18 6L6 18"/>');
@@ -315,6 +319,10 @@ document.addEventListener('visibilitychange', () => {
   if (atok && Date.now() - S.loadedAt > 20000) fetchFirst(false);
   arm();
 });
+
+/* undangan main (game) -> buka room di Catur (overlay tanpa reload kalau ada); permintaan teman -> Multiplayer > Teman. Versi *-out cuma konfirmasi: tanpa tujuan. */
+if (!custom.game) custom.game = n => { const c = n.m && /^[A-Za-z0-9]{1,12}$/.test(n.m.code || '') ? n.m.code : ''; const p = c ? '/games/chess/multiplayer/' + c : '/games/chess/multiplayer'; if (window.SPA_NAV) window.SPA_NAV.open(p); else location.href = p; };
+if (!custom.friend) custom.friend = () => { if (window.SPA_NAV) window.SPA_NAV.open('/games/chess/multiplayer'); else location.href = '/games/chess/multiplayer'; };
 
 window.NOTIF = { poke, refresh: () => fetchFirst(true), open: openPanel, close, unread: () => S.unread, route: (type, fn) => { if (typeof fn === 'function') custom[String(type)] = fn; else delete custom[String(type)]; } };
 sync();

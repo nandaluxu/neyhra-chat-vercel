@@ -149,11 +149,13 @@ function render() {
 
 /* ---------- Server ---------- */
 const stamp = () => { resetAt = Date.now() + st.daily.resetMs; };
+/* kunci cache ikut akun (bonus/misi milik akun yang masuk) */
+const bk = () => { let h = 0; const t = atok || 'guest'; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return 'bn-' + h.toString(36); };
 async function fetchState() {
   try {
     // bonus + misi diambil bersamaan; misi gagal tidak boleh membuat seluruh tab gagal
     const [r, q] = await Promise.all([aApi('bonus'), aApi('quests').catch(() => null)]);
-    if (r && r.ok) { st = r; failed = ''; stamp(); saveWallet(r); qs = q && q.ok ? q : qs; return true; }
+    if (r && r.ok) { st = r; failed = ''; stamp(); saveWallet(r); GCACHE.set(bk(), { r, q: q && q.ok ? q : null }); qs = q && q.ok ? q : qs; return true; }
     failed = (r && r.error) || 'Gagal memuat bonus.';
   } catch (e) { failed = e && e.status === 401 ? '' : (e && e.message) || 'Tidak bisa terhubung ke server.'; }
   return false;
@@ -162,7 +164,9 @@ async function load(force) {
   if (lastTok !== atok) { lastTok = atok; st = null; qs = null; failed = ''; for (const k in msgs) msgs[k] = ['', '']; }
   if (!aOn || !atok) { st = null; qs = null; render(); return; }
   if (busy || (!force && st && Date.now() - lastAt < 3000)) { render(); return; }
-  busy = true; if (!st) render();
+  /* salinan terakhir dari perangkat: tampil dulu, lalu disegarkan dari server di bawah */
+  if (!st) { const c = GCACHE.get(bk()); if (c && c.r && c.r.ok) { st = c.r; qs = c.q || null; stamp(); } }
+  busy = true; render();
   await fetchState();
   lastAt = Date.now(); busy = false; render();
 }

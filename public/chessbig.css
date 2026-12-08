@@ -1,0 +1,125 @@
+/* ===== Catur Multiplayer: layar besar ala chess.com =====
+   - Desktop: papan sebesar tinggi layar (sisa ruang lebar untuk panel), panel kanan punya 2 tab: Langkah & Chat.
+   - Panel kanan setinggi papan (kolom papan menentukan tinggi baris; panel diposisikan absolut di dalamnya).
+   - Tema papan lewat atribut data-bt pada #gmbody (kayu | hijau | biru | abu), dipasang chessmp.js.
+   Dimuat SETELAH minigame.css & bg.css supaya tidak tertimpa. Hanya memakai token yang ada: --ink --mut --bg --gl --gl-bd --well --ok --rec. */
+
+/* ---------- tema papan ---------- */
+#gmbody[data-bt="hijau"] .ch-board{--ch-l:#eeeed2;--ch-d:#769656;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#gmbody[data-bt="biru"]  .ch-board{--ch-l:#dee3e6;--ch-d:#8ca2ad;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#gmbody[data-bt="abu"]   .ch-board{--ch-l:#e9e9e9;--ch-d:#9a9a9a;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
+/* ---------- panel kanan ---------- */
+.cm-side,.ch-side{min-width:0}
+.cm-panel{display:flex;flex-direction:column;min-width:0;border-radius:var(--r-l,22px);overflow:hidden;
+  background:var(--gl,var(--surface));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:inset 0 0 0 1px var(--gl-bd),inset 0 1px 0 var(--gl-hi),var(--gl-sh)}
+.cm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:none;border-bottom:1px solid var(--gl-bd)}
+.cm-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;padding:14px 8px 13px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;color:var(--mut);
+  transition:color .15s,background .15s}
+.cm-tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cm-tab:hover{color:var(--ink);background:var(--well)}
+.cm-tab.on{color:var(--ink)}
+.cm-tab.on::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--ink)}
+.cm-tab:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.cm-tb{min-width:18px;padding:2px 5px;border-radius:99px;background:var(--rec,#d54a38);color:#fff;font:700 10.5px/1.3 var(--mono,monospace);font-style:normal;text-align:center}
+.cm-tb[hidden]{display:none}
+
+.cm-pane{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:10px 10px 6px}
+.cm-pane[hidden]{display:none}
+.cm-pane-moves{padding:6px 6px 4px}
+.cm-nomv{margin:auto;text-align:center;line-height:1.6}
+
+/* daftar langkah: baris selang-seling seperti chess.com */
+.cm-panel .cm-mvl{position:relative;flex:1 1 auto;min-height:0;max-height:none;margin-top:0;gap:0}
+.cm-panel .cm-mvr{grid-template-columns:40px 1fr 1fr;padding:0 6px;border-radius:0;font-size:14px}
+.cm-panel .cm-mvr:nth-child(even){background:var(--well)}
+.cm-panel .cm-mvr .no{font-size:12.5px;padding-left:4px}
+.cm-panel .cm-mvbtn{padding:7px 8px;font-size:14px;border-radius:7px}
+.cm-panel .cm-mvbtn:hover:not(.on){background:var(--well-2)}
+.cm-panel .cm-mvrow{padding:0 6px;border-radius:0}
+.cm-panel .cm-hview{margin:6px 4px 2px}
+
+/* chat */
+.cm-pane-chat .cm-chatlog{flex:1 1 auto;min-height:0;max-height:none;margin-top:0;padding:4px 4px 6px}
+.cm-pane-chat .cm-chatlog .gm-cap{text-align:center}
+.cm-quick{display:flex;gap:6px;overflow-x:auto;flex:none;padding:6px 2px 2px;scrollbar-width:none}
+.cm-quick::-webkit-scrollbar{display:none}
+.cm-quick button{flex:none;padding:6px 11px;border-radius:99px;background:var(--well-2);font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;transition:background .15s,transform .12s}
+.cm-quick button:hover{background:var(--well)}
+.cm-quick button:active{transform:scale(.95)}
+.cm-pane-chat .cm-chatrow{flex:none;margin-top:6px}
+
+/* kaki panel: status + navigasi + aksi (selalu terlihat, di bawah tab) */
+.cm-foot{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 10px 12px;border-top:1px solid var(--gl-bd)}
+.cm-foot .cm-status{margin:0;min-height:0;justify-content:flex-start;padding:2px 4px;font-size:13px;font-weight:600;color:var(--ink);text-align:left;flex-wrap:wrap}
+.cm-foot .cm-status.err{color:var(--rec)}
+.cm-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cm-nb{display:grid;place-items:center;height:40px;border-radius:12px;background:var(--well-2);transition:background .15s,transform .12s}
+.cm-nb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cm-nb:hover:not(:disabled){background:var(--well)}
+.cm-nb:active:not(:disabled){transform:scale(.95)}
+.cm-nb:disabled{opacity:.35;cursor:default}
+.cm-nb:focus-visible,.cm-ab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cm-acts2{display:flex;flex-wrap:wrap;gap:6px}
+.cm-ab{flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;border-radius:12px;font-size:11px;font-weight:650;color:var(--mut);transition:background .15s,color .15s}
+.cm-ab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cm-ab:hover:not(:disabled){background:var(--well);color:var(--ink)}
+.cm-ab:disabled{opacity:.4;cursor:default}
+.cm-ab.arm{color:#fff;background:#d54a38}
+.cm-foot .cm-pgn{margin:0;flex-wrap:wrap;gap:4px}
+.cm-foot .cm-pgn .gm-ghost{padding:7px 10px;font-size:12px}
+.cm-main .cm-promo{margin-top:4px}
+
+/* ---------- HP / layar kecil: panel di bawah papan ---------- */
+@media(max-width:979px){
+  .cm-pane{height:240px;flex:none}
+  .cm-panel{margin-top:2px}
+}
+
+/* ---------- Desktop: papan besar + panel setinggi papan ---------- */
+@media(min-width:980px){
+  #games.ch-ingame .gm-top{display:none}
+  #games.ch-ingame .gm-in{max-width:1560px;padding-top:14px;padding-bottom:20px}
+  #gmbody:has(.cm-game,.ch-stage){max-width:none;container-type:inline-size}
+  #gmbody:has(.cm-game,.ch-stage)>.gm-back{margin-top:0;margin-bottom:6px}
+  .cm-game,.ch-stage{
+    /* ukuran papan = sisa tinggi layar (dikurangi pemain, tombol kembali, jarak), dibatasi lebar kolom agar panel (≥360px) tetap muat */
+    --bs:clamp(420px,min(calc(100dvh - 215px),calc(100cqw - 400px)),940px);
+    grid-template-columns:calc(var(--bs) + var(--clkw,0px)) minmax(340px,430px);gap:22px;justify-content:center;align-items:stretch;margin-top:0
+  }
+  :is(.cm-game,.ch-stage) .ch-board{max-width:none}
+  :is(.cm-game,.ch-stage) :is(.cm-main,.ch-main){gap:8px}
+  :is(.cm-game,.ch-stage) :is(.cm-side,.ch-side){position:relative;top:auto}
+  :is(.cm-game,.ch-stage) .cm-panel{position:absolute;inset:0;margin-top:0}
+  #games :is(.cm-game,.ch-stage) .cm-pl{padding:4px 2px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #games :is(.cm-game,.ch-stage) .cm-pl.turn{box-shadow:none}
+  #games :is(.cm-game,.ch-stage) .cm-pl.turn .cm-pl-av{box-shadow:0 0 0 2px var(--ink)}
+  :is(.cm-game,.ch-stage) .cm-pl-av{width:38px;height:38px;border-radius:8px}
+  :is(.cm-game,.ch-stage) .cm-pl-m b{font-size:14.5px}
+  :is(.cm-game,.ch-stage) .cm-pane{height:auto}
+}
+@media(min-width:980px) and (max-height:700px){
+  .cm-game,.ch-stage{--bs:clamp(380px,min(calc(100dvh - 190px),calc(100cqw - 400px)),940px)}
+}
+@media(min-width:1500px){
+  .cm-game,.ch-stage{grid-template-columns:calc(var(--bs) + var(--clkw,0px)) minmax(380px,460px)}
+}
+
+.cm-ab svg{width:18px;height:18px}
+
+/* ---------- Catur vs AI (games.js): riwayat langkah & ucapan lawan di dalam panel ---------- */
+.cm-panel .ch-hist{flex:1 1 auto;min-height:0;max-height:none;margin-top:0;gap:0;position:relative}
+.cm-panel .ch-mv{grid-template-columns:40px 1fr 1fr;padding:0 6px;border-radius:0;font-size:14px;align-items:center}
+.cm-panel .ch-mv:nth-child(even){background:var(--well)}
+.cm-panel .ch-mv .ch-mvb{padding:7px 8px;font-size:14px;border-radius:7px}
+.cm-panel .ch-mv>span{padding:7px 8px}
+.cm-panel .ch-mv>span:first-child{padding-left:4px;font-size:12.5px}
+.cm-pane-info{padding:14px 16px;overflow:auto}
+.cm-foot .ch-say{margin:0}
+.cm-foot .gm-msg{margin:0;min-height:0}.cm-foot .gm-msg:empty{display:none}
+.cm-foot .gm-result{margin:0}
+.cm-foot .gm-btn.full,.cm-foot .gm-ghost.full{margin:0}
+.ch-stage .cm-pl .ch-lv{margin-left:0}
+@media(max-width:979px){.ch-stage .cm-pane{height:240px;flex:none}}
+[data-act="ctheme"] span{text-transform:capitalize}

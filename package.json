@@ -3,23 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node --env-file=.env dev.js",
-    "db:test": "node --env-file=.env scripts/db-test.js",
-    "r2:test": "node --env-file=.env scripts/r2-test.js",
-    "r2:migrate": "node --env-file=.env scripts/migrate-avatars-r2.js",
-    "mp:test": "node scripts/chessmp-e2e.mjs",
-    "an:test": "node scripts/chessan-test.mjs",
-    "rel:test": "node scripts/rel500-e2e.mjs",
-    "persona:test": "node scripts/persona-test.mjs",
-    "persona:e2e": "node scripts/persona-e2e.mjs",
-    "lang:test": "node scripts/lang-test.mjs",
-    "pipe:test": "node scripts/turnpipe-test.mjs",
-    "group:test": "node scripts/group-flow-test.mjs",
-    "call:test": "node scripts/call-flow-test.mjs",
-    "level:e2e": "node scripts/level-e2e.mjs",
-    "music:test": "node scripts/music-import-test.mjs",
-    "music:ui": "node scripts/music-ui-test.mjs",
-    "netlify:dev": "netlify dev"
+    "start": "node --env-file=.env dev.js"
   },
   "engines": {
     "node": ">=20.6"
@@ -27,7 +11,6 @@
   "dependencies": {
     "axios": "^1.7.0",
     "express": "^4.19.2",
-    "mongodb": "^6.10.0",
-    "youtubei.js": "^18.3.0"
+    "mongodb": "^7.9.1"
   }
 }

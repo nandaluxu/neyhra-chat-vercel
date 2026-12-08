@@ -1,16 +1,62 @@
-/* ===== Suara Catur (WebAudio, tanpa file audio, tanpa dependency) — dipakai games.js (vs AI) dan chessmp.js (Multiplayer) =====
-   Semua bunyi disintesis di browser: langkah (ketukan kayu), tangkapan (lebih berat + dua ketukan), rokade (dua ketukan),
-   skak (ping tinggi), promosi (arpeggio naik), mulai game, menang/kalah/seri, dan sting rating Live Move Analysis
-   (Brilliant = kilau, Blunder = nada turun; rating lain senyap supaya tidak ramai).
-   Aman dipanggil kapan saja: tanpa AudioContext / suara dimatikan / autoplay diblokir => diam, tidak pernah melempar error.
-   Toggle disimpan di localStorage (`chsfx`, '0' = mati; default nyala) — pola sama dengan Word Search (`wsSound`).
-   API (window.CHSFX): on(), setOn(bool), toggle(), kind(papanSebelum, dari, ke, promo), move(kind), check(), start(), end('win'|'lose'|'draw'), rating(kunci), btn(), icon(on) */
+/* ===== Suara Catur — dipakai games.js (vs AI) dan chessmp.js (Multiplayer) =====
+   SUMBER BUNYI (prioritas):
+   1. File .ogg milik pemilik di /sounds/chess/ (move1/move2 bergantian supaya tidak monoton,
+      dst.; gameover1=umum, gameover2=stalemate/pat, gameover3=checkmate).
+      Ganti/timeout file placeholder: cukup timpa file .ogg dengan nama sama — kode tidak berubah.
+   2. FALLBACK OTOMATIS: kalau file tidak ada / gagal dimuat / decode error → suara sintesis
+      WebAudio (ketukan kayu, dsb.) — permainan tetap bersuara tanpa file apa pun.
+   Aman dipanggil kapan saja: suara mati / autoplay diblokir / tanpa AudioContext => diam, tanpa error.
+   Toggle disimpan di localStorage (`chsfx`, '0' = mati; default nyala) — pola sama dengan Word Search.
+   API (window.CHSFX): on(), setOn(bool), toggle(), kind(papanSebelum, dari, ke, promo),
+   move(kind), check(), start(), end('win'|'lose'|'draw', alasan), rating(kunci), btn(), icon(on) */
 (() => {
 'use strict';
 const KEY = 'chsfx';
+const DIR = '/sounds/chess/';
 let enabled = true, ac = null, out = null, dst = null, noise = null, lastAt = 0;
 try { enabled = localStorage.getItem(KEY) !== '0'; } catch { /* penyimpanan diblokir: tetap nyala */ }
 
+/* ---- pemuatan file .ogg (pool Audio, pola slot.js); error di-mark supaya fallback ke sintesis ---- */
+const FILES = {
+  start: ['start'],
+  move: ['move1', 'move2'],
+  castle: ['castling1', 'castling2'],
+  capture: ['capture1', 'capture2'],
+  check: ['check1', 'check2'],
+  promo: ['promote'],
+  over: ['gameover1'],        // selesai (umum: menyerah, 50 langkah, seri kesepakatan, dll.)
+  stale: ['gameover2'],       // stalemate / pat
+  mate: ['gameover3']         // checkmate
+};
+const pool = {};              // nama file -> {a: HTMLAudioElement, bad: bool}
+const seq = {};               // nama event -> penunjuk varian berikutnya (0/1 bergantian)
+function file(name) {
+  if (pool[name] !== undefined) return pool[name];
+  try {
+    const a = new Audio(DIR + name + '.ogg'); a.preload = 'auto';
+    a.volume = 0.9;
+    a.addEventListener('error', () => { if (pool[name]) pool[name].bad = true; }, { once: true });
+    pool[name] = { a, bad: false };
+  } catch { pool[name] = { a: null, bad: true }; }
+  return pool[name];
+}
+for (const k in FILES) FILES[k].forEach(file);   // pre-load semua saat modul dimuat (non-blokir)
+/* mainkan satu varian; return true kalau file benar-benar berbunyi (bukan bad/skip) */
+function play(k) {
+  if (!enabled) return false;
+  const list = FILES[k] || FILES.move;
+  const i = seq[k] = ((seq[k] || 0) + 1) % list.length;   // varian bergantian (move1→move2→…)
+  const e = file(list[i]);
+  if (!e || e.bad || !e.a) return false;
+  try {
+    e.a.currentTime = 0;
+    const p = e.a.play();
+    if (p && p.catch) p.catch(() => { /* autoplay diblokir: diam, jangan error */ });
+    return true;
+  } catch { return false; }
+}
+
+/* ---- fallback sintesis WebAudio (kode lama, dipertahankan) ---- */
 function ctx() {
   if (!enabled) return null;
   try {
@@ -50,10 +96,8 @@ function note(a, t, f, d, { vol = 0.12, type = 'sine', h3 = 0 } = {}) {
   o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + 0.03);
   if (h3) { const o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'sine'; o2.frequency.value = f * 3; env(g2, t, vol * h3, d * 0.7, 0.01); o2.connect(g2); g2.connect(dst); o2.start(t); o2.stop(t + d + 0.03); }
 }
-/* tingkat tiap bunyi dikalibrasi supaya terdengar setara (puncak sekitar 0,3–0,45 setelah kompresor): respons filter pada noise tetap berbeda per frekuensi */
+/* tingkat tiap bunyi dikalibrasi supaya terdengar setara (puncak sekitar 0,3–0,45 setelah kompresor) */
 const LEVEL = { move: 2.0, capture: 1.3, castle: 0.6, promo: 1.4, check: 2.3, start: 1.65, win: 1.45, lose: 1.35, draw: 1.65, brilliant: 1.65, blunder: 3.3 };
-const run = name => { const a = ctx(); if (!a) return; try { dst = a.createGain(); dst.gain.value = LEVEL[name] || 1; dst.connect(out); S[name](a, a.currentTime + 0.005); } catch { /* bunyi gagal tidak boleh mengganggu permainan */ } };
-
 const S = {
   move: (a, t) => tap(a, t, { freq: 1500, dur: 0.05, low: 190, body: 0.45 }),
   capture: (a, t) => { tap(a, t, { vol: 1.25, freq: 950, q: 0.9, dur: 0.085, low: 130, body: 0.65 }); tap(a, t + 0.05, { vol: 0.7, freq: 1300, dur: 0.05, low: 170, body: 0.35 }); },
@@ -72,6 +116,13 @@ const S = {
     o.connect(lp); lp.connect(g); g.connect(dst); o.start(t); o.stop(t + 0.4);
   }
 };
+/* coba file dulu; kalau tidak tersedia → bunyi sintesis lama (nama sintesis = kunci S) */
+function run(name, synth) {
+  if (!enabled) return;
+  if (play(name)) return;
+  const a = ctx(); if (!a) return;
+  try { dst = a.createGain(); dst.gain.value = LEVEL[synth || name] || 1; dst.connect(out); S[synth || name](a, a.currentTime + 0.005); } catch { /* bunyi gagal tidak boleh mengganggu permainan */ }
+}
 /* jenis langkah dari papan SEBELUM langkah (string 64: huruf besar putih, kecil hitam, '.' kosong): move | capture | castle | promo */
 function kind(old, f, t) {
   const p = String(old[f] || '').toLowerCase();
@@ -87,13 +138,22 @@ const ICON = {
 
 window.CHSFX = {
   on: () => enabled,
-  setOn(v) { enabled = !!v; try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch { } if (enabled) run('move'); },   // bunyi contoh saat dinyalakan (sekaligus membuka AudioContext lewat gestur pengguna)
+  setOn(v) { enabled = !!v; try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch { } if (enabled) { if (!play('move')) run('move'); } },   // bunyi contoh saat dinyalakan (sekaligus membuka audio lewat gestur pengguna)
   toggle() { this.setOn(!enabled); return enabled; },
   kind,
-  move(k) { const now = performance.now(); if (now - lastAt < 25) return; lastAt = now; run(S[k] ? k : 'move'); },
+  move(k) { const now = performance.now(); if (now - lastAt < 25) return; lastAt = now; const kk = S[k] ? k : 'move'; run(kk === 'promo' ? 'promo' : kk); },
   check: () => run('check'),
   start: () => run('start'),
-  end: r => run(S[r] ? r : 'draw'),
+  /* end(hasil, alasan): alasan 'mate' → gameover3 (checkmate); 'stale' → gameover2 (pat);
+     lainnya (menyerah, 50 langkah, seri, dll.) → gameover1. Sintesis fallback tetap win/lose/draw. */
+  end: (r, why) => {
+    if (why === 'mate') { if (play('mate')) return; }
+    else if (why === 'stale') { if (play('stale')) return; }
+    else if (play('over')) return;
+    const synth = r === 'win' ? 'win' : r === 'lose' ? 'lose' : 'draw';
+    const a = ctx(); if (!a) return;
+    try { dst = a.createGain(); dst.gain.value = LEVEL[synth]; dst.connect(out); S[synth](a, a.currentTime + 0.005); } catch { }
+  },
   rating: k => { if (k === 'brilliant' || k === 'blunder') run(k); },
   icon: on => (on === false ? ICON.off : ICON.on),
   /* tombol toggle siap pasang; `attr` = atribut aksi milik layar pemanggil (data-act="csnd" / data-cm="snd") */

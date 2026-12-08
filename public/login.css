@@ -142,6 +142,19 @@
 #lpage[data-mode="username"] .ltabs{display:none}
 #lpage[data-mode="username"] .lf-scroll{padding-top:28px}
 
+/* tombol "Lanjut dengan WhatsApp" + input kode */
+.lwwrap{margin-top:4px}
+.lwa{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:14px;padding:13px;border-radius:14px;
+  border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.lwa:hover{background:var(--surface);border-color:var(--mut)}
+.lwa:active{transform:scale(.98)}
+.lwa .lwi{width:24px;height:24px;flex:none;display:block}
+.llink:disabled{opacity:.55;cursor:default}
+.llink:disabled:hover{color:var(--mut)}
+
 /* mobile: header ringkas, judul sesuai mode */
 @media(max-width:799px){
   .lb-mob{display:none}
@@ -218,4 +231,104 @@
 @media(prefers-reduced-motion:reduce){
   .lform,.lbrand,.lf,.lb-copy,.ltabs::before{transition-duration:.01ms!important;transition-delay:0s!important}
   .lbb{animation:none}
+}
+
+/* tombol "Lanjut dengan WhatsApp": nuansa hijau WhatsApp */
+.lwa{border-color:color-mix(in srgb,#25d366 38%,var(--line));background:color-mix(in srgb,#25d366 7%,transparent)}
+.lwa:hover{background:color-mix(in srgb,#25d366 15%,transparent);border-color:#25d366}
+
+/* ---------- Overlay WhatsApp: kode negara + nomor, lalu kode 6 kotak ----------
+   Dibuat di <body> oleh login.js (wsOpen). Mobile = bottom sheet (bisa ditarik ke bawah), desktop = kartu di tengah.
+   Dipakai untuk Masuk dengan WhatsApp (halaman login) dan Hubungkan WhatsApp (Pengaturan > Akun). */
+.wsh{--wease:cubic-bezier(.2,.9,.25,1);position:fixed;top:0;left:0;right:0;bottom:var(--kb,0px);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.wsh.hide{display:none}
+.wsh-back{position:absolute;inset:0;background:rgba(8,8,12,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .3s ease}
+.wsh.on .wsh-back{opacity:1}
+.wsh-card{
+  position:relative;width:100%;max-width:440px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;
+  padding:0 22px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 60px rgba(0,0,0,.3);
+  transform:translateY(105%);transition:transform .45s var(--wease);
+}
+.wsh.on .wsh-card{transform:none}
+.wsh-grab{display:flex;justify-content:center;padding:10px 0 16px;touch-action:none;cursor:grab}
+.wsh-grab i{width:40px;height:4.5px;border-radius:9px;background:var(--line)}
+
+.wsh-ib{position:absolute;top:12px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--surface);color:var(--mut);transition:background .15s,color .15s,transform .15s,opacity .2s}
+.wsh-ib:hover{color:var(--ink);background:var(--line)}
+.wsh-ib:active{transform:scale(.92)}
+.wsh-ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wsh-x{right:16px}
+.wsh-bk{left:16px;opacity:0;visibility:hidden}
+.wsh-card[data-step="code"] .wsh-bk{opacity:1;visibility:visible}
+
+/* dua langkah ditumpuk di satu sel grid, bergeser halus */
+.wsh-body{display:grid}
+.wsh-pane{
+  grid-area:1/1;display:flex;flex-direction:column;align-items:center;text-align:center;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateX(26px);
+  transition:opacity .22s ease,transform .4s var(--wease),visibility 0s .22s;
+}
+.wsh-card[data-step="phone"] .wsh-p1,
+.wsh-card[data-step="code"] .wsh-p2{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .35s .1s ease,transform .45s .06s var(--wease),visibility 0s}
+.wsh-card[data-step="code"] .wsh-p1{transform:translateX(-26px)}
+
+.wsh-badge{display:grid;place-items:center;width:68px;height:68px;margin:4px 0 14px}
+.wsh-badge img{display:block;width:68px;height:68px}
+.wsh h2{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.wsh-sub{margin-top:8px;max-width:330px;font-size:13.5px;line-height:1.5;color:var(--mut)}
+
+/* langkah 1: dua kotak — kode negara (+62) dan nomor */
+.wsh-phone{display:flex;gap:10px;width:100%;margin-top:22px;text-align:left}
+.wsh-f{display:block;min-width:0}
+.wsh-cc{flex:none;width:92px}
+.wsh-num{flex:1}
+.wsh-l{display:block;margin:0 0 6px 2px;font-size:12px;font-weight:600;color:var(--mut)}
+.wsh-box{display:flex;align-items:center;background:var(--surface);border-radius:16px;transition:box-shadow .15s}
+.wsh-box:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.wsh-box b{padding-left:15px;font-size:17px;font-weight:700;color:var(--mut)}
+.wsh-box input{display:block;width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-weight:700;letter-spacing:.01em;padding:15px 14px}
+.wsh-cc input{padding-left:2px}
+.wsh-box input::placeholder{color:var(--mut);opacity:.5;font-weight:500}
+.wsh-hint{align-self:stretch;margin-top:10px;min-height:18px;font-size:12.5px;line-height:1.4;color:var(--mut);text-align:left;transition:color .2s}
+.wsh-hint.ok{color:var(--ok)}
+.wsh .lprimary{margin-top:16px}
+.wsh .lprimary:disabled{opacity:.38;pointer-events:none}
+
+/* langkah 2: satu angka per kotak (3 + 3) */
+.wsh-otp{display:grid;grid-template-columns:repeat(3,1fr) 14px repeat(3,1fr);gap:8px;align-items:center;width:100%;margin-top:22px}
+.wsh-dash{height:3px;border-radius:2px;background:var(--line)}
+.wsh-d{
+  width:100%;min-width:0;height:60px;padding:0;border:0;outline:0;border-radius:15px;
+  background:var(--surface);color:var(--ink);caret-color:var(--ink);font:inherit;font-size:26px;font-weight:800;text-align:center;
+  transition:box-shadow .15s,background .15s;
+}
+.wsh-d:focus{box-shadow:0 0 0 2px var(--ink)}
+.wsh-d.f{box-shadow:inset 0 0 0 1.5px var(--ink);animation:wpop .22s ease}
+.wsh-d.f:focus{box-shadow:0 0 0 2px var(--ink)}
+@keyframes wpop{50%{transform:scale(1.07)}}
+.wsh-otp.err .wsh-d{box-shadow:0 0 0 2px var(--rec);animation:wshake .42s}
+@keyframes wshake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.wsh .sbusy .wsh-otp,.wsh .wsh-card.sbusy .wsh-otp{opacity:.55;pointer-events:none}
+.wsh-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:6px}
+.wsh-row .llink{margin:6px 0 0;font-size:13px}
+.wsh-dot{margin-top:6px;color:var(--mut);opacity:.5}
+.wsh .lstat{margin-top:8px}
+
+@media(max-width:360px){.wsh-otp{gap:5px}.wsh-d{height:54px;font-size:24px}}
+
+/* desktop: kartu di tengah layar */
+@media(min-width:600px){
+  .wsh{align-items:center;padding:24px}
+  .wsh-card{
+    border-radius:30px;padding:38px 34px 30px;max-height:calc(100% - 8px);box-shadow:0 30px 90px rgba(0,0,0,.35);
+    opacity:0;transform:translateY(18px) scale(.95);transition:transform .42s var(--wease),opacity .25s ease;
+  }
+  .wsh.on .wsh-card{opacity:1;transform:none}
+  .wsh-grab{display:none}
+  .wsh-ib{top:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wsh-back,.wsh-card,.wsh-pane{transition-duration:.01ms!important;transition-delay:0s!important}
+  .wsh-d,.wsh-otp{animation:none!important}
 }

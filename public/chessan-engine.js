@@ -14,7 +14,7 @@
    API: CHENG = { VER, newPos, fromFen, applyMove, findMove, legalMoves, boardStr, uci, perft, search, rateMove, winPct } */
 (function (G) {
 'use strict';
-const VER = 1;                       // naikkan bila perilaku penilaian berubah (cache rating lama otomatis dibuang)
+const VER = 2;                       // naikkan bila perilaku penilaian berubah (cache rating lama otomatis dibuang)
 const MATE = 100000, INF = 1000000, MATE_BAND = MATE - 1000;
 const PCH = ['.', 'P', 'N', 'B', 'R', 'Q', 'K', '', '', 'p', 'n', 'b', 'r', 'q', 'k'];
 const CHP = {}; for (let i = 1; i < 15; i++) if (PCH[i]) CHP[PCH[i]] = i;
@@ -38,6 +38,21 @@ const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 
     }
   }
 })();
+/* tabel datar (typed array) untuk mobilitas di evaluate(): lebih cepat daripada array-di-dalam-array */
+const RAYF = new Int8Array(64 * 8 * 8), RAYL = new Uint8Array(64 * 8), KNF = new Int8Array(64 * 8), KNL = new Uint8Array(64);
+for (let sq = 0; sq < 64; sq++) {
+  for (let d = 0; d < 8; d++) { RAYL[sq * 8 + d] = RAY[sq][d].length; for (let i = 0; i < RAY[sq][d].length; i++) RAYF[(sq * 8 + d) * 8 + i] = RAY[sq][d][i]; }
+  KNL[sq] = KN[sq].length; for (let i = 0; i < KN[sq].length; i++) KNF[sq * 8 + i] = KN[sq][i];
+}
+/* jumlah petak yang dijangkau peluncur dari sq pada arah dFrom..dTo-1 (kosong atau berisi lawan dari warna c) */
+function rayMob(bd, sq, dFrom, dTo, c) {
+  let cnt = 0;
+  for (let d = dFrom; d < dTo; d++) {
+    const base = (sq * 8 + d) * 8, n = RAYL[sq * 8 + d];
+    for (let i = 0; i < n; i++) { const q = bd[RAYF[base + i]]; if (!q) cnt++; else { if ((q >> 3) !== c) cnt++; break; } }
+  }
+  return cnt;
+}
 const CRM = new Int8Array(64).fill(15);
 CRM[60] = 15 & ~3; CRM[63] = 15 & ~1; CRM[56] = 15 & ~2; CRM[4] = 15 & ~12; CRM[7] = 15 & ~4; CRM[0] = 15 & ~8;
 
@@ -244,30 +259,44 @@ for (let t = 1; t <= 6; t++) for (let sq = 0; sq < 64; sq++) {
 const PASS = [0, 5, 10, 20, 40, 70, 120, 0];
 const fileOf = s => s & 7, rowOf = s => s >> 3;
 
+/* buffer evaluate() dipakai ulang (tanpa alokasi per panggilan -> GC ringan, terutama di HP). Indeks = warna * 8 + file */
+const E_PCNT = new Int8Array(16), E_PMIN = new Int8Array(16), E_PMAX = new Int8Array(16);
+const E_BISH = new Int8Array(2), E_MINORS = new Int8Array(2), E_MAJORS = new Int8Array(2), E_PAWNS = new Int8Array(2), E_MAT = new Int16Array(2);
+const E_ROOKS = new Int8Array(2 * 16), E_RN = new Int8Array(2);   // petak benteng per warna (maks 16 > 10 mungkin)
+/* cache evaluasi: evaluate() fungsi murni dari papan + giliran, dan qsearch/negamax sering bertemu posisi yang sama lewat jalur berbeda.
+   Kunci = hash 64-bit penuh posisi (indeks dari hlo, cek hlo+hhi). Nilainya tidak bergantung pada riwayat, jadi aman dipakai lintas pencarian. */
+const EV_BITS = 16, EV_MASK = (1 << EV_BITS) - 1;
+const evLo = new Int32Array(1 << EV_BITS), evHi = new Int32Array(1 << EV_BITS), evSc = new Int16Array(1 << EV_BITS), evOk = new Uint8Array(1 << EV_BITS);
+let EV_HIT = 0, EV_MISS = 0;
 function evaluate(pos) {
+  const ix = pos.hlo & EV_MASK;
+  if (evOk[ix] && evLo[ix] === pos.hlo && evHi[ix] === pos.hhi) { EV_HIT++; return evSc[ix]; }
+  EV_MISS++;
+  const v = evaluateRaw(pos);
+  evLo[ix] = pos.hlo; evHi[ix] = pos.hhi; evSc[ix] = v; evOk[ix] = 1;
+  return v;
+}
+function evaluateRaw(pos) {
   const bd = pos.bd;
   let mg = 0, eg = 0, phase = 0;
-  const pcnt = [new Int8Array(8), new Int8Array(8)], pmin = [new Int8Array(8).fill(9), new Int8Array(8).fill(9)], pmax = [new Int8Array(8).fill(-1), new Int8Array(8).fill(-1)];
-  const bish = [0, 0], minors = [0, 0], majors = [0, 0], pawns = [0, 0], mat = [0, 0];
-  const rooks = [[], []];
+  const pcnt = E_PCNT, pmin = E_PMIN, pmax = E_PMAX, bish = E_BISH, minors = E_MINORS, majors = E_MAJORS, pawns = E_PAWNS, mat = E_MAT, rooks = E_ROOKS, rn = E_RN;
+  pcnt.fill(0); pmin.fill(9); pmax.fill(-1);
+  bish[0] = bish[1] = minors[0] = minors[1] = majors[0] = majors[1] = pawns[0] = pawns[1] = mat[0] = mat[1] = 0; rn[0] = rn[1] = 0;
   for (let sq = 0; sq < 64; sq++) {
     const p = bd[sq]; if (!p) continue;
     const c = p >> 3, t = p & 7, s = c ? -1 : 1, f = sq & 7, r = sq >> 3;
     mg += s * PMG[p][sq]; eg += s * PEG[p][sq];
     mat[c] += MATV[t];
-    if (t === 1) { pcnt[c][f]++; pawns[c]++; if (r < pmin[c][f]) pmin[c][f] = r; if (r > pmax[c][f]) pmax[c][f] = r; }
-    else if (t === 2) { phase += 1; minors[c]++; const tb = KN[sq]; let cnt = 0; for (let i = 0; i < tb.length; i++) { const q = bd[tb[i]]; if (!q || (q >> 3) !== c) cnt++; } mg += s * (cnt - 4) * 4; eg += s * (cnt - 4) * 4; }
+    if (t === 1) { const ci = c * 8 + f; pcnt[ci]++; pawns[c]++; if (r < pmin[ci]) pmin[ci] = r; if (r > pmax[ci]) pmax[ci] = r; }
+    else if (t === 2) { phase += 1; minors[c]++; let cnt = 0; for (let i = 0, nk = KNL[sq], b0 = sq * 8; i < nk; i++) { const q = bd[KNF[b0 + i]]; if (!q || (q >> 3) !== c) cnt++; } mg += s * (cnt - 4) * 4; eg += s * (cnt - 4) * 4; }
     else if (t === 3) {
-      phase += 1; minors[c]++; bish[c]++; let cnt = 0; const rays = RAY[sq];
-      for (let d = 4; d < 8; d++) { const ray = rays[d]; for (let i = 0; i < ray.length; i++) { const q = bd[ray[i]]; if (!q) cnt++; else { if ((q >> 3) !== c) cnt++; break; } } }
+      phase += 1; minors[c]++; bish[c]++; const cnt = rayMob(bd, sq, 4, 8, c);
       mg += s * (cnt - 6) * 4; eg += s * (cnt - 6) * 4;
     } else if (t === 4) {
-      phase += 2; majors[c]++; rooks[c].push(sq); let cnt = 0; const rays = RAY[sq];
-      for (let d = 0; d < 4; d++) { const ray = rays[d]; for (let i = 0; i < ray.length; i++) { const q = bd[ray[i]]; if (!q) cnt++; else { if ((q >> 3) !== c) cnt++; break; } } }
+      phase += 2; majors[c]++; rooks[c * 16 + rn[c]++] = sq; const cnt = rayMob(bd, sq, 0, 4, c);
       mg += s * (cnt - 7) * 2; eg += s * (cnt - 7) * 4;
     } else if (t === 5) {
-      phase += 4; majors[c]++; let cnt = 0; const rays = RAY[sq];
-      for (let d = 0; d < 8; d++) { const ray = rays[d]; for (let i = 0; i < ray.length; i++) { const q = bd[ray[i]]; if (!q) cnt++; else { if ((q >> 3) !== c) cnt++; break; } } }
+      phase += 4; majors[c]++; const cnt = rayMob(bd, sq, 0, 8, c);
       mg += s * (cnt - 13); eg += s * (cnt - 13) * 2;
     }
   }
@@ -277,28 +306,28 @@ function evaluate(pos) {
   if (bish[1] >= 2) { mg -= 30; eg -= 45; }
   // struktur pion
   for (let c = 0; c < 2; c++) {
-    const s = c ? -1 : 1, en = c ^ 1;
+    const s = c ? -1 : 1, en = c ^ 1, co = c * 8, eo = en * 8;
     for (let f = 0; f < 8; f++) {
-      const n = pcnt[c][f]; if (!n) continue;
+      const n = pcnt[co + f]; if (!n) continue;
       if (n > 1) { mg -= s * 10 * (n - 1); eg -= s * 15 * (n - 1); }
-      const iso = (f === 0 || !pcnt[c][f - 1]) && (f === 7 || !pcnt[c][f + 1]);
+      const iso = (f === 0 || !pcnt[co + f - 1]) && (f === 7 || !pcnt[co + f + 1]);
       if (iso) { mg -= s * 12; eg -= s * 16; }
       // pion paling maju di file ini: cek lolos (tidak ada pion lawan di depan pada file f-1..f+1)
-      const r = c ? pmax[c][f] : pmin[c][f];
+      const r = c ? pmax[co + f] : pmin[co + f];
       let passed = true;
       for (let g = f - 1; g <= f + 1 && passed; g++) {
-        if (g < 0 || g > 7 || !pcnt[en][g]) continue;
-        if (c === 0 ? pmin[en][g] < r : pmax[en][g] > r) passed = false;
+        if (g < 0 || g > 7 || !pcnt[eo + g]) continue;
+        if (c === 0 ? pmin[eo + g] < r : pmax[eo + g] > r) passed = false;
       }
       if (passed) { const rel = c ? r : 7 - r; mg += s * PASS[rel]; eg += s * Math.round(PASS[rel] * 1.7); }
     }
-    for (const sq of rooks[c]) {
-      const f = sq & 7;
-      if (!pcnt[c][f]) { if (!pcnt[en][f]) { mg += s * 20; eg += s * 20; } else { mg += s * 10; eg += s * 10; } }
+    for (let i = 0, nr = rn[c]; i < nr; i++) {
+      const f = rooks[c * 16 + i] & 7;
+      if (!pcnt[co + f]) { if (!pcnt[eo + f]) { mg += s * 20; eg += s * 20; } else { mg += s * 10; eg += s * 10; } }
     }
   }
   for (let c = 0; c < 2; c++) {
-    const k = c === 0 ? kingOf(bd, 6) : kingOf(bd, 14), kr = k >> 3, kc = k & 7, s = c ? -1 : 1, dir = c ? 1 : -1, home = c ? kr <= 1 : kr >= 6;
+    const k = pos.ks[c], kr = k >> 3, kc = k & 7, s = c ? -1 : 1, dir = c ? 1 : -1, home = c ? kr <= 1 : kr >= 6;
     if (!home) { mg -= s * 25; continue; }
     let sh = 0;
     for (let g = kc - 1; g <= kc + 1; g++) {
@@ -313,7 +342,7 @@ function evaluate(pos) {
   // mop-up: pihak unggul besar tanpa lawan punya pion -> dorong raja lawan ke tepi dan dekatkan raja sendiri
   const md = mat[0] - mat[1];
   if (Math.abs(md) >= 4 && (md > 0 ? !pawns[1] : !pawns[0])) {
-    const w = md > 0 ? 0 : 1, l = w ^ 1, ws = kingOf(bd, w ? 14 : 6), ls = kingOf(bd, l ? 14 : 6);
+    const w = md > 0 ? 0 : 1, l = w ^ 1, ws = pos.ks[w], ls = pos.ks[l];
     const cd = Math.max(3 - (ls >> 3), (ls >> 3) - 4) + Math.max(3 - (ls & 7), (ls & 7) - 4);
     const dist = Math.abs((ws >> 3) - (ls >> 3)) + Math.abs((ws & 7) - (ls & 7));
     eg += (w ? -1 : 1) * (cd * 10 + (14 - dist) * 4);
@@ -344,9 +373,11 @@ function leastAttacker(b, to, side) {
   t = KG[to]; for (let i = 0; i < t.length; i++) if (b[t[i]] === (6 | off)) return t[i];
   return -1;
 }
+const SEE_B = new Int8Array(64), SEE_GAIN = new Int32Array(40);   // buffer sementara SEE (tanpa slice()/array baru per panggilan)
 function see(pos, m) {
-  const from = m & 63, to = (m >> 6) & 63, fl = m >> 16, b = pos.bd.slice(), us = pos.stm;
-  const gain = [fl & 2 ? SV[1] : SV[b[to] & 7]];
+  const from = m & 63, to = (m >> 6) & 63, fl = m >> 16, b = SEE_B, us = pos.stm, gain = SEE_GAIN;
+  b.set(pos.bd);
+  gain[0] = fl & 2 ? SV[1] : SV[b[to] & 7];
   let cur = SV[b[from] & 7]; b[to] = b[from]; b[from] = 0;
   if (fl & 2) b[to + (us ? -8 : 8)] = 0;
   let side = us ^ 1, d = 0;
@@ -387,6 +418,10 @@ function pickNext(mv, sc, i) {
   if (bi !== i) { const tm = mv[i]; mv[i] = mv[bi]; mv[bi] = tm; const ts = sc[i]; sc[i] = sc[bi]; sc[bi] = ts; }
   return mv[i];
 }
+/* tabel reduksi/pemangkasan: LMR ~ 0.75 + ln(depth)*ln(urutan langkah)/2.25; FUT = margin futility per depth.
+   (Late move pruning sengaja TIDAK dipakai: di uji banding ia melewatkan kesalahan nyata yang masih terdeteksi tanpa LMP.) */
+const LMR = [], FUT = [0, 180, 300];
+for (let d = 0; d < 64; d++) { LMR.push(new Int8Array(64)); for (let n = 1; n < 64; n++) LMR[d][n] = d < 3 ? 0 : Math.floor(0.75 + Math.log(d) * Math.log(n) / 2.25); }
 const evalFn = pos => S.mat ? matEval(pos) : evaluate(pos);
 
 function qsearch(pos, alpha, beta, ply, qd) {
@@ -453,11 +488,12 @@ function negamax(pos, depth, alpha, beta, ply, nullOk) {
       if (f === 1 || (f === 2 && v >= beta) || (f === 3 && v <= alpha)) return v;
     }
   }
-  let stat = 0;
-  if (!inChk) {
+  // evaluasi statis hanya dipakai di sini (non-PV: reverse futility depth<=3, futility depth<=2, atau null move) -> jangan dihitung di node lain
+  let stat = -INF;
+  if (!inChk && !pvNode && (depth <= 3 || nullOk)) {
     stat = evaluate(pos);
-    if (!pvNode && depth <= 3 && stat - 110 * depth >= beta && beta > -MATE_BAND) return stat;
-    if (!pvNode && nullOk && depth >= 3 && stat >= beta && hasNonPawn(pos, us)) {
+    if (depth <= 3 && stat - 110 * depth >= beta && beta > -MATE_BAND) return stat;
+    if (nullOk && depth >= 3 && stat >= beta && hasNonPawn(pos, us)) {
       makeNull(pos);
       const v = -negamax(pos, depth - 1 - (depth > 5 ? 3 : 2), -beta, -beta + 1, ply + 1, false);
       unmakeNull(pos);
@@ -475,11 +511,18 @@ function negamax(pos, depth, alpha, beta, ply, nullOk) {
     if (attacked(pos.bd, pos.ks[us], us ^ 1)) { unmake(pos); continue; }
     legal++;
     const quiet = !((m >> 16) & 1) && !((m >> 12) & 7);
+    // futility pruning: langkah tenang di depth<=2 yang tidak mungkin mengangkat skor ke alpha (non-PV, tidak skak, bukan langkah sah pertama, tidak memberi skak)
+    if (legal > 1 && quiet && !inChk && !pvNode && depth <= 2 && best > -MATE_BAND && stat + FUT[depth] <= alpha
+        && !attacked(pos.bd, pos.ks[us ^ 1], us)) { unmake(pos); continue; }
     let v;
     if (legal === 1) v = -negamax(pos, depth - 1, -beta, -alpha, ply + 1, true);
     else {
       let red = 0;
-      if (depth >= 3 && legal > 3 && quiet && !inChk) red = 1 + (legal > 8 && depth >= 5 ? 1 : 0);
+      if (depth >= 3 && legal > 2 && quiet && !inChk) {
+        red = LMR[depth > 63 ? 63 : depth][legal > 63 ? 63 : legal];
+        if (pvNode && red > 0) red--;
+        if (red > depth - 2) red = depth - 2;
+      }
       v = -negamax(pos, depth - 1 - red, -alpha - 1, -alpha, ply + 1, true);
       if (v > alpha && red) v = -negamax(pos, depth - 1, -alpha - 1, -alpha, ply + 1, true);
       if (v > alpha && v < beta) v = -negamax(pos, depth - 1, -beta, -alpha, ply + 1, true);
@@ -507,12 +550,12 @@ function negamax(pos, depth, alpha, beta, ply, nullOk) {
   return best;
 }
 
-/* Cari langkah terbaik. opts: { nodes (batas simpul, default 90000), maxDepth (default 9), exclude: [langkah], depth (pasti selesai sampai kedalaman ini, abaikan batas simpul bila hanya ini), mat }
+/* Cari langkah terbaik. opts: { nodes (batas simpul, default NODES), maxDepth (default 9), exclude: [langkah], depth (pasti selesai sampai kedalaman ini, abaikan batas simpul bila hanya ini), mat }
    Hasil: { best, score (cp dari sudut pihak yang giliran), depth, nodes, pv:[langkah], legal: jumlah langkah sah } */
 function search(pos, opts) {
   opts = opts || {};
   ttFl.fill(0); killers.fill(0); history.fill(0);
-  S.nodes = 0; S.limit = opts.nodes || 90000; S.stopped = false; S.rootDepth = 1; S.mat = !!opts.mat;
+  S.nodes = 0; S.limit = opts.nodes || NODES; S.stopped = false; S.rootDepth = 1; S.mat = !!opts.mat;
   const us = pos.stm, ex = opts.exclude || [];
   let root = legalMoves(pos);
   const total = root.length;
@@ -570,7 +613,7 @@ function search(pos, opts) {
 /* ---------- penilaian langkah ---------- */
 const winPct = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * Math.max(-2000, Math.min(2000, cp)))) - 1);
 const matOf = (pos, side) => { let s = 0; for (let i = 0; i < 64; i++) { const p = pos.bd[i]; if (p && (p >> 3) === side) s += MATV[p & 7]; } return s; };
-const NODES = 90000;
+const NODES = 50000;   // dulu 90000: pruning (futility + LMR tabel) memberi kedalaman setara pada ~55% simpul; hasil diuji banding dengan engine lama + pencarian referensi dalam
 
 /* pengorbanan: mainkan PV (langkah pertama = langkah yang dinilai), selesaikan tangkapan dengan qsearch material,
    bandingkan material pemain sebelum vs sesudah. Hasil = defisit (poin) — >= 2 berarti mengorbankan material. */
@@ -668,5 +711,5 @@ function hint(pos, memo, opt) {
   return out;
 }
 
-G.CHENG = { hint, VER, MATE, newPos, fromFen, applyMove, findMove, legalMoves, make, unmake, boardStr, uci, sqName, perft, search, rateMove, winPct, evaluate, see, NODES };
+G.CHENG = { evStats: () => [EV_HIT, EV_MISS], hint, VER, MATE, newPos, fromFen, applyMove, findMove, legalMoves, make, unmake, boardStr, uci, sqName, perft, search, rateMove, winPct, evaluate, see, NODES };
 })(typeof self !== 'undefined' ? self : globalThis);

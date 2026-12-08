@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/db
+data/media
+data/crypto
+data-backup-*
+*.zip
+node_modules
+.git

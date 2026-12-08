@@ -17,6 +17,7 @@ let sel = { cat: 'chat', sub: '', metric: '' };
 let data = null, failed = '', busy = false, seq = 0;
 const cache = new Map();              // kunci cat|sub|metric|token -> { at, data }
 const TTL = 30e3;
+let dataKey = '';                      // kunci data yang sedang tampil (data cadangan hanya dipakai kalau kuncinya sama)
 
 const SVG = {
   medal: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 9.5L6 3h4l2 4 2-4h4l-2.5 6.5M12 12v5"/></svg>',
@@ -32,16 +33,21 @@ async function load(force) {
   const key = [sel.cat, sel.sub, sel.metric, typeof atok === 'string' ? atok.slice(0, 8) : ''].join('|');
   const hit = cache.get(key);
   if (!force && hit && Date.now() - hit.at < TTL) { data = hit.data; failed = ''; render(); return; }
-  const my = ++seq; busy = true; failed = ''; render();
+  /* salinan perangkat (10 menit): tabel langsung tampil saat jaringan lambat/mati, lalu disegarkan */
+  if (!data || dataKey !== key) { const g = GCACHE.get('lb:' + key); if (g && g.data && Date.now() - g.at < 600000) { cfg = g.data.cfg || cfg; data = g.data; dataKey = key; failed = ''; render(); } }
+  const my = ++seq; busy = true; failed = ''; if (!data || dataKey !== key) render();
   try {
     const r = await aApi('lb', sel);
     if (my !== seq) return;
     if (!r || !r.ok) throw new Error((r && r.error) || 'Gagal memuat peringkat.');
-    cfg = r.cfg; sel = { cat: r.cat, sub: r.sub, metric: r.metric }; data = r;
+    cfg = r.cfg; sel = { cat: r.cat, sub: r.sub, metric: r.metric }; data = r; dataKey = [r.cat, r.sub, r.metric, typeof atok === 'string' ? atok.slice(0, 8) : ''].join('|');
     cache.set(key, { at: Date.now(), data: r });
+    GCACHE.set('lb:' + dataKey, { at: Date.now(), data: r });
   } catch (e) {
     if (my !== seq) return;
-    failed = (e && e.message) || 'Tidak bisa terhubung ke server.'; data = null;
+    /* data cadangan yang sudah tampil (kunci sama) tetap dipakai; tanpa cadangan -> halaman galat + Coba lagi */
+    if (!data || dataKey !== key) { failed = (e && e.message) || 'Tidak bisa terhubung ke server.'; data = null; }
+    else failed = '';
   }
   busy = false; render();
 }

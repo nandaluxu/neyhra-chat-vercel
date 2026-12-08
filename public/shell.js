@@ -26,21 +26,21 @@ function say(t) {
 
 /* ---------- Tab ---------- */
 let mode = 'char'; // sub-tab daftar: 'char' | 'group'
-const rhome = $('rhome'), rrecent = $('rrecent'), rbonus = $('rbonus'), rlb = $('rlb'), rgames = $('rgames'), rshop = $('rshop'), rtools = $('rtools'), rprofile = $('rprofile'), rmusic = $('rmusic'), rwallet = $('rwallet'), rlogo = $('rlogo');
+const rhome = $('rhome'), rrecent = $('rrecent'), rbonus = $('rbonus'), rlb = $('rlb'), rgames = $('rgames'), rshop = $('rshop'), rtools = $('rtools'), rprofile = $('rprofile'), rwallet = $('rwallet'), rlogo = $('rlogo');
 
 function syncRail() {
   const t = tab(), home = t === 'home';
-  for (const [el, k] of [[rhome, 'home'], [rrecent, 'recent'], [rbonus, 'bonus'], [rlb, 'leaderboard'], [rgames, 'games'], [rshop, 'shop'], [rtools, 'tools'], [rprofile, 'profile'], [rmusic, 'music'], [rwallet, 'wallet']]) {
+  for (const [el, k] of [[rhome, 'home'], [rrecent, 'recent'], [rbonus, 'bonus'], [rlb, 'leaderboard'], [rgames, 'games'], [rshop, 'shop'], [rtools, 'tools'], [rprofile, 'profile'], [rwallet, 'wallet']]) {
     el.classList.toggle('on', t === k);
     if (t === k) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
   rlogo.setAttribute('aria-expanded', String(home && mqD.matches && app.classList.contains('rail-x')));
 }
 function setTab(t, opts) {
-  t = t === 'recent' || t === 'bonus' || t === 'leaderboard' || t === 'games' || t === 'shop' || t === 'tools' || t === 'profile' || t === 'music' || t === 'wallet' ? t : 'home';
+  t = t === 'recent' || t === 'bonus' || t === 'leaderboard' || t === 'games' || t === 'shop' || t === 'tools' || t === 'profile' || t === 'wallet' ? t : 'home';
   const auto = !opts || opts.auto !== false;
   app.dataset.tab = t; syncRail();
-  if (t === 'home' || t === 'bonus' || t === 'leaderboard' || t === 'games' || t === 'shop' || t === 'tools' || t === 'profile' || t === 'music' || t === 'wallet') { // layar tanpa chat: Beranda, Bonus, Minigame, Toko, Tools, Musik, Profil
+  if (t === 'home' || t === 'bonus' || t === 'leaderboard' || t === 'games' || t === 'shop' || t === 'tools' || t === 'profile' || t === 'wallet') { // layar tanpa chat: Beranda, Bonus, Minigame, Toko, Tools, Profil
     closeMenu();
     if (isOpen()) closeChat();
     detail(false, { keep: true });
@@ -417,7 +417,6 @@ rhome.addEventListener('click', () => setTab('home'));
 rrecent.addEventListener('click', () => setTab('recent', { auto: true }));
 rbonus.addEventListener('click', () => setTab('bonus'));
 rlb.addEventListener('click', () => setTab('leaderboard'));
-rmusic.addEventListener('click', () => setTab('music'));
 rwallet.addEventListener('click', () => setTab('wallet'));
 rgames.addEventListener('click', () => setTab('games'));
 rshop.addEventListener('click', () => setTab('shop'));

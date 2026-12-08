@@ -5,7 +5,7 @@
             { cmd:'drop', gid }                                                 buang cache game
      keluar { job, gid, idx, r:{k,l,b,e,...}|null, err? }
    Cache pencarian per game ada di sini (memo), jadi langkah berikutnya tidak mengulang pencarian posisi yang sama. */
-importScripts('/chessan-engine.js?v=2');
+importScripts('/chessan-engine.js?v=6');
 const E = self.CHENG, memos = new Map();
 const memoOf = gid => { let m = memos.get(gid); if (!m) { if (memos.size > 8) memos.delete(memos.keys().next().value); m = { full: {} }; memos.set(gid, m); } return m; };
 function replay(moves, upto) {

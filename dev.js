@@ -1,4 +1,8 @@
-// Jalan lokal: npm start
+// Entry server lokal (node --env-file=.env dev.js / npm start).
 import app from './lib/app.js'
-const port = process.env.PORT || 3000
-app.listen(port, () => console.log(`http://localhost:${port}`))
+
+const PORT = parseInt(process.env.PORT) || 3000
+
+app.listen(PORT, () => {
+  console.log(`neyhra-chat: http://localhost:${PORT}`)
+})

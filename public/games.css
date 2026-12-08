@@ -317,3 +317,68 @@ html #games.ws-on .gm-in{max-width:1180px}
 }
 /* panel tunggal tanpa tabel hadiah (mis. layar pembuka): tetap nyaman dibaca, di tengah */
 #gmbody:not(:has(>.gm-grid)):not(:has(>.gm-info)):not(:has(.ch-stage,.cm-game,.cm-lobby-top,.ws-wrap)){max-width:660px} /* tombol kembali ikut sejajar dengan panelnya */
+
+/* ======================================================================
+   MODE PANGGUNG (stage) — game keluar dari kerangka aplikasi (games.js stageSync)
+   Selama satu game terbuka (#games[data-stage]): #games = lapisan layar penuh
+   di atas aplikasi (rail/bottom-bar tertutup), tiap game punya suasana sendiri
+   (warna ambient + aksen), tombol "Semua game" jadi toolbar panggung, + HUD saldo.
+   Keluar: tombol kembali / Esc / back browser. Hub tetap seperti biasa. */
+#app.gm-full #games{
+  --gs-accent:var(--ink); --gs-glow:transparent; --gs-tint:transparent;
+  position:fixed;inset:0;z-index:80;display:block;grid-column:auto;grid-row:auto;
+  padding:0;padding-bottom:0;overscroll-behavior:contain;
+  background:radial-gradient(130% 90% at 50% -12%,var(--gs-glow),transparent 58%),
+             radial-gradient(90% 60% at 50% 115%,var(--gs-tint),transparent 55%),
+             var(--bg);
+}
+@media(prefers-reduced-motion:no-preference){
+  #app.gm-full #games{animation:gmstage .32s cubic-bezier(.2,.9,.3,1)}
+  @keyframes gmstage{from{opacity:0;transform:scale(1.012)}}
+}
+/* identitas tiap game: aksen + ambient (bisa terang/gelap, memakai warna tema global) */
+#app.gm-full #games[data-stage="guess"]{--gs-accent:#7c5cff;--gs-glow:color-mix(in srgb,#7c5cff 16%,transparent);--gs-tint:color-mix(in srgb,#7c5cff 7%,transparent)}
+#app.gm-full #games[data-stage="pic"]{--gs-accent:#0e9d8a;--gs-glow:color-mix(in srgb,#0e9d8a 16%,transparent);--gs-tint:color-mix(in srgb,#0e9d8a 7%,transparent)}
+#app.gm-full #games[data-stage="slot"]{--gs-accent:#d8408f;--gs-glow:color-mix(in srgb,#d8408f 15%,transparent);--gs-tint:color-mix(in srgb,#f5a623 7%,transparent)}
+#app.gm-full #games[data-stage="g2048"]{--gs-accent:#c8741d;--gs-glow:color-mix(in srgb,#f0a04b 16%,transparent);--gs-tint:color-mix(in srgb,#c8741d 7%,transparent)}
+#app.gm-full #games[data-stage="ws"]{--gs-accent:#3f9142;--gs-glow:color-mix(in srgb,#55b05a 15%,transparent);--gs-tint:color-mix(in srgb,#3f9142 7%,transparent)}
+#app.gm-full #games[data-stage="bb"]{--gs-accent:#4f5dff;--gs-glow:color-mix(in srgb,#3a4bd8 20%,transparent);--gs-tint:color-mix(in srgb,#151c47 60%,transparent)}
+#app.gm-full #games[data-stage="chess"],#app.gm-full #games[data-stage="chessmp"]{--gs-accent:#8a5a2b;--gs-glow:color-mix(in srgb,#b98a4e 14%,transparent);--gs-tint:color-mix(in srgb,#7a4e22 10%,transparent)}
+
+/* kerangka panggung: tanpa header hub, isi memenuhi layar, toolbar kembali melayang */
+#app.gm-full #games .gm-top{display:none}
+#app.gm-full #games .gm-in{max-width:none;
+  padding:calc(8px + env(safe-area-inset-top,0px)) clamp(12px,3.5vw,34px) calc(22px + env(safe-area-inset-bottom,0px))}
+#app.gm-full #games .gm-in>*{width:100%;max-width:1160px;margin-left:auto;margin-right:auto}
+#app.gm-full #games .gm-back{
+  position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:6;
+  margin:2px 0 6px;padding:11px 18px 11px 12px;border-radius:16px;color:var(--ink);font-size:14px;font-weight:600;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px var(--line),0 10px 26px rgba(0,0,0,.14);
+}
+#app.gm-full #games .gm-back svg{width:19px;height:19px}
+@media(hover:hover){#app.gm-full #games .gm-back:hover{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--gs-accent),0 12px 30px rgba(0,0,0,.18)}}
+/* aksen panggung: ikon layar pembuka + tombol utama mengikuti warna game */
+#app.gm-full #games .gm-intro .ic{background:var(--gs-accent);color:#fff}
+#app.gm-full #games .gm-btn{background:var(--gs-accent);color:#fff}
+#app.gm-full #games .gm-btn:disabled{background:var(--line);color:var(--mut)}
+/* HUD saldo panggung: kaca kecil kanan-atas (dipaint paintWallet lewat [data-w]) */
+.gm-stagehud{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:86;
+  align-items:center;gap:10px;padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:600;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px var(--line),0 8px 22px rgba(0,0,0,.12);pointer-events:none}
+.gm-stagehud .w-cur{flex-direction:row;gap:5px}
+.gm-stagehud .w-cur img{width:15px;height:15px}
+.gm-stagehud .w-n{font-size:12.5px}
+.gm-stagehud .w-l{display:none}
+.gm-stagehud.off{opacity:.55}
+#app.gm-full .gm-stagehud{display:flex}
+#app.gm-full #ltoast{z-index:90} /* toast level-up tetap terlihat di atas panggung */
+/* papan memanfaatkan tinggi layar (tetap proporsional, tidak melebihi ruang vertikal) */
+#app.gm-full .bb-stage .bb-board{max-width:min(460px,94vw,calc(100dvh - 340px))}
+#app.gm-full .g48-board{width:min(100%,480px,calc(100dvh - 310px))}
+#app.gm-full .ws-board{width:min(100%,620px,calc(100dvh - 360px))}
+@media(max-width:799px){ /* HP: panggung penuh tanpa padding berlebih; HUD saldo turun agar tidak bertabrakan dengan toolbar */
+  #app.gm-full #games .gm-in{padding-left:12px;padding-right:12px}
+  .gm-stagehud{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}

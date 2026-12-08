@@ -1,0 +1,102 @@
+/* ===== chesspractice.css: layar Practice (/games/practice) =====
+   Papan memakai .ch-board / .ch-sq / .ch-p dari games.css; tema papan (data-bt) dipasang chess-page.js di #app.
+   Hanya variabel tema yang sudah ada: --bg --surface --ink --mut --line. */
+
+#cpr{position:absolute;inset:0;display:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:transparent}
+#cpr::-webkit-scrollbar{display:none}
+#app[data-view="practice"] #cpr{display:block}
+#app[data-view="practice"] #chub,#app[data-view="practice"] #games{display:none}
+
+.cpr-in{min-height:100%;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(36px + env(safe-area-inset-bottom,0px))}
+@media(min-width:800px){.cpr-in{padding:32px 40px 48px}}
+@media(min-width:1280px){.cpr-in{padding:40px clamp(40px,4.5vw,88px) 56px}}
+
+.cpr-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cpr-back{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 8px;border-radius:99px;font-size:13.5px;font-weight:600;
+  background:color-mix(in srgb,var(--ink) 5.5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent);transition:background .15s}
+.cpr-back svg{width:18px;height:18px}
+@media(hover:hover){.cpr-back:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+.cpr-back:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cpr-head{padding:clamp(16px,3.5vh,30px) 0 clamp(14px,2.6vh,22px)}
+.cpr-eyebrow{display:block;font:600 11px/1 var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.cpr-head h1{font-size:clamp(28px,4vw,42px);font-weight:750;letter-spacing:-.045em;line-height:1}
+.cpr-sub{margin-top:8px;font-size:13.5px;color:var(--mut);max-width:46ch;line-height:1.5}
+
+.cpr-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:900px){.cpr-grid{grid-template-columns:minmax(0,560px) minmax(300px,380px);grid-template-columns:minmax(0,clamp(320px,calc(100vh - 360px),560px)) minmax(300px,380px);grid-template-columns:minmax(0,clamp(320px,calc(100dvh - 360px),560px)) minmax(300px,380px);gap:clamp(24px,3vw,44px)}}
+.cpr-bcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cpr-bw{position:relative;min-width:0}
+.cpr-board{max-width:560px}
+.cpr-board .ch-sq{cursor:pointer}
+.cpr-board .ch-sq:disabled{cursor:default}
+
+/* kartu pemain + bidak yang diambil */
+.cpr-pl{display:flex;align-items:center;gap:10px;min-height:30px;font-size:13.5px}
+.cpr-pl b{font-weight:700;letter-spacing:-.01em}
+.cpr-dot{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 45%,transparent)}
+.cpr-dot.w{background:#fff}.cpr-dot.k{background:#1c1c1e}
+.cpr-cap{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0;min-width:0;color:var(--mut);font-size:12.5px}
+.cpr-cap i{font-style:normal;font-size:18px;line-height:1;margin-right:-3px;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','Apple Symbols','DejaVu Sans',serif;font-variant-emoji:text}
+.cpr-cap i.w{color:#fff;-webkit-text-stroke:.7px #333;paint-order:stroke fill}
+.cpr-cap i.b{color:#262626}
+.cpr-cap em{font-style:normal;opacity:.7}
+.cpr-cap b{margin-left:10px;color:var(--ink);font:600 12px/1 var(--mono,ui-monospace,monospace)}
+
+/* panel kontrol */
+.cpr-side{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;min-width:0;
+  background:color-mix(in srgb,var(--ink) 4%,var(--bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.cpr-stat{padding:11px 14px;border-radius:14px;font-size:14.5px;font-weight:700;letter-spacing:-.02em;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cpr-stat.chk{background:color-mix(in srgb,var(--rec,#e5484d) 18%,transparent);box-shadow:inset 0 0 0 1.5px var(--rec,#e5484d)}
+.cpr-stat.end{background:var(--ink);color:var(--bg)}
+.cpr-pos{font-size:12.5px;color:var(--mut)}
+.cpr-pos b{color:var(--ink);font-family:var(--mono,ui-monospace,monospace);font-weight:600}
+
+.cpr-ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cpr-ctl2{grid-template-columns:48px 48px 1fr}
+.cpr-b{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:650;
+  background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);transition:background .15s,transform .15s,opacity .15s}
+.cpr-b svg{width:21px;height:21px}
+.cpr-b:active:not(:disabled){transform:scale(.96)}
+.cpr-b:disabled{opacity:.35;cursor:default}
+@media(hover:hover){.cpr-b:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}}
+.cpr-b:focus-visible,.cpr-m:focus-visible,.cpr-moves:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cpr-reset.arm{background:var(--rec,#e5484d);color:#fff}
+.cpr-ctl2 .cm-flip{padding:0}
+
+.cpr-note{font-size:12.5px;line-height:1.5;color:var(--mut);padding:0 2px}
+
+/* daftar langkah */
+.cpr-moves{max-height:clamp(150px,30vh,340px);overflow-y:auto;border-radius:14px;padding:6px;scrollbar-width:thin;
+  background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
+.cpr-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center}
+.cpr-n{font:600 11.5px/1 var(--mono,ui-monospace,monospace);color:var(--mut);text-align:right;padding-right:6px}
+.cpr-m{display:block;height:34px;padding:0 10px;border-radius:9px;text-align:left;font:600 13px/1 var(--mono,ui-monospace,monospace);letter-spacing:-.01em;transition:background .12s}
+.cpr-m.on{background:var(--ink);color:var(--bg)}
+@media(hover:hover){.cpr-m:not(.on):hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}}
+.cpr-empty{padding:14px 10px;font-size:13px;line-height:1.55;color:var(--mut)}
+.cpr-key{display:none;font-size:11.5px;color:var(--mut);line-height:1.5}
+@media(hover:hover) and (min-width:900px){.cpr-key{display:block}}
+.cpr-load{padding:60px 0;text-align:center;color:var(--mut);font-size:14px}
+
+/* pilih bidak promosi */
+.cpr-promo{position:absolute;inset:0;z-index:5;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cpr-promo-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;border-radius:20px;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.28),inset 0 0 0 1px var(--line)}
+.cpr-promo-box b{font-size:14px;letter-spacing:-.01em}
+.cpr-promo-row{display:flex;gap:8px}
+.cpr-promo-row button{width:58px;height:58px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:34px;line-height:1;transition:background .12s,transform .12s}
+.cpr-promo-row .ch-p{font-size:36px}
+@media(hover:hover){.cpr-promo-row button:hover{background:color-mix(in srgb,var(--ink) 15%,transparent)}}
+.cpr-promo-row button:active{transform:scale(.94)}
+.cpr-cancel{font-size:13px;font-weight:600;color:var(--mut);padding:6px 12px;border-radius:99px}
+@media(hover:hover){.cpr-cancel:hover{color:var(--ink)}}
+
+/* kartu Practice di beranda: papan latihan (posisi tengah permainan) */
+.chub-bd.prac{--bl:#eeeed2;--bdk:#769656}
+
+/* tema papan (Pengaturan Catur, kunci cm_bt): sama dengan #gmbody[data-bt] di chessbig.css, tapi untuk layar ini */
+#app[data-bt="hijau"] .cpr-board{--ch-l:#eeeed2;--ch-d:#769656;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#app[data-bt="biru"] .cpr-board{--ch-l:#dee3e6;--ch-d:#8ca2ad;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#app[data-bt="abu"] .cpr-board{--ch-l:#e9e9e9;--ch-d:#9a9a9a;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
+@media(max-width:599px){.cpr-sub{display:none}.cpr-head{padding:14px 0 12px}}

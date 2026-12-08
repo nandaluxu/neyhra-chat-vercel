@@ -273,7 +273,7 @@ function render() {
   if (!d.maxed && Number.isFinite(m.next)) { mrow.append(h('span', 'lv-arrow', '→'), h('b', 'next', '×' + nfMul.format(m.next))); }
   mc.append(mrow,
     h('p', 'lv-sub', d.maxed ? 'Pengali tertinggi untuk level ini.' : 'Hadiah menang naik jadi ×' + nfMul.format(m.next) + ' di Level ' + nf.format(d.level + 1) + '.'),
-    h('small', 'lv-fine', 'maks ×' + nfMul.format(m.cap) + ' · berlaku di Tebak Angka, Tebak Gambar, 2048, Word Search, dan Catur'));
+    h('small', 'lv-fine', 'maks ×' + nfMul.format(m.cap) + ' · berlaku di Tebak Angka, Tebak Gambar, 2048, Block Blast, Word Search, dan Catur'));
   left.append(mc);
 
   // 3) XP harian
