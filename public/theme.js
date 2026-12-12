@@ -1,4 +1,4 @@
-/* ===== theme.js (v6): Tema 2 "Lime Bento" (Beranda + Navbar 2 Posisi Atas/Kiri) =====
+/* ===== theme.js (v8): Tema 2 "Lime Bento" (Beranda + Navbar 2 Posisi Atas/Kiri) =====
    Hanya aktif saat <html data-theme="swiss"> (diatur lewat Pengaturan > Tampilan > Tema tampilan).
    Seluruh data karakter, online, dompet, level, dan rekomendasi disinkronkan langsung dari aplikasi.
    Tema 1 (Default) tetap 100% utuh dan tidak disentuh. */
@@ -103,13 +103,33 @@
     });
   }
 
+  let navAnimT = 0;
   function setNavPos(next) {
-    navPos = next === 'left' ? 'left' : 'top';
-    if (cur === 'swiss') {
-      if (navPos === 'left') root.dataset.lmNav = 'left';
-      else root.removeAttribute('data-lm-nav');
+    const target = next === 'left' ? 'left' : 'top';
+    if (target === navPos) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const commit = () => {
+      navPos = target;
+      if (cur === 'swiss') {
+        if (navPos === 'left') root.dataset.lmNav = 'left';
+        else root.removeAttribute('data-lm-nav');
+      }
+      window.dispatchEvent(new Event('resize'));
+    };
+    if (reduced || !rail || cur !== 'swiss') {
+      commit();
+      return;
     }
-    window.dispatchEvent(new Event('resize'));
+    clearTimeout(navAnimT);
+    root.classList.remove('lm-nav-in');
+    root.classList.add('lm-nav-out');
+    navAnimT = setTimeout(() => {
+      commit();
+      root.classList.remove('lm-nav-out');
+      void root.offsetWidth;
+      root.classList.add('lm-nav-in');
+      navAnimT = setTimeout(() => root.classList.remove('lm-nav-in'), 380);
+    }, 130);
   }
 
   /* ---------- 1. Kontrol Navbar Khusus Tema 2 (Atas <-> Kiri, Search ⌘K, User + LV) ---------- */
@@ -255,17 +275,45 @@
       }
     }
 
-    // C. Header kartu Dunia tepat di atas #bchips (Section 4.4)
+    // C. Header kartu Dunia tepat di atas #bchips (Section 4.4) + tombol Sembunyikan/Tampilkan
     if (mMain && bchips) {
+      let worldsClosed = get('lm_worlds_hide') === '1';
       worldsHead = document.createElement('div');
       worldsHead.className = 'lm-worlds-head';
       worldsHead.innerHTML =
-        '<div class="lm-mono">DUNIA — 006</div>' +
-        '<div class="lm-worlds-row">' +
-          '<h2 id="lm-worlds-title">Dunia</h2>' +
-          '<span id="lm-worlds-sub">Klik untuk filter karakter</span>' +
+        '<div class="lm-worlds-top">' +
+          '<div class="lm-worlds-meta">' +
+            '<div class="lm-mono">DUNIA — 006</div>' +
+            '<div class="lm-worlds-row">' +
+              '<h2 id="lm-worlds-title">Dunia</h2>' +
+              '<span id="lm-worlds-sub">Klik untuk filter karakter</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="lm-worlds-tog" id="lm-worlds-tog" aria-controls="bchips">' +
+            '<span>Sembunyikan</span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>' +
+          '</button>' +
         '</div>';
       bchips.parentNode.insertBefore(worldsHead, bchips);
+
+      const togBtn = worldsHead.querySelector('#lm-worlds-tog');
+      const applyWorldsVis = () => {
+        worldsHead.classList.toggle('collapsed', worldsClosed);
+        bchips.classList.toggle('lm-collapsed', worldsClosed);
+        if (togBtn) {
+          togBtn.setAttribute('aria-expanded', String(!worldsClosed));
+          const sp = togBtn.querySelector('span');
+          if (sp) sp.textContent = worldsClosed ? 'Tampilkan' : 'Sembunyikan';
+        }
+      };
+      if (togBtn) {
+        togBtn.addEventListener('click', () => {
+          worldsClosed = !worldsClosed;
+          put('lm_worlds_hide', worldsClosed ? '1' : null);
+          applyWorldsVis();
+        });
+      }
+      applyWorldsVis();
     }
 
     // D. Bagian "Buat kamu malam ini" (Section 4.6) + Footer (Section 4.7)
@@ -546,4 +594,172 @@
   applyTheme(false);
   setTimeout(scheduleSync, 350);
   setTimeout(scheduleSync, 1200);
+
+  /* ---------- 4. HALAMAN CHAT FOKUS KHUSUS TEMA 2 (design-chat.md) ---------- */
+  const CHAR_PALETTE = [
+    '#8ec5ff', '#ff9e8a', '#c4a1ff', '#7ee8c8', '#ffd17a',
+    '#ff9ed2', '#95d5ff', '#b8b5ff', '#ffb380', '#8ef0a8'
+  ];
+  const CHAR_PRESETS = {
+    furina: '#8ec5ff', megumin: '#ff8e7a', reze: '#c89eff', robin: '#b6a8ff',
+    raiden: '#ba9cff', acheron: '#a79bff', hutao: '#ff8f70', aether: '#ffd37d',
+    lumine: '#9fd8ff', makima: '#ff9688', power: '#ffa3a3', asuka: '#ff8a6b',
+    aqua: '#7fd4ff', arlecchino: '#ff8c99', alisa: '#b9d4ff'
+  };
+  function colorForChar(c) {
+    if (!c) return '#8ec5ff';
+    const key = String(c.id || c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const k in CHAR_PRESETS) {
+      if (key.includes(k)) return CHAR_PRESETS[k];
+    }
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = ((h << 5) - h + key.charCodeAt(i)) | 0;
+    return CHAR_PALETTE[Math.abs(h) % CHAR_PALETTE.length];
+  }
+
+  const appEl = document.getElementById('app');
+  const chatView = document.getElementById('chatview');
+  const chatMain = document.getElementById('chat');
+  const lpList = document.getElementById('lplist');
+
+  let chatBar = null;
+  if (appEl && chatView) {
+    // Header 76px khusus halaman chat Tema 2
+    chatBar = document.createElement('div');
+    chatBar.className = 'lm-chat-bar';
+    chatBar.setAttribute('aria-label', 'Navigasi obrolan fokus');
+    chatBar.innerHTML =
+      '<button type="button" class="lm-cb-logo" id="lm-cb-home" title="Kembali ke Beranda">' +
+        '<span class="m-logo"><img src="/icon.svg" alt="" draggable="false"></span>' +
+        '<span>Neyhra</span>' +
+      '</button>' +
+      '<i class="lm-cb-sep" aria-hidden="true"></i>' +
+      '<div class="lm-cb-pills" id="lm-cb-pills" role="tablist" aria-label="Daftar obrolan"></div>' +
+      '<div class="lm-cb-right">' +
+        '<button type="button" class="lm-cb-new" id="lm-cb-new">+ Obrolan baru</button>' +
+        '<button type="button" class="lm-cb-ico" id="lm-cb-find" title="Cari di obrolan" aria-label="Cari di obrolan">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+        '</button>' +
+        '<button type="button" class="lm-cb-ico lm-cb-info" id="lm-cb-info" title="Detail karakter" aria-label="Detail karakter">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>' +
+        '</button>' +
+      '</div>';
+    if (rail && rail.parentNode) rail.insertAdjacentElement('afterend', chatBar);
+    else appEl.prepend(chatBar);
+
+    const goHome = () => { const rh = document.getElementById('rhome'); if (rh) rh.click(); };
+    chatBar.querySelector('#lm-cb-home').addEventListener('click', goHome);
+    chatBar.querySelector('#lm-cb-new').addEventListener('click', goHome);
+    chatBar.querySelector('#lm-cb-find').addEventListener('click', () => {
+      const f = document.getElementById('find'); if (f) f.click();
+    });
+    chatBar.querySelector('#lm-cb-info').addEventListener('click', () => {
+      const dt = document.getElementById('dtoggle'); if (dt) dt.click();
+    });
+
+    // Baris aksi di dalam kolom ketik mengambang (✱ Saran balasan, *Aksi*, ＋ Lampirkan, » Lanjutkan)
+    const foot = chatView.querySelector('footer');
+    if (foot) {
+      const act = document.createElement('div');
+      act.className = 'lm-c-acts';
+      act.innerHTML =
+        '<button type="button" data-ca="qr" title="Saran balasan cepat">✱ Saran balasan</button>' +
+        '<button type="button" data-ca="star" title="Sisipkan aksi roleplay *…*"><i>*Aksi*</i></button>' +
+        '<button type="button" data-ca="plus" title="Lampirkan / Inventory / Skenario">＋ Lampirkan</button>' +
+        '<button type="button" data-ca="goon" title="Minta karakter melanjutkan balasan">» Lanjutkan</button>';
+      foot.appendChild(act);
+
+      act.addEventListener('click', e => {
+        const b = e.target.closest('button[data-ca]');
+        if (!b) return;
+        const a = b.dataset.ca;
+        if (a === 'qr') {
+          if (window.NC_LIME && window.NC_LIME.toggleQR) window.NC_LIME.toggleQR();
+        } else if (a === 'star') {
+          const sb = document.getElementById('starbtn'); if (sb) sb.click();
+        } else if (a === 'plus') {
+          const pb = document.getElementById('plusbtn');
+          if (pb) { pb.classList.remove('hide'); pb.click(); }
+        } else if (a === 'goon') {
+          if (window.NC_LIME && window.NC_LIME.goOn) window.NC_LIME.goOn();
+        }
+      });
+    }
+  }
+
+  function syncChatFocus() {
+    if (cur !== 'swiss') return;
+    const c = (window.NC_LIME && typeof window.NC_LIME.cur === 'function') ? window.NC_LIME.cur() : null;
+    const col = colorForChar(c);
+    root.style.setProperty('--char-color', col);
+
+    // Update placeholder input mengikuti karakter aktif
+    const inp = document.getElementById('inp');
+    if (inp && c) {
+      inp.placeholder = 'Ketik pesan ke ' + shortOf(c) + '…';
+    }
+
+    // Sinkronkan pil obrolan dari #lplist ke header 76px
+    if (chatBar && lpList) {
+      const box = chatBar.querySelector('#lm-cb-pills');
+      if (box) {
+        const items = [...lpList.children].filter(el => el.matches && el.matches('button, .lp-item, [role="listitem"]'));
+        box.innerHTML = '';
+        items.slice(0, 18).forEach(src => {
+          const imgEl = src.querySelector('img');
+          const nameEl = src.querySelector('b, .lp-name, strong');
+          const isOn = src.classList.contains('on') || src.classList.contains('sel') || src.getAttribute('aria-current') === 'true';
+          const unread = !!src.querySelector('.lp-dot, .unread, .badge:not(.hide)');
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'lm-cb-pill' + (isOn ? ' on' : '');
+          pill.innerHTML =
+            (imgEl ? '<img src="' + esc(imgEl.src) + '" alt="">' : '') +
+            '<span>' + esc(nameEl ? nameEl.textContent.trim() : 'Obrolan') + '</span>' +
+            (unread ? '<i class="lm-cb-dot" aria-hidden="true"></i>' : '');
+          pill.addEventListener('click', () => src.click());
+          box.appendChild(pill);
+        });
+      }
+    }
+
+    // Pasang header avatar + nama di atas setiap pesan karakter (.row.them) agar tampil tanpa gelembung seperti AI chat
+    if (chatMain && c) {
+      const cName = shortOf(c);
+      const cImg = imgOf(c);
+      chatMain.querySelectorAll('.row.them').forEach(row => {
+        if (row.classList.contains('grow') || row.querySelector('.typing-b')) return;
+        let hd = row.querySelector('.lm-mhead');
+        const tsText = row.querySelector('.ts')?.textContent || '';
+        if (!hd) {
+          hd = document.createElement('div');
+          hd.className = 'lm-mhead';
+          hd.innerHTML =
+            '<img class="lm-mav" src="' + esc(cImg) + '" alt="">' +
+            '<b class="lm-mnm">' + esc(cName) + '</b>' +
+            '<span class="lm-mts">' + esc(tsText) + '</span>';
+          row.prepend(hd);
+        } else {
+          const tsEl = hd.querySelector('.lm-mts');
+          if (tsEl && tsText && tsEl.textContent !== tsText) tsEl.textContent = tsText;
+        }
+      });
+    }
+  }
+
+  let chatSyncT = 0;
+  function scheduleChatSync() {
+    if (chatSyncT) clearTimeout(chatSyncT);
+    chatSyncT = setTimeout(syncChatFocus, 45);
+  }
+
+  if (typeof MutationObserver !== 'undefined') {
+    if (chatMain) new MutationObserver(scheduleChatSync).observe(chatMain, { childList: true });
+    if (lpList) new MutationObserver(scheduleChatSync).observe(lpList, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    const hname = document.getElementById('hname');
+    if (hname) new MutationObserver(scheduleChatSync).observe(hname, { childList: true, characterData: true, subtree: true });
+    if (appEl) new MutationObserver(scheduleChatSync).observe(appEl, { attributes: true, attributeFilter: ['data-tab', 'class'] });
+  }
+  window.addEventListener('shell:tab', scheduleChatSync);
+  setTimeout(scheduleChatSync, 400);
 })();
