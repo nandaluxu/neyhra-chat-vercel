@@ -63,7 +63,7 @@
         '<span class="sw-clk" id="sw-clk">--:-- WIB</span>' +
       '</div>' +
       '<div class="sw-dens" role="group" aria-label="Kerapatan grid">' +
-        '<button type="button" data-d="std">Grid</button>' +
+        '<button type="button" data-d="std">Bento</button>' +
         '<button type="button" data-d="compact">Padat</button>' +
         '<button type="button" data-d="list">Daftar</button>' +
       '</div>';
