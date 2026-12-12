@@ -13,7 +13,7 @@
       ditangani tampilannya masing-masing (cache L1 RAM + localStorage di GCACHE).
    Versi baru sw.js -> skipWaiting supaya langsung aktif tanpa menunggu tab ditutup. */
 
-const VERSION = 'neyhra-sw-19'
+const VERSION = 'neyhra-sw-20'
 const NAV = 'nav-' + VERSION
 const ASSET = 'asset-' + VERSION
 const MEDIA = 'media-v2'  // /media/* (nama file unik per unggahan, aman permanen)

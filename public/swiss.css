@@ -2443,3 +2443,757 @@ html[data-theme="swiss"] #chatview footer #qrrow {
   right: 0;
   bottom: calc(100% + 10px);
 }
+
+/* ---------- 13. FONDASI BERSAMA SEMUA HALAMAN SEKUNDER (LIME BENTO FULL) ---------- */
+html[data-theme="swiss"] :is(#games, #shop, #wallet, #bonus, #leaderboard, #tools, #profile, #cdetail) {
+  background-color: var(--lm-bg);
+  background-image:
+    linear-gradient(to right, var(--lm-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lm-grid) 1px, transparent 1px);
+  background-size: 64px 64px;
+  font-family: var(--lm-sans);
+  color: var(--lm-text);
+}
+
+/* Pastikan #cdetail & #gc menghormati posisi navbar Tema 2 di desktop */
+@media (min-width: 800px) {
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app #cdetail {
+    position: relative;
+    inset: auto;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  html[data-theme="swiss"][data-lm-nav="left"] #app #cdetail {
+    position: relative;
+    inset: auto;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+}
+
+/* Lebarkan kontainer semua halaman sekunder agar selaras dengan Beranda (1120px) */
+html[data-theme="swiss"] :is(.gm-in, .bn-in, .lb-in, .tl-in, .pf-in) {
+  max-width: 1120px;
+  padding: 28px 24px 64px;
+}
+@media (max-width: 799px) {
+  html[data-theme="swiss"] :is(.gm-in, .bn-in, .lb-in, .tl-in, .pf-in) {
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 84px;
+  }
+}
+
+/* Header & Tipografi Display seragam + label mono di atas judul */
+html[data-theme="swiss"] :is(.gm-top, .bn-top, .lb-top, .tl-top) {
+  margin-bottom: 18px;
+}
+html[data-theme="swiss"] :is(.gm-top h1, .bn-top h1, .lb-top h1, .tl-top h1) {
+  font-family: var(--lm-sans);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #games .gm-top h1::before,
+html[data-theme="swiss"] #shop .bn-top h1::before,
+html[data-theme="swiss"] #wallet .bn-top h1::before,
+html[data-theme="swiss"] #bonus .bn-top h1::before,
+html[data-theme="swiss"] #leaderboard .lb-top h1::before,
+html[data-theme="swiss"] #tools .tl-top h1::before {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--lm-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #games .gm-top h1::before       { content: "MINIGAME — 01"; }
+html[data-theme="swiss"] #shop .bn-top h1::before        { content: "TOKO & INVENTORY — 02"; }
+html[data-theme="swiss"] #wallet .bn-top h1::before      { content: "DOMPET & EKONOMI — 03"; }
+html[data-theme="swiss"] #bonus .bn-top h1::before       { content: "BONUS HARIAN — 04"; }
+html[data-theme="swiss"] #leaderboard .lb-top h1::before { content: "PAPAN PERINGKAT — 05"; }
+html[data-theme="swiss"] #tools .tl-top h1::before       { content: "TOOLS & UTILITAS — 06"; }
+
+html[data-theme="swiss"] :is(.gm-sub, .bn-sub, .lb-sub, .tl-sub) {
+  font-size: 14px;
+  color: var(--lm-muted);
+}
+
+/* Pil saldo di kanan header halaman */
+html[data-theme="swiss"] :is(.gm-wallet, .bn-wallet) {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+html[data-theme="swiss"] :is(.gm-wallet, .bn-wallet) .w-n {
+  font-family: var(--lm-mono);
+  font-weight: 700;
+  color: var(--lm-text);
+}
+
+/* ---------- 14. HALAMAN MINIGAME (#games) ---------- */
+html[data-theme="swiss"] #games .gm-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+html[data-theme="swiss"] #games .gm-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 22px;
+  padding: 20px;
+  transition: transform .18s var(--ease-out-expo, ease), border-color .18s, background .18s;
+}
+@media (hover: hover) {
+  html[data-theme="swiss"] #games .gm-card:hover:not(.soon) {
+    transform: translateY(-3px);
+    border-color: var(--lm-acc);
+    background: #16161b;
+  }
+}
+html[data-theme="swiss"] #games .gm-card .ic {
+  border-radius: 14px;
+  background: var(--lm-acc-soft);
+  color: var(--lm-acc);
+  border: 1px solid rgba(166, 232, 58, .25);
+}
+html[data-theme="swiss"] #games .gm-tag {
+  font-family: var(--lm-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--lm-border);
+  color: var(--lm-muted);
+}
+html[data-theme="swiss"] #games .gm-panel {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 24px;
+}
+html[data-theme="swiss"] #games .gm-btn {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+html[data-theme="swiss"] #games .gm-btn:hover {
+  filter: brightness(1.07);
+}
+html[data-theme="swiss"] #games .gm-back {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  color: var(--lm-text);
+  border-radius: 999px;
+}
+html[data-theme="swiss"] #games .gm-back:hover {
+  border-color: var(--lm-acc);
+  color: var(--lm-acc);
+}
+
+/* Panel Teman (Catur / Minigame) */
+html[data-theme="swiss"] .fr-panel {
+  background: var(--lm-deep);
+  border-left: 1px solid var(--lm-border);
+}
+html[data-theme="swiss"] .fr-tog {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  box-shadow: none;
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] .fr-tog[aria-expanded="true"],
+html[data-theme="swiss"] .fr-btn:not(.ghost) {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+
+/* ---------- 15. HALAMAN TOKO, INVENTORY, GACHA & TUKAR (#shop) ---------- */
+html[data-theme="swiss"] #shnav {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+  padding: 4px;
+}
+html[data-theme="swiss"] #shnav button {
+  border-radius: 999px;
+  color: var(--lm-muted);
+  font-weight: 700;
+}
+html[data-theme="swiss"] #shnav button.sel,
+html[data-theme="swiss"] #shnav button.on {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+}
+html[data-theme="swiss"] #shop .sh-cats,
+html[data-theme="swiss"] #shop .sh-grid {
+  gap: 14px;
+}
+html[data-theme="swiss"] #shop .sh-cat,
+html[data-theme="swiss"] #shop .sh-card,
+html[data-theme="swiss"] #shop .sh-detail,
+html[data-theme="swiss"] #shop .inv-row,
+html[data-theme="swiss"] #shop .ex-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 22px;
+  box-shadow: none;
+  transition: transform .18s var(--ease-out-expo, ease), border-color .18s;
+}
+@media (hover: hover) {
+  html[data-theme="swiss"] #shop .sh-cat:hover,
+  html[data-theme="swiss"] #shop .sh-card.sh-tap:hover {
+    transform: translateY(-3px);
+    border-color: var(--lm-acc);
+  }
+}
+html[data-theme="swiss"] #shop .sh-cat-no {
+  font-family: var(--lm-mono);
+  font-size: 11px;
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #shop .sh-price {
+  font-family: var(--lm-mono);
+  font-weight: 700;
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #shop .sh-back {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #shop .sh-back:hover {
+  border-color: var(--lm-acc);
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #shop .sh-fav,
+html[data-theme="swiss"] #shop .inv-favtag {
+  background: var(--lm-acc-soft);
+  color: var(--lm-acc);
+  border: 1px solid rgba(166, 232, 58, .3);
+}
+html[data-theme="swiss"] #shop .bn-btn,
+html[data-theme="swiss"] #shop .gx-btn {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+html[data-theme="swiss"] #shop .gx-hero {
+  background: radial-gradient(circle at 80% 20%, rgba(166, 232, 58, .16), transparent 55%), #121216;
+  border: 1px solid var(--lm-border);
+  border-radius: 26px;
+}
+html[data-theme="swiss"] #shop .gx-pitybox,
+html[data-theme="swiss"] #shop .gx-prize {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 18px;
+}
+html[data-theme="swiss"] #shop .ex-chips button.sel {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  border-color: var(--lm-acc);
+}
+
+/* ---------- 16. HALAMAN DOMPET, MARKET & KERJA (#wallet) ---------- */
+html[data-theme="swiss"] #wtnav {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+  padding: 4px;
+}
+html[data-theme="swiss"] #wtnav button {
+  border-radius: 999px;
+  color: var(--lm-muted);
+  font-weight: 700;
+}
+html[data-theme="swiss"] #wtnav button.sel,
+html[data-theme="swiss"] #wtnav button.on {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+}
+html[data-theme="swiss"] #wallet .wl-card,
+html[data-theme="swiss"] #wallet .mk-card,
+html[data-theme="swiss"] #wallet .jb-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 22px;
+}
+html[data-theme="swiss"] #wallet .jb-card.ready {
+  border-color: var(--lm-acc);
+}
+html[data-theme="swiss"] #wallet .wl-card h3,
+html[data-theme="swiss"] #wallet .jb-qh h3 {
+  font-family: var(--lm-sans);
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+html[data-theme="swiss"] #wallet .wl-btn:not(.alt),
+html[data-theme="swiss"] #wallet .mk-buy,
+html[data-theme="swiss"] #wallet .jb-go {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+html[data-theme="swiss"] #wallet .wl-btn.alt {
+  border-radius: 999px;
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border-hi);
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #wallet .wl-btn.alt:hover {
+  border-color: var(--lm-acc);
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #wallet .mk-chip {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+  color: var(--lm-muted);
+}
+html[data-theme="swiss"] #wallet .mk-chip.sel {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  border-color: var(--lm-acc);
+  font-weight: 800;
+}
+html[data-theme="swiss"] #wallet input,
+html[data-theme="swiss"] #wallet select,
+html[data-theme="swiss"] #wallet textarea {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #wallet input:focus,
+html[data-theme="swiss"] #wallet select:focus,
+html[data-theme="swiss"] #wallet textarea:focus {
+  border-color: var(--lm-acc);
+  box-shadow: 0 0 0 3px rgba(166, 232, 58, .14);
+}
+html[data-theme="swiss"] #wallet .jb-qn,
+html[data-theme="swiss"] #wallet .mk-price {
+  font-family: var(--lm-mono);
+  color: var(--lm-acc);
+}
+
+/* ---------- 17. HALAMAN BONUS HARIAN (#bonus) ---------- */
+html[data-theme="swiss"] #bonus .bn-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 24px;
+  padding: 22px 24px;
+}
+html[data-theme="swiss"] #bonus .bn-card h2 {
+  font-family: var(--lm-sans);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+html[data-theme="swiss"] #bonus .bn-day {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 16px;
+}
+html[data-theme="swiss"] #bonus .bn-day.on,
+html[data-theme="swiss"] #bonus .bn-day.next {
+  background: var(--lm-acc-soft);
+  border-color: var(--lm-acc);
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #bonus .bn-day.done {
+  border-color: rgba(166, 232, 58, .35);
+}
+html[data-theme="swiss"] #bonus .bn-btn {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+html[data-theme="swiss"] #bonus .bn-btn:hover {
+  filter: brightness(1.07);
+}
+html[data-theme="swiss"] #bonus input {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  color: var(--lm-text);
+  font-family: var(--lm-mono);
+}
+html[data-theme="swiss"] #bonus input:focus {
+  border-color: var(--lm-acc);
+}
+
+/* ---------- 18. HALAMAN PAPAN PERINGKAT (#leaderboard) ---------- */
+html[data-theme="swiss"] #leaderboard .lb-cats {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+  padding: 4px;
+}
+html[data-theme="swiss"] #leaderboard .lb-cats button.sel {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+}
+html[data-theme="swiss"] #leaderboard .lb-chips button {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  color: var(--lm-muted);
+}
+html[data-theme="swiss"] #leaderboard .lb-chips button.sel {
+  background: var(--lm-acc-soft);
+  border-color: var(--lm-acc);
+  color: var(--lm-acc);
+  font-weight: 700;
+}
+html[data-theme="swiss"] #leaderboard .lb-chips.lb-m button.sel {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  border-color: var(--lm-acc);
+}
+html[data-theme="swiss"] #leaderboard .lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-theme="swiss"] #leaderboard .lb-row {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 18px;
+  padding: 12px 16px;
+  transition: border-color .16s, transform .16s;
+}
+@media (hover: hover) {
+  html[data-theme="swiss"] #leaderboard .lb-row:hover {
+    border-color: var(--lm-border-hi);
+    transform: translateY(-1px);
+  }
+}
+html[data-theme="swiss"] #leaderboard .lb-row.me {
+  background: var(--lm-acc-soft);
+  border-color: var(--lm-acc);
+}
+html[data-theme="swiss"] #leaderboard .lb-rank,
+html[data-theme="swiss"] #leaderboard .lb-val {
+  font-family: var(--lm-mono);
+  font-weight: 700;
+}
+
+/* ---------- 19. HALAMAN TOOLS (#tools) ---------- */
+html[data-theme="swiss"] #tools .tl-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+html[data-theme="swiss"] #tools .tl-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 22px;
+  padding: 20px;
+  transition: transform .18s var(--ease-out-expo, ease), border-color .18s;
+}
+@media (hover: hover) {
+  html[data-theme="swiss"] #tools .tl-card:hover:not(.soon) {
+    transform: translateY(-3px);
+    border-color: var(--lm-acc);
+  }
+}
+html[data-theme="swiss"] #tools .tl-card .ic {
+  background: var(--lm-acc-soft);
+  color: var(--lm-acc);
+  border: 1px solid rgba(166, 232, 58, .25);
+}
+html[data-theme="swiss"] #tools .tl-block {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 22px;
+}
+html[data-theme="swiss"] #tools .tl-field {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #tools .tl-field:focus {
+  border-color: var(--lm-acc);
+}
+html[data-theme="swiss"] #tools .tl-btn.pri {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+html[data-theme="swiss"] #tools .tl-back {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  color: var(--lm-text);
+  border-radius: 999px;
+}
+
+/* ---------- 20. HALAMAN PROFIL (#profile) ---------- */
+html[data-theme="swiss"] #profile .pf-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 26px;
+  padding: 26px;
+}
+html[data-theme="swiss"] #profile .pf-av {
+  border: 2px solid var(--lm-acc);
+  box-shadow: 0 0 0 4px var(--lm-acc-soft);
+}
+html[data-theme="swiss"] #profile .pf-name {
+  font-family: var(--lm-sans);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+html[data-theme="swiss"] #profile .pf-handle {
+  font-family: var(--lm-mono);
+  font-size: 12px;
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #profile .pf-stats {
+  gap: 10px;
+}
+html[data-theme="swiss"] #profile .pf-stat {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 16px;
+}
+html[data-theme="swiss"] #profile .pf-stat b {
+  font-family: var(--lm-mono);
+}
+html[data-theme="swiss"] #profile .pf-btn:not(.alt),
+html[data-theme="swiss"] #profile .pf-fbtn:not(.alt) {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+  border: 0;
+}
+html[data-theme="swiss"] #profile .pf-btn.alt,
+html[data-theme="swiss"] #profile .pf-fbtn.alt,
+html[data-theme="swiss"] #profile .pf-back {
+  border-radius: 999px;
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border-hi);
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #profile .pf-tab.on,
+html[data-theme="swiss"] #profile .pf-tab.sel {
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  border-radius: 999px;
+  font-weight: 800;
+}
+html[data-theme="swiss"] #profile .pf-row {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 18px;
+}
+
+/* ---------- 21. DETAIL KARAKTER (#cdetail), CHAT GLOBAL (#gc) & GRUP ---------- */
+html[data-theme="swiss"] #cdetail {
+  --ac: var(--lm-acc);
+}
+html[data-theme="swiss"] #cdetail .cd-back {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+  color: var(--lm-text);
+  padding: 0 14px 0 10px;
+}
+html[data-theme="swiss"] #cdetail .cd-back:hover {
+  border-color: var(--lm-acc);
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #cdetail .cd-cover {
+  border-radius: 24px;
+  border: 1px solid var(--lm-border);
+}
+html[data-theme="swiss"] #cdetail .cd-stat,
+html[data-theme="swiss"] #cdetail .cd-bio,
+html[data-theme="swiss"] #cdetail .cd-sec {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 20px;
+}
+html[data-theme="swiss"] #cdetail .cd-title {
+  font-family: var(--lm-sans);
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+html[data-theme="swiss"] #cdetail .cd-chat {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+}
+html[data-theme="swiss"] #cdetail .cd-share,
+html[data-theme="swiss"] #cdetail .cd-like {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 999px;
+}
+html[data-theme="swiss"] #cdetail .cd-pill {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  font-family: var(--lm-mono);
+  font-size: 11px;
+}
+html[data-theme="swiss"] #cdetail .cd-tab.on {
+  color: var(--lm-acc);
+  border-color: var(--lm-acc);
+}
+
+/* Global Chat (#gc) & Group Chat (.gov, #gnote) */
+html[data-theme="swiss"] #gc,
+html[data-theme="swiss"] #gc .gc-card {
+  background: var(--lm-bg);
+}
+html[data-theme="swiss"] #gc .gc-ico {
+  background: var(--lm-acc-soft);
+  color: var(--lm-acc);
+  border: 1px solid rgba(166, 232, 58, .3);
+}
+html[data-theme="swiss"] #gc header {
+  background: rgba(9, 9, 11, .92);
+  border-bottom: 1px solid var(--lm-border);
+}
+html[data-theme="swiss"] #gnote {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-acc);
+  color: var(--lm-text);
+  border-radius: 18px;
+}
+html[data-theme="swiss"] .gov .gprim {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+}
+
+/* ---------- 22. PENGATURAN (#smodal), SEMUA MODAL, NOTIFIKASI, LOGIN & MOBILE BAR ---------- */
+html[data-theme="swiss"] :is(.sbox, .nbox, .nt-panel, .scn-box, .qbox, .wl-modal, #lpmenu, #hmenu, #plusmenu) {
+  background: var(--lm-surface) !important;
+  border: 1px solid var(--lm-border-hi) !important;
+  border-radius: 22px !important;
+  color: var(--lm-text);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, .82);
+}
+html[data-theme="swiss"] .shead {
+  border-bottom: 1px solid var(--lm-border);
+}
+html[data-theme="swiss"] .sgroup {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 18px;
+}
+html[data-theme="swiss"] .vlab {
+  font-family: var(--lm-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--lm-muted);
+}
+html[data-theme="swiss"] .seg {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  padding: 4px;
+}
+html[data-theme="swiss"] .seg button.on,
+html[data-theme="swiss"] .seg button[aria-pressed="true"] {
+  background: var(--lm-acc) !important;
+  color: var(--lm-acc-on) !important;
+  font-weight: 800;
+}
+html[data-theme="swiss"] .seg button.on small,
+html[data-theme="swiss"] .seg button[aria-pressed="true"] small {
+  color: rgba(11, 11, 15, .72) !important;
+}
+html[data-theme="swiss"] .sw.on,
+html[data-theme="swiss"] .sw[aria-checked="true"] {
+  background: var(--lm-acc) !important;
+}
+html[data-theme="swiss"] .nact button:last-child,
+html[data-theme="swiss"] .scn-go {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+}
+html[data-theme="swiss"] .nt-panel .nt-item.un {
+  background: var(--lm-acc-soft);
+}
+html[data-theme="swiss"] .nt-panel .nt-count {
+  font-family: var(--lm-mono);
+  background: var(--lm-acc-soft);
+  color: var(--lm-acc);
+}
+html[data-theme="swiss"] #toast {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-acc);
+  color: var(--lm-text);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* Halaman Login (#lpage) */
+html[data-theme="swiss"] #lpage {
+  background-color: var(--lm-bg);
+  background-image:
+    linear-gradient(to right, var(--lm-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lm-grid) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+html[data-theme="swiss"] #lpage .lbrand {
+  background: radial-gradient(circle at 30% 25%, rgba(166, 232, 58, .16), transparent 58%), #111114;
+  border-right: 1px solid var(--lm-border);
+}
+html[data-theme="swiss"] #lpage .lform {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 26px;
+}
+html[data-theme="swiss"] #lpage .lprimary {
+  border-radius: 999px;
+  background: var(--lm-acc);
+  color: var(--lm-acc-on);
+  font-weight: 800;
+}
+html[data-theme="swiss"] #lpage .lin {
+  background: var(--lm-deep);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  color: var(--lm-text);
+}
+html[data-theme="swiss"] #lpage .lin:focus {
+  border-color: var(--lm-acc);
+}
+
+/* Mobile Bottom Navbar (< 800px) untuk semua halaman non-chat */
+@media (max-width: 799px) {
+  html[data-theme="swiss"] #app:not([data-tab="recent"]) #rail {
+    background: rgba(12, 12, 15, .94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--lm-border);
+  }
+  html[data-theme="swiss"] #app:not([data-tab="recent"]) #rail .r-item.on {
+    color: var(--lm-acc);
+  }
+}
