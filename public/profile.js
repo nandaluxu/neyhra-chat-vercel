@@ -903,10 +903,11 @@ function syncHide(v) {
   const cb = document.getElementById('shide'); if (cb && !cb.disabled) cb.checked = !!v;
   store.set('phide', v ? '1' : '0');
 }
+const pfKey = () => 'pf:' + (typeof atok === 'string' ? atok.slice(0, 8) : '');
 async function fetchMe() {
   try {
     const r = await aApi('profile');
-    if (r && r.ok) { me = r.profile; if (!viewing) view = me; failed = ''; shareName(); syncRail(); syncHide(me.hideStats); return true; }
+    if (r && r.ok) { me = r.profile; if (typeof GCACHE !== 'undefined') GCACHE.set(pfKey(), r); if (!viewing) view = me; failed = ''; shareName(); syncRail(); syncHide(me.hideStats); return true; }
     failed = (r && r.error) || 'Gagal memuat profil.';
   } catch (e) { failed = e && e.status === 401 ? '' : (e && e.message) || 'Tidak bisa terhubung ke server.'; }
   return false;
@@ -914,11 +915,17 @@ async function fetchMe() {
 async function load(force) {
   if (lastTok !== atok) { lastTok = atok; me = null; view = null; viewing = ''; failed = ''; fr.items = null; fr.q = ''; fr.err = ''; cups = null; tabKey = 'sum'; ps.items = null; ps.err = ''; ps.busy = false; psForm = null; ai.items = null; ai.err = ''; ai.busy = false; aiForm = null; syncRail(); }
   if (!aOn || !atok) { me = null; view = null; render(); syncRail(); return; }
-  if (busy || (!force && me && Date.now() - lastAt < 4000)) { render(); return; }
-  busy = true; if (!view) render();
+  if (!me && typeof GCACHE !== 'undefined') {
+    const c = GCACHE.get(pfKey(), 600000);
+    if (c && c.ok && c.profile) { me = c.profile; if (!viewing) view = me; shareName(); syncRail(); }
+  }
+  if (busy || (!force && me && Date.now() - lastAt < 20000)) { render(); return; }
+  busy = true; render();
+  const prevSnap = !viewing && view ? JSON.stringify(view) : '';
   await fetchMe();
   if (viewing && view && view.username !== viewing) { try { const r = await aApi('profile', { username: viewing }); if (r && r.ok) view = r.profile; } catch {} }
-  lastAt = Date.now(); busy = false; render();
+  lastAt = Date.now(); busy = false;
+  if (viewing || !prevSnap || JSON.stringify(view) !== prevSnap) render();
   consumeWant();
 }
 async function openUser(username) {

@@ -144,12 +144,14 @@ const itemTotal = () => itemKinds().reduce((s, k) => s + T.items[k], 0);
 
 async function tLoad(force) {
   if (!atok || T.loading) return;
-  if (!force && T.view && Date.now() - T.at < 4000) return;
+  const tk = 'wt-tr:' + String(atok).slice(0, 8);
+  if (!T.view && typeof GCACHE !== 'undefined') { const c = GCACHE.get(tk, 300000); if (c && c.ok) { T.view = c; if (active() && sub === 'transfer') tRender(); } }
+  if (!force && T.view && Date.now() - T.at < 15000) return;
   T.loading = true; T.err = ''; if (active() && sub === 'transfer' && !T.view) tRender();
   try {
     const r = await aApi('transfer');
     if (!r || !r.ok) throw new Error((r && r.error) || 'Gagal memuat transfer.');
-    T.view = r; T.at = Date.now(); pushCoins(r);
+    T.view = r; T.at = Date.now(); pushCoins(r); if (typeof GCACHE !== 'undefined') GCACHE.set(tk, r);
     for (const k of Object.keys(T.items)) if (!(r.inv && r.inv[k] > 0)) delete T.items[k]; else T.items[k] = Math.min(T.items[k], r.inv[k]);
   } catch (e) { if (!(e && e.status === 401)) T.err = (e && e.message) || 'Gagal memuat transfer.'; }
   T.loading = false;
@@ -456,12 +458,14 @@ mNo.addEventListener('click', () => { mNo.textContent = 'Batal'; });
 const B = { view: null, loading: false, err: '', at: 0, amount: '', busy: false, msg: '', msgKind: 'err' };
 async function bLoad(force) {
   if (!atok || B.loading) return;
-  if (!force && B.view && Date.now() - B.at < 4000) return;
+  const bk = 'wt-bk:' + String(atok).slice(0, 8);
+  if (!B.view && typeof GCACHE !== 'undefined') { const c = GCACHE.get(bk, 300000); if (c && c.ok) { B.view = c; if (active() && sub === 'bank') bRender(); } }
+  if (!force && B.view && Date.now() - B.at < 15000) return;
   B.loading = true; B.err = ''; if (active() && sub === 'bank' && !B.view) bRender();
   try {
     const r = await aApi('bank'); // sekaligus memicu bunga harian (lazy) di server
     if (!r || !r.ok) throw new Error((r && r.error) || 'Gagal memuat bank.');
-    B.view = r; B.at = Date.now(); pushCoins(r);
+    B.view = r; B.at = Date.now(); pushCoins(r); if (typeof GCACHE !== 'undefined') GCACHE.set(bk, r);
   } catch (e) { if (!(e && e.status === 401)) B.err = (e && e.message) || 'Gagal memuat bank.'; }
   B.loading = false;
   if (active() && sub === 'bank') bRender();
@@ -582,11 +586,11 @@ body.addEventListener('click', e => {
 register('transfer', {
   label: 'Transfer', title: 'Transfer', sub: 'Kirim Coin atau barang ke teman, langsung sampai. Gems tidak bisa dikirim.',
   onOpen(meta) { if (meta && meta.u) { const u = String(meta.u).toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20); T.to = u; T.pick = meta.name ? { username: u, name: meta.name, avatar: meta.avatar || '' } : null; T.done = null; } },
-  render() { tRender(); tLoad(true); }
+  render() { tRender(); tLoad(false); }
 });
 register('bank', {
   label: 'Bank', title: 'Bank', sub: 'Simpan Coin di tempat aman dari pencurian dan dapat bunga tiap hari.',
-  render() { bRender(); bLoad(true); }
+  render() { bRender(); bLoad(false); }
 });
 
 /* ---------- Pintu publik + peristiwa ---------- */

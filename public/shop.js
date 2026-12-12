@@ -163,13 +163,21 @@ function setMsg(t, c) { shMsg = [t || '', c || '']; }
 async function load(force) {
   if (!aOn || !atok) { S = null; failed = ''; render(); return; }
   if (loading) return;
-  if (!force && S && atok === lastTok && Date.now() - lastAt < 15000) { render(); return; }
-  loading = true; if (!S) render();
+  const sk = 'shop:' + (typeof atok === 'string' ? atok.slice(0, 8) : '');
+  if ((!S || atok !== lastTok) && typeof GCACHE !== 'undefined') {
+    const c = GCACHE.get(sk, 600000);
+    if (c && c.ok) { S = c; lastTok = atok; failed = ''; }
+  }
+  if (!force && S && atok === lastTok && Date.now() - lastAt < 30000) { render(); return; }
+  loading = true; render();
+  const prevSnap = S ? JSON.stringify(S) : '';
   try {
     const r = await aApi('shop');
-    if (r && r.ok) { S = r; failed = ''; lastTok = atok; lastAt = Date.now(); saveWallet(r); }
+    if (r && r.ok) { S = r; failed = ''; lastTok = atok; lastAt = Date.now(); saveWallet(r); if (typeof GCACHE !== 'undefined') GCACHE.set(sk, r); }
   } catch (e) { if (!S) failed = e.message || 'Gagal memuat toko.'; }
-  loading = false; render(); renderInv();
+  loading = false;
+  if (!prevSnap || JSON.stringify(S) !== prevSnap) render();
+  renderInv();
 }
 
 /* ---------- Modal konfirmasi pembelian ---------- */

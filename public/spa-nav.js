@@ -42,7 +42,8 @@ window.__SPA_FAM = FAM   // dibaca router.js: alamat catur = urusan overlay, rou
    (BUKAN display:none — keduanya tidak menghentikan audio; visibility lebih ringan) */
 const st = document.createElement('style')
 st.textContent =
-  '#spa-ov{position:fixed;inset:0;z-index:90;width:100%;height:100%;border:0;display:block;background:var(--bg,#fff)}' +
+  '#spa-ov{position:fixed;inset:0;z-index:90;width:100%;height:100%;border:0;display:block;background:var(--bg,#fff);opacity:0;transform:scale(.988);transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}' +
+  '#spa-ov.spa-in{opacity:1;transform:none}' +
   '#spa-ov[hidden]{display:none!important}' +
   'body.spa-ov-on #app{visibility:hidden}'
 document.head.appendChild(st)
@@ -53,8 +54,9 @@ let want = null         // alamat catur yang diminta untuk iframe (diingat untuk
 let homeTitle = null    // judul jendela host sebelum overlay dibuka
 
 const overlay = () => !!(f && !f.hidden)
-const show = () => { f.hidden = false; document.body.classList.add('spa-ov-on') }
-const hide = () => { if (!f) return; f.hidden = true; document.body.classList.remove('spa-ov-on'); if (homeTitle) document.title = homeTitle }
+let hideT = 0
+const show = () => { clearTimeout(hideT); f.hidden = false; requestAnimationFrame(() => { f.classList.add('spa-in'); document.body.classList.add('spa-ov-on') }) }
+const hide = () => { if (!f) return; clearTimeout(hideT); document.body.classList.remove('spa-ov-on'); f.classList.remove('spa-in'); if (homeTitle) document.title = homeTitle; hideT = setTimeout(() => { if (f && !f.classList.contains('spa-in')) f.hidden = true }, 240) }
 
 /* intersep tautan di dalam dokumen iframe (same-origin): tautan keluar keluarga catur
    = kembali ke aplikasi host TANPA reload; tautan data-go sudah di-preventDefault oleh

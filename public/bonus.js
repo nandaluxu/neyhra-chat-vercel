@@ -163,7 +163,7 @@ async function fetchState() {
 async function load(force) {
   if (lastTok !== atok) { lastTok = atok; st = null; qs = null; failed = ''; for (const k in msgs) msgs[k] = ['', '']; }
   if (!aOn || !atok) { st = null; qs = null; render(); return; }
-  if (busy || (!force && st && Date.now() - lastAt < 3000)) { render(); return; }
+  if (busy || (!force && st && Date.now() - lastAt < 15000)) { render(); return; }
   /* salinan terakhir dari perangkat: tampil dulu, lalu disegarkan dari server di bawah */
   if (!st) { const c = GCACHE.get(bk()); if (c && c.r && c.r.ok) { st = c.r; qs = c.q || null; stamp(); } }
   busy = true; render();

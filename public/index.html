@@ -33,6 +33,7 @@
 <title>neyhra chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <script>
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -628,8 +629,11 @@ header .pfp,header .who{cursor:pointer}
 <link rel="stylesheet" href="/bg.css?v=20261124a">
 <link rel="stylesheet" href="/chessbig.css?v=2">
 <link rel="stylesheet" href="/chessfit.css?v=1">
+<link rel="stylesheet" href="/motion.css?v=1">
 </head>
-<body>
+<body class="app-booting">
+<div id="boot-veil" aria-hidden="true"><div class="bv-in"><div class="bv-logo"><img src="/icon.svg" alt="" width="32" height="32" decoding="sync"></div><span class="bv-name">neyhra chat</span><div class="bv-bar"></div></div></div>
+<script>setTimeout(function(){var v=document.getElementById("boot-veil");if(v&&!v.classList.contains("out")){document.body.classList.remove("app-booting");document.body.classList.add("app-ready");v.classList.add("out");setTimeout(function(){try{v.remove()}catch(e){}},480)}},1400)</script>
 <div id="app">
   <div id="bgfx" aria-hidden="true"><i class="bg1"></i><i class="bg1s"></i><i class="bg2"></i></div>
   <nav id="rail" aria-label="Navigasi utama">
@@ -1274,11 +1278,20 @@ function fetchT(url,opts={},ms=12000){
 /* GCACHE: salinan data terakhir yang berhasil diambil (dipakai layar Minigame/Bonus/Peringkat
    dan daftar karakter): tampil SEKARANG saat jaringan lambat/mati, lalu disegarkan di belakang.
    maxAgeMs = batas usia sebelum salinan dianggap kedaluwarsa dan tidak dipakai lagi. */
-window.GCACHE={
-  get(k,maxAgeMs){ try{ const o=JSON.parse(store.get('gc:'+k)||'null'); if(o&&typeof o==='object'&&o.v!==undefined){ if(!maxAgeMs||!Number.isFinite(o.t)||Date.now()-o.t<=maxAgeMs) return o.v } }catch{} return null },
-  set(k,v){ try{ store.set('gc:'+k,JSON.stringify({t:Date.now(),v})) }catch{} },
-  clear(k){ store.set('gc:'+k,null) }
-}
+window.GCACHE=(()=>{
+  const mem=new Map();
+  const read=k=>{
+    if(mem.has(k)) return mem.get(k);
+    try{ const o=JSON.parse(store.get('gc:'+k)||'null'); if(o&&typeof o==='object'&&o.v!==undefined){ mem.set(k,o); return o } }catch{}
+    return null;
+  };
+  return {
+    get(k,maxAgeMs){ const o=read(k); if(!o) return null; if(!maxAgeMs||!Number.isFinite(o.t)||Date.now()-o.t<=maxAgeMs) return o.v; return null },
+    age(k){ const o=read(k); return o&&Number.isFinite(o.t)?Date.now()-o.t:Infinity },
+    set(k,v){ const o={t:Date.now(),v}; mem.set(k,o); try{ store.set('gc:'+k,JSON.stringify(o)) }catch{} },
+    clear(k){ mem.delete(k); store.set('gc:'+k,null) }
+  };
+})()
 addEventListener('offline',()=>{ try{ toast('Koneksi terputus. Data tersimpan tetap bisa dipakai.') }catch{} },{once:false})
 const rpOn=()=>store.get('rp')==='1'; /* Mode roleplay (Pengaturan) */
 const SUBS={both:'Indonesia + Jepang',id:'Indonesia saja',jp:'Jepang saja',auto:'Ikuti bahasa voice'}; /* kunci opsi subtitle (label tombolnya dinamis, lihat paintVoice) */
@@ -3698,6 +3711,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeo
 <script defer src="/globalchat.js?v=20261128a"></script>
 <script defer src="/extras.js"></script>
 <script defer src="/shell.js"></script>
+<script defer src="/motion.js?v=1"></script>
 <script defer src="/bonus.js?v=20261204a"></script>
 <script defer src="/leaderboard.js?v=20261204a"></script>
 <!-- Kode game (slot/g2048/blockblast/wordsearch) + keluarga catur (chessmp/chessan/chesssfx/chessmarks/chesstray)

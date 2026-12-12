@@ -584,7 +584,7 @@ async function fetchState() {
 async function load(force) {
   if (lastTok !== atok) { lastTok = atok; st = null; ps = null; cs = null; csFail = ''; picFail = ''; failed = ''; screen = 'hub'; msg = ['', '']; chSel = -1; chPromo = null; }
   if (!aOn || !atok) { st = null; ps = null; cs = null; render(); return; }
-  if (busy || (!force && st && Date.now() - lastAt < 3000)) { render(); return; }
+  if (busy || (!force && st && Date.now() - lastAt < 15000)) { render(); return; }
   /* salinan terakhir dari perangkat: langsung tampil dulu (khususnya saat jaringan lambat/mati),
      lalu segarkan dari server di bawah — server tetap sumber kebenaran tiap aksi. */
   if (!st) { const c = GC.get(gk('st')); if (c && c.ok) st = c; }
