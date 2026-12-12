@@ -13,7 +13,7 @@
       ditangani tampilannya masing-masing (cache L1 RAM + localStorage di GCACHE).
    Versi baru sw.js -> skipWaiting supaya langsung aktif tanpa menunggu tab ditutup. */
 
-const VERSION = 'neyhra-sw-10'
+const VERSION = 'neyhra-sw-11'
 const NAV = 'nav-' + VERSION
 const ASSET = 'asset-' + VERSION
 const MEDIA = 'media-v2'  // /media/* (nama file unik per unggahan, aman permanen)
@@ -26,10 +26,10 @@ const CORE_SHELL = [
   '/shell.css',
   '/home.css',
   '/motion.css?v=1',
-  '/swiss.css?v=7',
+  '/swiss.css?v=8',
   '/shell.js',
   '/motion.js?v=1',
-  '/theme.js?v=5',
+  '/theme.js?v=6',
   '/router.js?v=2',
   '/spa-nav.js?v=2',
   '/icon.svg',
