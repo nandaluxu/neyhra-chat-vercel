@@ -13,9 +13,9 @@
       ditangani tampilannya masing-masing (cache L1 RAM + localStorage di GCACHE).
    Versi baru sw.js -> skipWaiting supaya langsung aktif tanpa menunggu tab ditutup. */
 
-const VERSION = 'neyhra-sw-9'
-const NAV = 'nav-v2'      // dokumen: index.html + chess.html
-const ASSET = 'asset-v2'  // js/css/svg/png/ogg/mp3/woff2 + lainnya
+const VERSION = 'neyhra-sw-10'
+const NAV = 'nav-' + VERSION
+const ASSET = 'asset-' + VERSION
 const MEDIA = 'media-v2'  // /media/* (nama file unik per unggahan, aman permanen)
 const EXT = 'ext-v2'      // avatar karakter eksternal + Google Fonts (LRU terbatas)
 const MAX_ASSET = 280     // batas entri cache aset lokal
@@ -167,16 +167,21 @@ self.addEventListener('fetch', e => {
 
   if (u.pathname === '/api/' || u.pathname.startsWith('/api/')) return  // data API: selalu segar
 
-  /* --- navigasi halaman: cache dulu (instan), perbarui di belakang --- */
+  /* --- navigasi halaman: network-first (timeout 1.2s -> fallback cache) agar deploy baru langsung tampil --- */
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
-      const key = navKey(u)                                   // /games, /profile, dst. -> salinan index.html
+      const key = navKey(u)
       const c = await caches.open(NAV)
       const hit = await c.match(key, { ignoreVary: true })
-      const net = fetch(key, { redirect: 'follow' })
+      const net = fetch(key, { cache: 'no-cache', redirect: 'follow' })
         .then(res => res && res.ok ? put(NAV, key, res) : null)
         .catch(() => null)
-      if (hit) { net.catch(() => {}); return hit }
+      if (hit) {
+        const fast = await Promise.race([net, new Promise(r => setTimeout(() => r(null), 1200))])
+        if (fast) return fast
+        net.catch(() => {})
+        return hit
+      }
       const fresh = await net
       if (fresh) return fresh
       return offlineDoc('Tidak ada koneksi', 'Halaman ini belum pernah dibuka di perangkat ini,<br>jadi belum ada yang bisa ditampilkan.')
