@@ -1471,14 +1471,14 @@ html[data-theme="swiss"] #app[data-tab="recent"] {
   background: var(--lm-bg);
 }
 
-/* Bilah Pil Obrolan (.lm-chat-bar): default horizontal (dipakai di Mobile & mode Navbar Kiri) */
+/* Bilah Pil Obrolan (.lm-chat-bar): default horizontal (Mobile & mode Navbar Kiri) */
 html[data-theme="swiss"] #app[data-tab="recent"] .lm-chat-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 60px;
+  height: 58px;
   padding: 0 16px;
-  background: #0c0c0f;
+  background: #0b0b0e;
   border-bottom: 1px solid var(--lm-border);
   z-index: 45;
   min-width: 0;
@@ -1486,28 +1486,28 @@ html[data-theme="swiss"] #app[data-tab="recent"] .lm-chat-bar {
 html[data-theme="swiss"] .lm-cb-logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 40px;
-  padding: 0 10px 0 4px;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px 0 4px;
   border-radius: 999px;
   background: transparent;
   border: 0;
   color: var(--lm-text);
   font-family: var(--lm-sans);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -.03em;
   cursor: pointer;
   flex: none;
 }
 html[data-theme="swiss"] .lm-cb-logo .m-logo {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
 }
 html[data-theme="swiss"] .lm-cb-sep {
   width: 1px;
-  height: 22px;
+  height: 20px;
   background: var(--lm-border);
   flex: none;
 }
@@ -1528,12 +1528,12 @@ html[data-theme="swiss"] .lm-cb-pill {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  height: 40px;
+  height: 38px;
   padding: 0 12px 0 6px;
   border-radius: 999px;
   background: #141418;
   border: 1px solid var(--lm-border);
-  color: var(--lm-text);
+  color: var(--lm-muted);
   font-family: var(--lm-sans);
   font-size: 13px;
   font-weight: 600;
@@ -1543,8 +1543,8 @@ html[data-theme="swiss"] .lm-cb-pill {
   transition: border-color .15s, background .15s, color .15s;
 }
 html[data-theme="swiss"] .lm-cb-pill img {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   object-fit: cover;
   flex: none;
@@ -1556,17 +1556,17 @@ html[data-theme="swiss"] .lm-cb-pill span {
   white-space: nowrap;
 }
 html[data-theme="swiss"] .lm-cb-pill:hover {
-  background: #1a1a20;
-  border-color: var(--lm-border-hi);
+  background: rgba(255, 255, 255, .05);
+  color: var(--lm-text);
 }
 html[data-theme="swiss"] .lm-cb-pill.on {
   background: var(--lm-acc-soft);
-  border-color: rgba(166, 232, 58, .5);
+  border-color: rgba(166, 232, 58, .38);
   color: var(--lm-acc);
 }
 html[data-theme="swiss"] .lm-cb-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--lm-acc);
   flex: none;
@@ -1574,12 +1574,12 @@ html[data-theme="swiss"] .lm-cb-dot {
 html[data-theme="swiss"] .lm-cb-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: none;
 }
 html[data-theme="swiss"] .lm-cb-new {
-  height: 38px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 0;
   background: var(--lm-acc);
@@ -1595,12 +1595,12 @@ html[data-theme="swiss"] .lm-cb-new:hover {
   filter: brightness(1.07);
 }
 html[data-theme="swiss"] .lm-cb-ico {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #141418;
   border: 1px solid var(--lm-border);
-  color: var(--lm-text);
+  color: var(--lm-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1609,8 +1609,8 @@ html[data-theme="swiss"] .lm-cb-ico {
   transition: border-color .15s, color .15s;
 }
 html[data-theme="swiss"] .lm-cb-ico svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 html[data-theme="swiss"] .lm-cb-ico:hover {
   border-color: var(--lm-acc);
@@ -1622,7 +1622,7 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
   }
 }
 
-/* Desktop >= 960px: Layout rapi 3 kolom sejajar tanpa celah berantakan */
+/* Desktop >= 960px: Sidebar ringkas + Panel karakter tenang + Area chat LEGA & LEBAR */
 @media (min-width: 960px) {
   html[data-theme="swiss"] #app[data-tab="recent"] #lpanel {
     display: none !important;
@@ -1633,21 +1633,21 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
   }
 
   /* === MODE NAVBAR ATAS ===
-     Col 1 (236px, Row 1/-1): Sidebar Daftar Karakter full-height di paling depan menimpa baris atas
-     Col 2-3, Row 1 (64px): Navbar atas (#rail) sejajar penuh tanpa margin kosong
-     Col 2 (324px, Row 2): Panel Detail Karakter (#dpanel) di sisi kiri chat
-     Col 3 (1fr, Row 2): Area Chat (#chatview) */
+     Col 1 (204px, Row 1/-1): Sidebar Daftar Karakter full-height di paling depan menimpa navbar
+     Col 2-3, Row 1 (60px): Navbar atas (#rail) sejajar penuh
+     Col 2 (268px, Row 2): Panel Detail Karakter (#dpanel) ringkas & tenang di sisi kiri chat
+     Col 3 (1fr, Row 2): Area Chat (#chatview) LEGA memenuhi sisa layar */
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"],
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].lp-off,
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].dp-on,
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].dp-on.lp-off {
-    grid-template-rows: 64px minmax(0, 1fr) !important;
-    grid-template-columns: 236px 324px minmax(0, 1fr) !important;
+    grid-template-rows: 60px minmax(0, 1fr) !important;
+    grid-template-columns: 204px 268px minmax(0, 1fr) !important;
     gap: 0 !important;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"]:not(.open),
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"]:not(.open).lp-off {
-    grid-template-columns: 236px minmax(0, 1fr) !important;
+    grid-template-columns: 204px minmax(0, 1fr) !important;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-chat-bar {
     grid-column: 1 !important;
@@ -1661,27 +1661,27 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
     gap: 0;
     border-bottom: 0;
     border-right: 1px solid var(--lm-border);
-    background: #0a0a0d;
+    background: #09090c;
     z-index: 45;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-right {
     order: -1;
     width: 100%;
-    height: 64px;
-    padding: 0 12px;
-    gap: 8px;
+    height: 60px;
+    padding: 0 10px;
+    gap: 6px;
     border-bottom: 1px solid var(--lm-border);
     box-sizing: border-box;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-new {
     flex: 1;
-    height: 36px;
-    font-size: 12.5px;
-    padding: 0 12px;
+    height: 34px;
+    font-size: 12px;
+    padding: 0 10px;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-ico {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-pills {
     flex: 1;
@@ -1690,25 +1690,26 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
     align-items: stretch;
     overflow-x: hidden;
     overflow-y: auto;
-    gap: 3px;
-    padding: 10px 8px;
+    gap: 2px;
+    padding: 8px 6px;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-pill {
     width: 100%;
-    height: 44px;
+    height: 40px;
     padding: 0 10px 0 8px;
-    border-radius: 12px;
+    border-radius: 10px;
     background: transparent;
     border-color: transparent;
     justify-content: flex-start;
+    font-size: 12.5px;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-pill:hover {
     background: rgba(255, 255, 255, .04);
     border-color: transparent;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-pill.on {
-    background: var(--lm-acc-soft);
-    border-color: rgba(166, 232, 58, .42);
+    background: rgba(166, 232, 58, .10);
+    border-color: rgba(166, 232, 58, .28);
     color: var(--lm-acc);
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-cb-dot {
@@ -1717,8 +1718,9 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] #rail {
     grid-column: 2 / -1 !important;
     grid-row: 1 !important;
+    height: 60px;
     padding: 0 16px !important;
-    gap: 3px;
+    gap: 2px;
     z-index: 30;
   }
   html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] #rail .r-logo {
@@ -1740,13 +1742,13 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
     grid-row: 2 !important;
   }
 
-  /* === MODE NAVBAR KIRI: Col 1 = #rail (104px), Col 2 = #dpanel (336px), Col 3 = #chatview === */
+  /* === MODE NAVBAR KIRI: Col 1 = #rail (104px), Col 2 = #dpanel (276px), Col 3 = #chatview === */
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"],
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].lp-off,
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].dp-on,
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].dp-on.lp-off {
-    grid-template-rows: 58px minmax(0, 1fr) !important;
-    grid-template-columns: 104px 336px minmax(0, 1fr) !important;
+    grid-template-rows: 56px minmax(0, 1fr) !important;
+    grid-template-columns: 104px 276px minmax(0, 1fr) !important;
     gap: 0 !important;
   }
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"] #rail {
@@ -1756,7 +1758,7 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"] .lm-chat-bar {
     grid-column: 2 / -1 !important;
     grid-row: 1 !important;
-    height: 58px;
+    height: 56px;
   }
   html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].open #dpanel {
     grid-column: 2 !important;
@@ -1771,7 +1773,7 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
     grid-row: 2 !important;
   }
 
-  /* Gaya umum panel detail & area chat menyatu penuh tanpa celah luar yang berantakan */
+  /* Panel detail & area chat menyatu rapi tanpa celah berantakan */
   html[data-theme="swiss"] #app[data-tab="recent"].open #dpanel {
     display: flex !important;
     flex-direction: column;
@@ -1781,21 +1783,21 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
     width: auto !important;
     border: 0 !important;
     border-right: 1px solid var(--lm-border) !important;
-    background: #0d0d10 !important;
-    padding: 14px !important;
+    background: #0c0c0f !important;
+    padding: 12px !important;
     overflow: hidden;
   }
   html[data-theme="swiss"] #app[data-tab="recent"]:not(.open) #dpanel {
     display: none !important;
   }
   html[data-theme="swiss"] #app[data-tab="recent"]:not(.open) #cempty {
-    background: #111114;
+    background: #101014;
   }
   html[data-theme="swiss"] #app[data-tab="recent"].open #chatview {
     position: relative;
     margin: 0 !important;
     border-radius: 0 !important;
-    background: #111114;
+    background: #101014;
     border: 0 !important;
     overflow: hidden;
   }
@@ -1812,7 +1814,7 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
     flex-direction: column !important;
   }
   html[data-theme="swiss"] #app[data-tab="recent"] .lm-chat-bar {
-    height: 60px;
+    height: 58px;
     padding: 0 12px;
     flex: none;
   }
@@ -1830,11 +1832,11 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
   html[data-theme="swiss"] #app[data-tab="recent"] #dpanel {
     background: var(--lm-bg) !important;
     border-bottom: 1px solid var(--lm-border);
-    border-radius: 0 0 24px 24px;
+    border-radius: 0 0 22px 22px;
   }
 }
 
-/* === KOLOM KARTU KARAKTER (#dpanel) === */
+/* === PANEL DETAIL KARAKTER (#dpanel) — RINGKAS, TENANG, MINIM NOISE === */
 html[data-theme="swiss"] #dpanel .dp-head {
   display: none;
 }
@@ -1848,7 +1850,7 @@ html[data-theme="swiss"] #dpanel .dp-head {
 html[data-theme="swiss"] #dpanel .dp-scroll {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   padding: 0;
   height: 100%;
   overflow-y: auto;
@@ -1863,11 +1865,11 @@ html[data-theme="swiss"] #dpanel .dp-scroll::-webkit-scrollbar {
 html[data-theme="swiss"] #dpanel .rprof {
   grid-column: 1 / -1;
   position: relative;
-  height: 216px;
-  border-radius: 18px;
+  height: 196px;
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid var(--lm-border);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--char-color, #8ec5ff) 32%, #111114), #111114);
+  border: 1px solid rgba(255, 255, 255, .07);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--char-color, #8ec5ff) 28%, #121216), #121216);
   padding: 0;
   margin: 0;
   display: block;
@@ -1879,99 +1881,99 @@ html[data-theme="swiss"] #dpanel .rprof #rpfp {
   height: 100%;
   border-radius: 0;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 18%;
 }
 html[data-theme="swiss"] #dpanel .rprof::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(9, 9, 11, .05) 18%, color-mix(in srgb, var(--char-color, #8ec5ff) 18%, rgba(17, 17, 20, .72)) 68%, rgba(17, 17, 20, .96) 100%);
+  background: linear-gradient(180deg, rgba(9, 9, 11, .04) 22%, rgba(12, 12, 16, .76) 72%, rgba(12, 12, 16, .96) 100%);
 }
 html[data-theme="swiss"] #dpanel .rprof > div {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 html[data-theme="swiss"] #dpanel .rprof > div::before {
   content: "● ONLINE";
   font-family: var(--lm-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: .12em;
   color: var(--lm-acc);
 }
 html[data-theme="swiss"] #dpanel #rname {
   font-family: var(--lm-sans);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: -.045em;
-  line-height: 1;
+  letter-spacing: -.04em;
+  line-height: 1.05;
   color: #ffffff;
 }
 html[data-theme="swiss"] #dpanel #rtag {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, .74);
+  font-size: 12px;
+  color: rgba(255, 255, 255, .72);
 }
 
-/* 2. Hubungan & Mood, 3. Persona, 4. Perjalanan */
+/* 2. Kartu lembut tanpa border kasar */
 html[data-theme="swiss"] #dpanel .rsec {
-  background: #141418;
-  border: 1px solid var(--lm-border);
-  border-radius: 16px;
-  padding: 13px 14px;
+  background: rgba(255, 255, 255, .028);
+  border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 14px;
+  padding: 11px 12px;
   margin: 0;
 }
 html[data-theme="swiss"] #dpanel .rsec h3 {
   font-family: var(--lm-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--lm-muted);
-  margin: 0 0 6px;
+  margin: 0 0 5px;
 }
 html[data-theme="swiss"] #dpanel #dpers {
   grid-column: 1 / -1;
   order: 3;
-  padding: 3px;
+  padding: 2px;
 }
 html[data-theme="swiss"] #dpanel #dpers .rdesc {
   display: none;
 }
 html[data-theme="swiss"] #dpanel #pecard {
   width: 100%;
-  min-height: 42px;
-  padding: 8px 12px;
-  border-radius: 13px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 11px;
   background: transparent;
   border: 0;
 }
 html[data-theme="swiss"] #dpanel #pecard .pe-l {
   font-family: var(--lm-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--lm-muted);
 }
 html[data-theme="swiss"] #dpanel #pecard .pe-v {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--lm-text);
 }
 
-/* Hubungan (col 1) & Mood (col 2) sejajar */
+/* Hubungan & Mood sejajar */
 html[data-theme="swiss"] #dpanel .rsec:has(#rstage),
 html[data-theme="swiss"] #dpanel .rsec:has(#rmood) {
   order: 2;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 html[data-theme="swiss"] #dpanel .rsec:has(#rstage) .rdesc,
 html[data-theme="swiss"] #dpanel .rsec:has(#rmood) .rdesc {
@@ -1985,22 +1987,22 @@ html[data-theme="swiss"] #dpanel .rline {
 }
 html[data-theme="swiss"] #dpanel #rstage,
 html[data-theme="swiss"] #dpanel #rmood {
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: -.03em;
+  letter-spacing: -.025em;
   color: var(--lm-text);
 }
 html[data-theme="swiss"] #dpanel #rrel,
 html[data-theme="swiss"] #dpanel #rmv {
   font-family: var(--lm-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--lm-muted);
 }
 html[data-theme="swiss"] #dpanel .rbar {
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
-  background: var(--lm-deep);
-  border: 1px solid var(--lm-border);
+  background: rgba(255, 255, 255, .07);
+  border: 0;
   overflow: hidden;
   margin-top: 3px;
 }
@@ -2009,7 +2011,7 @@ html[data-theme="swiss"] #dpanel .rbar i {
   border-radius: 999px;
 }
 
-/* Perjalanan: sembunyikan kartu jika belum terisi */
+/* Perjalanan: 2 baris rapi + fade halus di tepi agar tidak pernah tampak terpotong kasar */
 html[data-theme="swiss"] #dpanel .rsec:has(#rsteps:empty) {
   display: none;
 }
@@ -2022,31 +2024,48 @@ html[data-theme="swiss"] #dpanel #rsteps {
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 8px;
-  padding: 6px 2px 2px;
-  margin: 0;
+  gap: 6px;
+  padding: 6px 14px 2px;
+  margin: 0 -10px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-behavior: smooth;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
 html[data-theme="swiss"] #dpanel #rsteps::-webkit-scrollbar {
   display: none;
 }
 html[data-theme="swiss"] #dpanel #rsteps li {
   flex: 0 0 auto;
-  min-width: 72px;
+  min-width: 74px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
+  gap: 5px;
   padding: 4px 6px;
   border: 0;
   font-size: 11px;
   line-height: 1.25;
   white-space: nowrap;
   color: var(--lm-muted);
+}
+html[data-theme="swiss"] #dpanel #rsteps li > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+html[data-theme="swiss"] #dpanel #rsteps .lm-st-n {
+  font-size: 11px;
+  font-weight: 700;
+}
+html[data-theme="swiss"] #dpanel #rsteps .lm-st-l {
+  font-family: var(--lm-mono);
+  font-size: 9.5px;
+  opacity: .72;
 }
 html[data-theme="swiss"] #dpanel #rsteps small {
   display: none;
@@ -2055,16 +2074,14 @@ html[data-theme="swiss"] #dpanel #rsteps li.cur,
 html[data-theme="swiss"] #dpanel #rsteps li.now,
 html[data-theme="swiss"] #dpanel #rsteps li.on {
   color: var(--lm-acc);
-  font-weight: 800;
-  font-size: 11px;
 }
 html[data-theme="swiss"] #dpanel #rsteps li::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   margin-top: 0;
   border-radius: 50%;
-  background: var(--lm-border-hi);
+  background: rgba(255, 255, 255, .2);
   display: block;
 }
 html[data-theme="swiss"] #dpanel #rsteps li.done::before {
@@ -2073,92 +2090,103 @@ html[data-theme="swiss"] #dpanel #rsteps li.done::before {
 html[data-theme="swiss"] #dpanel #rsteps li.cur::before,
 html[data-theme="swiss"] #dpanel #rsteps li.now::before,
 html[data-theme="swiss"] #dpanel #rsteps li.on::before {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   background: var(--lm-acc);
-  box-shadow: 0 0 0 4px var(--lm-acc-soft);
+  box-shadow: 0 0 0 3px var(--lm-acc-soft);
 }
 
-/* Kotak memori & Reset */
+/* Kotak memori & Reset — ringkas & tidak memakan ruang berlebih */
 html[data-theme="swiss"] #dpanel .sgroup {
   grid-column: 1 / -1;
   order: 5;
   margin: 0;
-  border-radius: 16px;
-  background: #141418;
-  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .028);
+  border: 1px solid rgba(255, 255, 255, .06);
+}
+html[data-theme="swiss"] #dpanel .sgroup .srow {
+  padding: 10px 12px;
+}
+html[data-theme="swiss"] #dpanel .sgroup .srow b {
+  font-size: 13px;
+}
+html[data-theme="swiss"] #dpanel .sgroup .srow i {
+  font-size: 11px;
+  line-height: 1.35;
 }
 
-/* === KOLOM KANAN: AREA CHAT (#chatview) === */
+/* === KOLOM KANAN: AREA CHAT (#chatview) — LEBAR, TENANG, TERSTRUKTUR === */
+html[data-theme="swiss"] #chatview > header {
+  height: 48px;
+  padding: 0 22px;
+  background: #101014;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 @media (min-width: 960px) {
-  html[data-theme="swiss"] #chatview > header {
-    position: absolute;
-    top: 14px;
-    right: 20px;
-    width: auto;
-    height: auto;
-    padding: 4px 6px;
-    border-radius: 999px;
-    background: rgba(20, 20, 24, .88);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--lm-border);
-    z-index: 10;
-    gap: 2px;
-  }
   html[data-theme="swiss"] #chatview > header #back,
   html[data-theme="swiss"] #chatview > header #lpopen,
   html[data-theme="swiss"] #chatview > header #hpfp,
-  html[data-theme="swiss"] #chatview > header .who,
   html[data-theme="swiss"] #chatview > header #dtoggle,
   html[data-theme="swiss"] #chatview > header #find {
     display: none !important;
   }
-}
-@media (max-width: 959px) {
-  html[data-theme="swiss"] #chatview > header {
-    height: 50px;
-    padding: 0 14px;
-    background: transparent;
-    border-bottom: 1px solid var(--lm-border);
+  html[data-theme="swiss"] #chatview > header .who {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    pointer-events: none;
+  }
+  html[data-theme="swiss"] #chatview > header #hname {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--lm-text);
+  }
+  html[data-theme="swiss"] #chatview > header #hsub {
+    font-size: 12px;
+    color: var(--lm-muted);
   }
 }
 
-/* Area Pesan sejajar persis dengan lebar composer (maks 780px) */
+/* Area Pesan: MEMENUHI LEBAR PANEL CHAT dengan padding proporsional (tidak sempit di tengah) */
 html[data-theme="swiss"] #chat {
   display: flex;
   flex-direction: column;
-  padding: 20px 28px 12px;
+  padding: 18px 28px 14px;
   background: transparent;
 }
 html[data-theme="swiss"] #chat > * {
   width: 100%;
-  max-width: 780px;
+  max-width: 1040px;
   margin-left: auto;
   margin-right: auto;
 }
 
-/* Penanda tanggal: pil kecil bergaris */
+/* Penanda tanggal */
 html[data-theme="swiss"] #chat .day {
   width: auto;
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--lm-deep);
-  border: 1px solid var(--lm-border);
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .07);
   font-family: var(--lm-mono);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .08em;
   color: var(--lm-muted);
-  margin: 6px auto 18px;
+  margin: 4px auto 18px;
 }
 
-/* Pesan Karakter (.row.them): TANPA gelembung, avatar 36px + nama + jam mono di atas teks */
+/* Pesan Karakter (.row.them) */
 html[data-theme="swiss"] #chat .row.them {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
   margin-bottom: 18px;
 }
 html[data-theme="swiss"] #chat .row.them .lm-mhead {
@@ -2167,14 +2195,14 @@ html[data-theme="swiss"] #chat .row.them .lm-mhead {
   gap: 10px;
 }
 html[data-theme="swiss"] #chat .row.them .lm-mav {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--lm-border);
 }
 html[data-theme="swiss"] #chat .row.them .lm-mnm {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--lm-text);
 }
@@ -2187,8 +2215,8 @@ html[data-theme="swiss"] #chat .row.them .bub {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  padding: 0 0 0 44px !important;
-  max-width: 100%;
+  padding: 0 0 0 42px !important;
+  max-width: 82%;
   color: var(--lm-text);
 }
 html[data-theme="swiss"] #chat .row.them .bub .txt {
@@ -2205,9 +2233,9 @@ html[data-theme="swiss"] #chat .row.them .bub > .ts {
   display: none;
 }
 
-/* Voice Note (.vn): kartu pemutar audio pas & penuh + transkrip bersih tanpa kotak bubble ganda */
+/* Voice Note (.vn): kompak & bersih */
 html[data-theme="swiss"] #chat .row.them .vcol {
-  padding-left: 44px;
+  padding-left: 42px;
   max-width: min(640px, 100%);
   width: 100%;
   display: flex;
@@ -2216,11 +2244,11 @@ html[data-theme="swiss"] #chat .row.them .vcol {
   gap: 8px;
 }
 html[data-theme="swiss"] #chat .row.them .vcol > .bub:first-child {
-  padding: 12px 14px !important;
-  border-radius: 18px !important;
-  background: #17171c !important;
-  border: 1px solid var(--lm-border) !important;
-  width: 316px;
+  padding: 11px 14px !important;
+  border-radius: 16px !important;
+  background: #17171d !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  width: 310px;
   max-width: 100%;
 }
 html[data-theme="swiss"] #chat .row.them .vcol .vn {
@@ -2228,7 +2256,7 @@ html[data-theme="swiss"] #chat .row.them .vcol .vn {
   gap: 10px;
 }
 html[data-theme="swiss"] #chat .row.them .vcol .vfoot {
-  margin-top: 8px;
+  margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid rgba(255, 255, 255, .06);
 }
@@ -2265,7 +2293,7 @@ html[data-theme="swiss"] #chat .vn .dur {
   color: var(--lm-muted);
 }
 
-/* Pesan Kamu (.row.me): balon rata kanan berwarna char-color, teks gelap, sudut kanan atas runcing */
+/* Pesan Kamu (.row.me) */
 html[data-theme="swiss"] #chat .row.me {
   display: flex;
   flex-direction: column;
@@ -2276,11 +2304,11 @@ html[data-theme="swiss"] #chat .row.me .bub {
   background: var(--char-color, #8ec5ff) !important;
   color: #0b0b0f !important;
   border: 0 !important;
-  border-radius: 20px 6px 20px 20px !important;
-  padding: 12px 16px !important;
+  border-radius: 18px 6px 18px 18px !important;
+  padding: 11px 15px !important;
   font-size: 15px;
   line-height: 1.55;
-  max-width: min(520px, 82%);
+  max-width: min(560px, 76%);
 }
 html[data-theme="swiss"] #chat .row.me .bub .txt,
 html[data-theme="swiss"] #chat .row.me .bub .txt em {
@@ -2295,26 +2323,27 @@ html[data-theme="swiss"] #chat .row.me .bub .ts::after {
   content: " · Kamu";
 }
 
-/* === KOLOM KETIK MENGAMBANG (sejajar persis dengan area pesan, maks 780px) === */
+/* === KOLOM KETIK LEBAR & TENANG (sejajar penuh dengan area chat) === */
 html[data-theme="swiss"] #chatview footer {
   position: relative;
-  width: calc(100% - 56px);
-  max-width: 780px;
+  width: calc(100% - 48px);
+  max-width: 1040px;
   margin: 0 auto 16px;
-  padding: 12px 14px 10px;
-  border-radius: 24px;
-  background: #17171c;
-  border: 1px solid var(--lm-border-hi);
+  padding: 11px 14px 10px;
+  border-radius: 20px;
+  background: #17171d;
+  border: 1px solid rgba(255, 255, 255, .10);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-rows: auto auto;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, .75);
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, .65);
+  transition: border-color .16s, box-shadow .16s;
 }
 html[data-theme="swiss"] #chatview footer:focus-within {
-  border-color: var(--lm-acc);
-  box-shadow: 0 0 0 3px rgba(166, 232, 58, .12), 0 14px 34px -16px rgba(0, 0, 0, .75);
+  border-color: rgba(166, 232, 58, .55);
+  box-shadow: 0 0 0 2px rgba(166, 232, 58, .10), 0 10px 28px -14px rgba(0, 0, 0, .65);
 }
 html[data-theme="swiss"] #chat #goon {
   display: none !important;
@@ -2348,11 +2377,11 @@ html[data-theme="swiss"] #chatview footer .lm-c-acts {
   min-width: 0;
 }
 html[data-theme="swiss"] #chatview footer .lm-c-acts button {
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 999px;
-  background: #111114;
-  border: 1px solid var(--lm-border);
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .07);
   color: var(--lm-muted);
   font-family: var(--lm-sans);
   font-size: 12px;
@@ -2362,27 +2391,27 @@ html[data-theme="swiss"] #chatview footer .lm-c-acts button {
   transition: border-color .15s, color .15s, background .15s;
 }
 html[data-theme="swiss"] #chatview footer .lm-c-acts button:hover {
-  border-color: var(--lm-acc);
+  border-color: rgba(166, 232, 58, .45);
   color: var(--lm-acc);
   background: var(--lm-acc-soft);
 }
 html[data-theme="swiss"] #chatview footer #vnbtn {
   grid-column: 2;
   grid-row: 2;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: #111114;
-  border: 1px solid var(--lm-border-hi);
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .10);
   color: var(--lm-text);
 }
 html[data-theme="swiss"] #chatview footer #send {
   grid-column: 3;
   grid-row: 2;
   width: auto !important;
-  min-width: 94px;
-  height: 38px;
-  padding: 0 16px !important;
+  min-width: 90px;
+  height: 36px;
+  padding: 0 15px !important;
   border-radius: 999px !important;
   background: var(--lm-acc) !important;
   color: var(--lm-acc-on) !important;
@@ -2394,13 +2423,18 @@ html[data-theme="swiss"] #chatview footer #send {
   font-size: 13px;
   font-weight: 800;
   white-space: nowrap;
+  opacity: 1 !important;
+}
+html[data-theme="swiss"] #chatview footer #send:disabled {
+  background: rgba(166, 232, 58, .18) !important;
+  color: var(--lm-acc) !important;
 }
 html[data-theme="swiss"] #chatview footer #send::before {
   content: "Kirim";
 }
 html[data-theme="swiss"] #chatview footer #send svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   transform: rotate(-90deg);
 }
 html[data-theme="swiss"] #chatview footer #qrrow {

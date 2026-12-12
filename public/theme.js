@@ -745,12 +745,23 @@
       }
     }
 
-    // Pusatkan tahap aktif (.cur) di stepper Perjalanan agar langsung terlihat
-    const curStep = document.querySelector('#rsteps li.cur');
-    if (curStep && curStep.parentElement) {
-      const box = curStep.parentElement;
-      const targetLeft = curStep.offsetLeft - (box.clientWidth / 2) + (curStep.clientWidth / 2);
-      if (Number.isFinite(targetLeft)) box.scrollLeft = Math.max(0, targetLeft);
+    // Rapikan teks stepper Perjalanan menjadi 2 baris (Nama tahap + Lv) & pusatkan tahap aktif
+    const rstepsEl = document.getElementById('rsteps');
+    if (rstepsEl) {
+      rstepsEl.querySelectorAll('li > div').forEach(d => {
+        if (d.dataset.lmFmt) return;
+        const raw = (d.firstChild && d.firstChild.nodeType === 3 ? d.firstChild.textContent : d.textContent || '').trim();
+        const parts = raw.split(' · ');
+        if (parts.length >= 2) {
+          d.dataset.lmFmt = '1';
+          d.innerHTML = '<span class="lm-st-n">' + esc(parts[0]) + '</span><span class="lm-st-l">' + esc(parts[1]) + '</span>';
+        }
+      });
+      const curStep = rstepsEl.querySelector('li.cur');
+      if (curStep) {
+        const targetLeft = curStep.offsetLeft - (rstepsEl.clientWidth / 2) + (curStep.clientWidth / 2);
+        if (Number.isFinite(targetLeft)) rstepsEl.scrollLeft = Math.max(0, targetLeft);
+      }
     }
 
     // Pasang header avatar + nama di atas setiap pesan karakter (.row.them) agar tampil tanpa gelembung seperti AI chat
