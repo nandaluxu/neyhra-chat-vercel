@@ -1,4 +1,4 @@
-/* ===== theme.js (v8): Tema 2 "Lime Bento" (Beranda + Navbar 2 Posisi Atas/Kiri) =====
+/* ===== theme.js (v9): Tema 2 "Lime Bento" (Beranda + Navbar 2 Posisi Atas/Kiri) =====
    Hanya aktif saat <html data-theme="swiss"> (diatur lewat Pengaturan > Tampilan > Tema tampilan).
    Seluruh data karakter, online, dompet, level, dan rekomendasi disinkronkan langsung dari aplikasi.
    Tema 1 (Default) tetap 100% utuh dan tidak disentuh. */
@@ -699,27 +699,41 @@
       inp.placeholder = 'Ketik pesan ke ' + shortOf(c) + '…';
     }
 
-    // Sinkronkan pil obrolan dari #lplist ke header 76px
-    if (chatBar && lpList) {
+    // Sinkronkan pil obrolan dari #lplist (fallback ke #bstrip / daftar karakter) ke header 76px
+    if (chatBar) {
       const box = chatBar.querySelector('#lm-cb-pills');
       if (box) {
-        const items = [...lpList.children].filter(el => el.matches && el.matches('button, .lp-item, [role="listitem"]'));
+        const items = lpList ? [...lpList.children].filter(el => !el.classList.contains('hide') && (el.querySelector('img') || el.textContent.trim())) : [];
         box.innerHTML = '';
-        items.slice(0, 18).forEach(src => {
-          const imgEl = src.querySelector('img');
-          const nameEl = src.querySelector('b, .lp-name, strong');
-          const isOn = src.classList.contains('on') || src.classList.contains('sel') || src.getAttribute('aria-current') === 'true';
-          const unread = !!src.querySelector('.lp-dot, .unread, .badge:not(.hide)');
-          const pill = document.createElement('button');
-          pill.type = 'button';
-          pill.className = 'lm-cb-pill' + (isOn ? ' on' : '');
-          pill.innerHTML =
-            (imgEl ? '<img src="' + esc(imgEl.src) + '" alt="">' : '') +
-            '<span>' + esc(nameEl ? nameEl.textContent.trim() : 'Obrolan') + '</span>' +
-            (unread ? '<i class="lm-cb-dot" aria-hidden="true"></i>' : '');
-          pill.addEventListener('click', () => src.click());
-          box.appendChild(pill);
-        });
+        if (items.length) {
+          items.slice(0, 18).forEach(src => {
+            const imgEl = src.querySelector('img');
+            const nameEl = src.querySelector('b, .lp-name, .name, strong, span');
+            const nm = nameEl ? nameEl.textContent.trim() : src.textContent.trim().split('\n')[0];
+            const isOn = src.classList.contains('on') || src.classList.contains('sel') || src.classList.contains('cur') || src.getAttribute('aria-current') === 'true' || (c && nm.toLowerCase() === shortOf(c).toLowerCase());
+            const unread = !!src.querySelector('.lp-dot, .unread, .badge:not(.hide)');
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'lm-cb-pill' + (isOn ? ' on' : '');
+            pill.innerHTML =
+              (imgEl ? '<img src="' + esc(imgEl.src) + '" alt="">' : '') +
+              '<span>' + esc(nm || 'Obrolan') + '</span>' +
+              (unread ? '<i class="lm-cb-dot" aria-hidden="true"></i>' : '');
+            pill.addEventListener('click', () => src.click());
+            box.appendChild(pill);
+          });
+        } else {
+          const fallback = pickHeroChars(getChars());
+          if (c && !fallback.some(x => x.id === c.id)) fallback.unshift(c);
+          fallback.slice(0, 8).forEach(chItem => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'lm-cb-pill' + (c && chItem.id === c.id ? ' on' : '');
+            pill.innerHTML = '<img src="' + esc(imgOf(chItem)) + '" alt=""><span>' + esc(shortOf(chItem)) + '</span>';
+            pill.addEventListener('click', () => { if (window.NC_LIME) window.NC_LIME.open(chItem.id); });
+            box.appendChild(pill);
+          });
+        }
       }
     }
 
