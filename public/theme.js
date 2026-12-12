@@ -1,4 +1,4 @@
-/* ===== theme.js (v9): Tema 2 "Lime Bento" (Beranda + Navbar 2 Posisi Atas/Kiri) =====
+/* ===== theme.js (v10): Tema 2 "Lime Bento" (Beranda + Navbar 2 Posisi Atas/Kiri) =====
    Hanya aktif saat <html data-theme="swiss"> (diatur lewat Pengaturan > Tampilan > Tema tampilan).
    Seluruh data karakter, online, dompet, level, dan rekomendasi disinkronkan langsung dari aplikasi.
    Tema 1 (Default) tetap 100% utuh dan tidak disentuh. */
@@ -708,8 +708,8 @@
         if (items.length) {
           items.slice(0, 18).forEach(src => {
             const imgEl = src.querySelector('img');
-            const nameEl = src.querySelector('b, .lp-name, .name, strong, span');
-            const nm = nameEl ? nameEl.textContent.trim() : src.textContent.trim().split('\n')[0];
+            const nameEl = src.querySelector('.lp-name') || src.querySelector('b') || src.querySelector('strong');
+            const nm = (nameEl && nameEl.textContent.trim()) || src.getAttribute('title') || 'Obrolan';
             const isOn = src.classList.contains('on') || src.classList.contains('sel') || src.classList.contains('cur') || src.getAttribute('aria-current') === 'true' || (c && nm.toLowerCase() === shortOf(c).toLowerCase());
             const unread = !!src.querySelector('.lp-dot, .unread, .badge:not(.hide)');
             const pill = document.createElement('button');
@@ -735,6 +735,14 @@
           });
         }
       }
+    }
+
+    // Pusatkan tahap aktif (.cur) di stepper Perjalanan agar langsung terlihat
+    const curStep = document.querySelector('#rsteps li.cur');
+    if (curStep && curStep.parentElement) {
+      const box = curStep.parentElement;
+      const targetLeft = curStep.offsetLeft - (box.clientWidth / 2) + (curStep.clientWidth / 2);
+      if (Number.isFinite(targetLeft)) box.scrollLeft = Math.max(0, targetLeft);
     }
 
     // Pasang header avatar + nama di atas setiap pesan karakter (.row.them) agar tampil tanpa gelembung seperti AI chat

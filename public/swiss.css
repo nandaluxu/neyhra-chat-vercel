@@ -1,4 +1,4 @@
-/* ===== Tema 2: Lime Bento — Neyhra Chat Beranda + Navbar 2 Posisi (v12) =====
+/* ===== Tema 2: Lime Bento — Neyhra Chat Beranda + Navbar 2 Posisi (v13) =====
    Berdasarkan spesifikasi design (9).md (Desain 5 — Gaya Lime).
    Seluruh aturan di-scope ketat ke html[data-theme="swiss"] sehingga Tema 1 (Default) 100% utuh. */
 
@@ -1618,50 +1618,102 @@ html[data-theme="swiss"] .lm-cb-ico:hover {
   }
 }
 
-/* Desktop >= 960px: Layout 2 Kolom (Kartu Karakter 372px kiri + Area Chat fleksibel kanan), tanpa #rail & #lpanel */
+/* Desktop >= 960px: Navbar (#rail) TETAP TAMPIL (baik mode Atas maupun Kiri) + Bar Pil Obrolan + 2 Kolom Chat Fokus */
 @media (min-width: 960px) {
-  html[data-theme="swiss"] #app[data-tab="recent"],
-  html[data-theme="swiss"] #app[data-tab="recent"].lp-off,
-  html[data-theme="swiss"] #app[data-tab="recent"].dp-on,
-  html[data-theme="swiss"] #app[data-tab="recent"].dp-on.lp-off {
-    grid-template-rows: 76px minmax(0, 1fr) !important;
-    grid-template-columns: 388px minmax(0, 1fr) !important;
-    gap: 0 !important;
-  }
-  html[data-theme="swiss"] #app[data-tab="recent"] #rail,
   html[data-theme="swiss"] #app[data-tab="recent"] #lpanel {
     display: none !important;
   }
+  html[data-theme="swiss"] #app[data-tab="recent"] .lm-cb-logo,
+  html[data-theme="swiss"] #app[data-tab="recent"] .lm-cb-sep {
+    display: none;
+  }
   html[data-theme="swiss"] #app[data-tab="recent"] .lm-chat-bar {
+    height: 62px;
+    padding: 0 18px;
+    background: rgba(9, 9, 11, .75);
+  }
+
+  /* Mode Navbar ATAS di halaman Chat: Row 1 = #rail (64px), Row 2 = .lm-chat-bar (62px), Row 3 = 388px #dpanel + 1fr #chatview */
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"],
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].lp-off,
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].dp-on,
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].dp-on.lp-off {
+    grid-template-rows: 64px 62px minmax(0, 1fr) !important;
+    grid-template-columns: 388px minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] #rail {
     grid-column: 1 / -1 !important;
     grid-row: 1 !important;
   }
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"] .lm-chat-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].open #dpanel {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+  }
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"].open #chatview {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+  }
+  html[data-theme="swiss"]:not([data-lm-nav="left"]) #app[data-tab="recent"]:not(.open) #cempty {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+
+  /* Mode Navbar KIRI di halaman Chat: Col 1 = #rail (104px), Col 2 = 388px #dpanel, Col 3 = 1fr #chatview */
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"],
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].lp-off,
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].dp-on,
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].dp-on.lp-off {
+    grid-template-rows: 62px minmax(0, 1fr) !important;
+    grid-template-columns: 104px 388px minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"] #rail {
+    grid-column: 1 !important;
+    grid-row: 1 / -1 !important;
+  }
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"] .lm-chat-bar {
+    grid-column: 2 / -1 !important;
+    grid-row: 1 !important;
+  }
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].open #dpanel {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"].open #chatview {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+  }
+  html[data-theme="swiss"][data-lm-nav="left"] #app[data-tab="recent"]:not(.open) #cempty {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+  }
+
+  /* Gaya umum panel kiri & kanan chat di desktop */
   html[data-theme="swiss"] #app[data-tab="recent"].open #dpanel {
     display: flex !important;
     flex-direction: column;
-    grid-column: 1 !important;
-    grid-row: 2 !important;
     position: relative !important;
     transform: none !important;
     visibility: visible !important;
     width: auto !important;
     border: 0 !important;
     background: transparent !important;
-    padding: 16px 8px 16px 16px !important;
+    padding: 14px 8px 14px 16px !important;
     overflow: hidden;
   }
   html[data-theme="swiss"] #app[data-tab="recent"]:not(.open) #dpanel {
     display: none !important;
   }
   html[data-theme="swiss"] #app[data-tab="recent"]:not(.open) #cempty {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
     background: transparent;
   }
   html[data-theme="swiss"] #app[data-tab="recent"].open #chatview {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
-    margin: 16px 16px 16px 8px;
+    margin: 14px 16px 14px 8px;
     border-radius: 24px;
     background: #111114;
     border: 1px solid var(--lm-border);
@@ -1884,26 +1936,32 @@ html[data-theme="swiss"] #dpanel .rsec:has(#rsteps) {
 html[data-theme="swiss"] #dpanel #rsteps {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 4px 0 0;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 2px 4px;
   margin: 0;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+html[data-theme="swiss"] #dpanel #rsteps::-webkit-scrollbar {
+  display: none;
 }
 html[data-theme="swiss"] #dpanel #rsteps li {
-  flex: 1;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 4px;
-  padding: 6px 2px;
+  gap: 6px;
+  padding: 4px 6px;
   border: 0;
-  font-size: 10px;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
   color: var(--lm-muted);
 }
 html[data-theme="swiss"] #dpanel #rsteps small {
@@ -2134,12 +2192,18 @@ html[data-theme="swiss"] #chatview footer:focus-within {
   border-color: var(--lm-acc);
   box-shadow: 0 0 0 3px rgba(166, 232, 58, .12), 0 14px 34px -16px rgba(0, 0, 0, .75);
 }
+html[data-theme="swiss"] #chat #goon {
+  display: none !important;
+}
 html[data-theme="swiss"] #chatview footer #inp {
   grid-column: 1 / -1;
   grid-row: 1;
   width: 100%;
-  background: transparent;
-  border: 0;
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
   padding: 4px 6px;
   font-size: 15px;
   color: var(--lm-text);
@@ -2191,17 +2255,21 @@ html[data-theme="swiss"] #chatview footer #vnbtn {
 html[data-theme="swiss"] #chatview footer #send {
   grid-column: 3;
   grid-row: 2;
+  width: auto !important;
+  min-width: 96px;
   height: 42px;
-  padding: 0 18px;
-  border-radius: 999px;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
   background: var(--lm-acc) !important;
   color: var(--lm-acc-on) !important;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font-family: var(--lm-sans);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
+  white-space: nowrap;
 }
 html[data-theme="swiss"] #chatview footer #send::before {
   content: "Kirim";
