@@ -1,4 +1,4 @@
-/* ===== theme.js: Pengalih Tema Tampilan (Default vs Swiss Design) + Spec-Bar Beranda Swiss =====
+/* ===== theme.js: Pengalih Tema Tampilan (Default vs Swiss Design) + Utility Bar Beranda Swiss =====
    Disimpan di localStorage ('theme': 'default' | 'swiss', 'sw_dens': 'std' | 'compact' | 'list').
    Tersedia di Pengaturan > Tampilan (#seg-theme). Tidak menyentuh fitur atau data obrolan apa pun. */
 (() => {
@@ -37,7 +37,6 @@
         b.setAttribute('aria-pressed', String(on));
       });
     }
-    // Sesuaikan posisi indikator rail (motion.js)
     window.dispatchEvent(new Event('resize'));
   }
 
@@ -51,7 +50,7 @@
     });
   }
 
-  /* ---------- Swiss Editorial Spec-Bar (hanya tampil saat data-theme="swiss") ---------- */
+  /* ---------- Swiss Unified Utility Strip (menggabungkan status online + jam WIB + density toggle) ---------- */
   if (menu) {
     const mTop = menu.querySelector('.m-top');
     const bar = document.createElement('div');
@@ -59,8 +58,8 @@
     bar.setAttribute('aria-label', 'Info edisi dan kerapatan katalog');
     bar.innerHTML =
       '<div class="sw-spec-l">' +
-        '<span class="sw-tag">ED.02 // SWISS</span>' +
-        '<span>CATALOGUE INDEX</span>' +
+        '<span class="sw-tag">SWISS // 02</span>' +
+        '<span class="sw-on hide" id="sw-on"><span id="sw-onum">0</span> online</span>' +
         '<span class="sw-clk" id="sw-clk">--:-- WIB</span>' +
       '</div>' +
       '<div class="sw-dens" role="group" aria-label="Kerapatan grid">' +
@@ -71,6 +70,23 @@
 
     if (mTop && mTop.parentNode) mTop.insertAdjacentElement('afterend', bar);
     else menu.prepend(bar);
+
+    // Sinkronkan jumlah online dari #online / #onum ke pill menyatu di sw-spec
+    const srcOnline = document.getElementById('online');
+    const srcNum = document.getElementById('onum');
+    const dstOnline = bar.querySelector('#sw-on');
+    const dstNum = bar.querySelector('#sw-onum');
+    const syncOnline = () => {
+      if (!srcOnline || !srcNum || !dstOnline || !dstNum) return;
+      dstNum.textContent = srcNum.textContent || '0';
+      dstOnline.classList.toggle('hide', srcOnline.classList.contains('hide'));
+    };
+    syncOnline();
+    if (srcOnline && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(syncOnline).observe(srcOnline, {
+        attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true
+      });
+    }
 
     const syncDens = () => {
       bar.querySelectorAll('.sw-dens button').forEach(b => {
@@ -91,7 +107,6 @@
     });
     syncDens();
 
-    // Jam monospasi ringkas (update tiap 30 detik, hanya saat tab terlihat & tema Swiss aktif)
     const clk = bar.querySelector('#sw-clk');
     const tickClock = () => {
       if (!clk || cur !== 'swiss' || document.hidden) return;

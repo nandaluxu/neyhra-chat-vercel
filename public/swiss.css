@@ -1,18 +1,20 @@
-/* ===== Tema 2: Swiss Design — Compact Rounded Bento Grid =====
+/* ===== Tema 2: Swiss Design — Unified Compact Rounded Bento =====
    Hanya aktif saat <html data-theme="swiss"> (diatur lewat Pengaturan > Tampilan > Tema tampilan).
    Seluruh aturan di-scope ketat ke html[data-theme="swiss"] sehingga Tema 1 (Default) tetap 100% utuh.
-   Ciri khas: Neo-Swiss compact bento grid, sudut membulat presisi (12px-20px), border tipis 1px,
-   tipografi grotesque + detail monospasi, kanvas kertas arsip, dan aksen Merah Swiss (#e11d2e). */
+   Prinsip desain: tonal surface layering yang menyatu (tanpa wireframe box-in-box),
+   asymmetric bento mosaic 12-kolom yang saling mengunci rapat, sudut membulat presisi,
+   tipografi grotesque + monospasi rapi, dan aksen Merah Swiss (#e11d2e) yang hemat & terukur. */
 
-/* ---------- 1. Variabel Warna, Radius & Tipografi ---------- */
+/* ---------- 1. Sistem Tonal & Token ---------- */
 html[data-theme="swiss"] {
-  --sw-canvas: #efeee9;
-  --sw-card: #ffffff;
-  --sw-sub: #f6f5f1;
-  --sw-ink: #111113;
-  --sw-mut: #626269;
-  --sw-border: rgba(17, 17, 19, .11);
-  --sw-border-hi: rgba(17, 17, 19, .26);
+  --sw-canvas: #ecebe6;
+  --sw-card: #f8f8f5;
+  --sw-tile: #ffffff;
+  --sw-tile-hv: #ffffff;
+  --sw-ink: #121214;
+  --sw-mut: #67676f;
+  --sw-border: rgba(18, 18, 20, .08);
+  --sw-border-hi: rgba(18, 18, 20, .20);
   --sw-red: #e11d2e;
   --sw-red-soft: rgba(225, 29, 46, .10);
   --sw-red-ink: #ffffff;
@@ -32,15 +34,16 @@ html[data-theme="swiss"] {
 
 @media (prefers-color-scheme: dark) {
   html[data-theme="swiss"] {
-    --sw-canvas: #09090b;
-    --sw-card: #121215;
-    --sw-sub: #18181c;
-    --sw-ink: #f4f4f0;
-    --sw-mut: #94949c;
-    --sw-border: rgba(244, 244, 240, .10);
-    --sw-border-hi: rgba(244, 244, 240, .24);
+    --sw-canvas: #0b0b0d;
+    --sw-card: #131317;
+    --sw-tile: #1a1a20;
+    --sw-tile-hv: #202027;
+    --sw-ink: #f3f3ef;
+    --sw-mut: #8e8e98;
+    --sw-border: rgba(255, 255, 255, .065);
+    --sw-border-hi: rgba(255, 255, 255, .17);
     --sw-red: #ff3b30;
-    --sw-red-soft: rgba(255, 59, 48, .15);
+    --sw-red-soft: rgba(255, 59, 48, .14);
     --sw-red-ink: #ffffff;
 
     --bg: var(--sw-canvas);
@@ -51,19 +54,22 @@ html[data-theme="swiss"] {
   }
 }
 
-/* ---------- 2. Aksen Global Swiss (Boot Veil, Nav Bar, Rail) ---------- */
+/* ---------- 2. Keselarasan Global: Rail, Progress Line, Boot Veil ---------- */
 html[data-theme="swiss"] #nav-bar {
   height: 2.5px;
   background: var(--sw-red);
 }
+html[data-theme="swiss"] #boot-veil {
+  background: var(--sw-canvas);
+}
 html[data-theme="swiss"] #boot-veil .bv-logo {
   border-radius: 14px;
-  border: 1px solid var(--sw-border-hi);
   background: var(--sw-card);
+  border: 1px solid var(--sw-border-hi);
 }
 html[data-theme="swiss"] #boot-veil .bv-name {
   font-family: var(--sw-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -71,6 +77,7 @@ html[data-theme="swiss"] #boot-veil .bv-bar::after {
   background: var(--sw-red);
 }
 
+/* Rail menyatu secara tonal dengan kanvas bento (tidak kontras putih mencolok) */
 html[data-theme="swiss"] #rail {
   background: var(--sw-card);
   border-right: 1px solid var(--sw-border);
@@ -79,8 +86,9 @@ html[data-theme="swiss"] #rail .r-item {
   border-radius: var(--sw-r-md);
 }
 html[data-theme="swiss"] #rail .r-item.on {
-  background: var(--sw-ink);
-  color: var(--sw-card);
+  background: var(--sw-tile);
+  color: var(--sw-ink);
+  box-shadow: inset 0 0 0 1px var(--sw-border-hi);
 }
 html[data-theme="swiss"] #rail-ind {
   background: var(--sw-red);
@@ -93,11 +101,12 @@ html[data-theme="swiss"] #rail-ind {
   }
   html[data-theme="swiss"] #rail .r-item.on {
     background: transparent;
+    box-shadow: none;
     color: var(--sw-ink);
   }
 }
 
-/* Sembunyikan dot-grid latar tema 1 saat di Beranda Swiss supaya kanvas bento bersih */
+/* Matikan latar dot-grid tema 1 saat Beranda Swiss aktif */
 html[data-theme="swiss"] #app[data-tab="home"] #bgfx {
   opacity: 0;
   pointer-events: none;
@@ -108,67 +117,45 @@ html[data-theme="swiss"] #app #menu {
   font-family: var(--sw-sans);
   background: var(--sw-canvas);
   padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 0px));
-  counter-reset: sw-card;
 }
 @media (min-width: 800px) {
   html[data-theme="swiss"] #app #menu {
-    padding: 20px 28px 36px;
+    padding: 18px 26px 40px;
   }
 }
 
-/* Wrapper lebar maksimal terpusat agar bento proporsional di layar lebar */
 html[data-theme="swiss"] #app #menu .m-top,
 html[data-theme="swiss"] #app #menu .sw-spec,
 html[data-theme="swiss"] #app #menu .m-body {
-  max-width: 1320px;
+  max-width: 1360px;
   width: 100%;
   margin-left: auto;
   margin-right: auto;
 }
 
-/* ---------- 4. Top Bar & Compact Swiss Spec-Bar ---------- */
-html[data-theme="swiss"] #app #menu .m-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+/* ---------- 4. Top Strip Tunggal (Hilangkan baris 'online' yang mengambang sendiri) ---------- */
+@media (min-width: 800px) {
+  /* Di desktop, .m-top hanya berisi #online — kita pindahkan/tampilkan menyatu di sw-spec */
+  html[data-theme="swiss"] #app #menu .m-top {
+    display: none;
+  }
 }
-html[data-theme="swiss"] #app #menu .m-logo {
-  border-radius: 10px;
-  border: 1px solid var(--sw-border);
-  background: var(--sw-card);
-}
-html[data-theme="swiss"] #app #menu .m-word {
-  font-family: var(--sw-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-html[data-theme="swiss"] #app #menu .m-wallet,
-html[data-theme="swiss"] #app #menu .m-online {
-  border-radius: 999px;
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
-  box-shadow: none;
-  font-family: var(--sw-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 5px 11px;
-}
-html[data-theme="swiss"] #app #menu .m-online::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  margin-right: 6px;
-  background: var(--sw-red);
-  vertical-align: middle;
+@media (max-width: 799px) {
+  html[data-theme="swiss"] #app #menu .m-top {
+    margin-bottom: 10px;
+  }
+  html[data-theme="swiss"] #app #menu .m-wallet,
+  html[data-theme="swiss"] #app #menu .m-online {
+    border-radius: 999px;
+    background: var(--sw-card);
+    border: 1px solid var(--sw-border);
+    box-shadow: none;
+    font-family: var(--sw-mono);
+    font-size: 11px;
+  }
 }
 
-/* Compact Swiss Spec-Bar (hanya tampil di tema Swiss) */
+/* Utility Header Bar yang ringan & menyatu (tanpa kotak berat terpisah) */
 .sw-spec {
   display: none;
 }
@@ -177,16 +164,11 @@ html[data-theme="swiss"] .sw-spec {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 7px 10px 7px 12px;
-  margin-bottom: 12px;
-  border-radius: var(--sw-r-md);
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
+  gap: 10px;
+  padding: 2px 2px 12px;
   font-family: var(--sw-mono);
   font-size: 11px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  letter-spacing: .04em;
   color: var(--sw-mut);
 }
 html[data-theme="swiss"] .sw-spec-l {
@@ -198,12 +180,15 @@ html[data-theme="swiss"] .sw-spec-l {
 html[data-theme="swiss"] .sw-tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: var(--sw-red-soft);
-  color: var(--sw-red);
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  color: var(--sw-ink);
   font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 html[data-theme="swiss"] .sw-tag::before {
   content: "";
@@ -212,22 +197,46 @@ html[data-theme="swiss"] .sw-tag::before {
   border-radius: 50%;
   background: var(--sw-red);
 }
+html[data-theme="swiss"] .sw-sep {
+  opacity: .35;
+}
 html[data-theme="swiss"] .sw-clk {
   color: var(--sw-ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+html[data-theme="swiss"] .sw-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  color: var(--sw-ink);
+  font-weight: 600;
+}
+html[data-theme="swiss"] .sw-on.hide {
+  display: none;
+}
+html[data-theme="swiss"] .sw-on::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok, #30a46c);
+}
 html[data-theme="swiss"] .sw-dens {
   display: inline-flex;
   gap: 2px;
-  padding: 2px;
-  border-radius: var(--sw-r-sm);
-  background: var(--sw-sub);
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--sw-card);
   border: 1px solid var(--sw-border);
 }
 html[data-theme="swiss"] .sw-dens button {
-  padding: 4px 9px;
-  border-radius: 7px;
+  padding: 4px 10px;
+  border-radius: 8px;
   font-family: var(--sw-mono);
   font-size: 10.5px;
   font-weight: 700;
@@ -237,23 +246,23 @@ html[data-theme="swiss"] .sw-dens button {
   transition: background .16s, color .16s;
 }
 html[data-theme="swiss"] .sw-dens button.on {
-  background: var(--sw-ink);
-  color: var(--sw-card);
+  background: var(--sw-tile);
+  color: var(--sw-ink);
+  box-shadow: inset 0 0 0 1px var(--sw-border-hi);
 }
 
-/* ---------- 5. Struktur Bento Grid Beranda (.m-body & .m-side) ---------- */
+/* ---------- 5. Asymmetric Bento Mosaic (Hero + Search + Lanjut + Rekomendasi) ---------- */
 html[data-theme="swiss"] #app #menu .m-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   margin-top: 0;
 }
 
-/* .m-side menjadi 12-column Bento Grid untuk Hero + Search + Lanjut Ngobrol + Rekomendasi */
 html[data-theme="swiss"] #app #menu .m-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 10px;
   position: static;
   max-height: none;
   overflow: visible;
@@ -261,63 +270,81 @@ html[data-theme="swiss"] #app #menu .m-side {
   border-radius: 0;
   background: transparent;
 }
-@media (min-width: 800px) {
+
+/* Desktop: Bento Mosaic 12-kolom yang saling mengunci presisi!
+   Kiri (cols 1-5): Hero Card (baris 1) + Search Bar (baris 2)
+   Kanan (cols 6-12): 01 / Lanjut Ngobrol (baris 1) + 02 / Rekomendasi (baris 2) */
+@media (min-width: 920px) {
   html[data-theme="swiss"] #app #menu .m-side {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto;
     align-items: stretch;
+  }
+  html[data-theme="swiss"] #app #menu .m-side .m-hero {
+    grid-column: 1 / 6;
+    grid-row: 1;
+  }
+  html[data-theme="swiss"] #app #menu .m-side .srch {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    align-self: stretch;
+    height: auto;
+    min-height: 54px;
+  }
+  html[data-theme="swiss"] #app #menu .m-side #bcont {
+    grid-column: 6 / 13;
+    grid-row: 1;
+  }
+  html[data-theme="swiss"] #app #menu .m-side #brec {
+    grid-column: 6 / 13;
+    grid-row: 2;
+  }
+  /* Kalau hanya salah satu (#bcont atau #brec) yang tampil, isi penuh kolom kanan */
+  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide) #brec {
+    grid-row: 1 / 3;
+  }
+  html[data-theme="swiss"] #app #menu .m-side:has(#brec.hide) #bcont {
+    grid-row: 1 / 3;
+  }
+  /* Kalau keduanya tersembunyi, Hero & Search melebar proporsional penuh */
+  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide):has(#brec.hide) .m-hero {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide):has(#brec.hide) .srch {
+    grid-column: 8 / 13;
+    grid-row: 1;
+    align-self: center;
   }
 }
 
-/* Bento Tile 1: Hero Masthead Card */
+/* Bento Tile 1: Hero Card — padat, proporsional, tanpa ruang kosong terbuang */
 html[data-theme="swiss"] #app #menu .m-hero {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
   margin: 0;
-  padding: 18px 18px 16px;
+  padding: 20px 22px;
   border-radius: var(--sw-r-xl);
   background: var(--sw-card);
   border: 1px solid var(--sw-border);
-  position: relative;
-}
-@media (min-width: 800px) {
-  html[data-theme="swiss"] #app #menu .m-hero {
-    grid-template-columns: minmax(0, 1.55fr) minmax(240px, .85fr);
-    align-items: center;
-    gap: 20px;
-    padding: 22px 24px;
-  }
-  html[data-theme="swiss"] #app #menu .m-hero #mtitle {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
-  html[data-theme="swiss"] #app #menu .m-hero .m-sub {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-  }
-  html[data-theme="swiss"] #app #menu .m-hero .m-pills {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-  }
 }
 html[data-theme="swiss"] #app #menu #mtitle,
 html[data-theme="swiss"] #app #menu #mtitle.greet {
   font-family: var(--sw-sans);
-  font-size: clamp(30px, 5.2vw, 54px);
+  font-size: clamp(26px, 2.7vw, 34px);
   font-weight: 800;
-  line-height: .98;
-  letter-spacing: -.045em;
+  line-height: 1.08;
+  letter-spacing: -.04em;
   color: var(--sw-ink);
 }
 html[data-theme="swiss"] #app #menu #mtitle.greet .tw + .tw {
   display: block;
   margin-top: 6px;
   font-family: var(--sw-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--sw-mut);
@@ -325,32 +352,30 @@ html[data-theme="swiss"] #app #menu #mtitle.greet .tw + .tw {
 html[data-theme="swiss"] #app #menu .m-sub {
   margin-top: 0;
   font-family: var(--sw-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.45;
   color: var(--sw-mut);
-  padding-left: 10px;
-  border-left: 2px solid var(--sw-red);
 }
 html[data-theme="swiss"] #app #menu .m-pills {
-  margin-top: 0;
+  margin-top: 2px;
   animation: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* Tombol Chat Global: pill/rounded tegas monokrom -> aksen merah saat hover */
+/* Tombol Chat Global: menyatu dengan tema, bersih, aksen merah saat hover */
 html[data-theme="swiss"] #app #menu .m-set {
   border-radius: var(--sw-r-md);
   padding: 9px 14px;
-  background: var(--sw-ink);
-  color: var(--sw-card);
-  border: 1px solid var(--sw-ink);
+  background: var(--sw-tile);
+  color: var(--sw-ink);
+  border: 1px solid var(--sw-border-hi);
   box-shadow: none;
   font-family: var(--sw-mono);
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: .05em;
+  letter-spacing: .04em;
   text-transform: uppercase;
   transition: background .18s, border-color .18s, color .18s, transform .18s var(--ease-out-expo, ease);
 }
@@ -363,14 +388,13 @@ html[data-theme="swiss"] #app #menu .m-set {
   }
 }
 
-/* Bento Tile 2: Compact Command Search Bar */
+/* Bento Tile 2: Search Bar yang terkunci rapi di bawah Hero */
 html[data-theme="swiss"] #app #menu .srch {
-  grid-column: 1 / -1;
-  height: 46px;
-  padding: 0 14px;
+  height: 50px;
+  padding: 0 16px;
   margin: 0;
   max-width: none;
-  border-radius: var(--sw-r-lg);
+  border-radius: var(--sw-r-xl);
   background: var(--sw-card);
   border: 1px solid var(--sw-border);
   box-shadow: none;
@@ -378,11 +402,11 @@ html[data-theme="swiss"] #app #menu .srch {
 }
 html[data-theme="swiss"] #app #menu .srch input {
   font-family: var(--sw-mono);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 html[data-theme="swiss"] #app #menu .srch:focus-within {
-  background: var(--sw-card);
-  border-color: var(--sw-ink);
+  background: var(--sw-tile);
+  border-color: var(--sw-border-hi);
   box-shadow: 0 0 0 3px var(--sw-red-soft);
 }
 @media (max-width: 799px) {
@@ -390,32 +414,24 @@ html[data-theme="swiss"] #app #menu .srch:focus-within {
     position: sticky;
     top: 4px;
     z-index: 6;
-    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .25);
-  }
-  html[data-theme="swiss"] #app #menu .srch:focus-within {
-    box-shadow: 0 0 0 3px var(--sw-red-soft), 0 6px 16px -10px rgba(0, 0, 0, .25);
+    border-radius: 14px;
+    box-shadow: 0 8px 20px -12px rgba(0, 0, 0, .35);
   }
 }
 
-/* Bento Tile 3 & 4: Lanjut Ngobrol (#bcont) & Rekomendasi (#brec) — berdampingan 6+6 di desktop */
+/* Bento Tile 3 & 4: Lanjut Ngobrol & Rekomendasi (3-col mini bento tanpa terpotong scrollbar!) */
 html[data-theme="swiss"] #app #menu #bcont,
 html[data-theme="swiss"] #app #menu #brec {
-  grid-column: 1 / -1;
   margin: 0;
-  padding: 14px 16px 12px;
+  padding: 14px 16px 15px;
   border-radius: var(--sw-r-xl);
   background: var(--sw-card);
   border: 1px solid var(--sw-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
 }
-@media (min-width: 800px) {
-  html[data-theme="swiss"] #app #menu .m-side:has(#bcont:not(.hide)):has(#brec:not(.hide)) #bcont,
-  html[data-theme="swiss"] #app #menu .m-side:has(#bcont:not(.hide)):has(#brec:not(.hide)) #brec {
-    grid-column: span 6;
-  }
-}
-
-/* Header bagian compact bernomor (01 / 02 / 03) */
 html[data-theme="swiss"] #app #menu .b-head {
   display: flex;
   align-items: center;
@@ -425,31 +441,108 @@ html[data-theme="swiss"] #app #menu .b-head {
 }
 html[data-theme="swiss"] #app #menu .b-head h2 {
   font-family: var(--sw-sans);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
+  color: var(--sw-ink);
 }
 html[data-theme="swiss"] #app #menu #bcont .b-head h2::before {
-  content: "01 / ";
+  content: "01 ";
   font-family: var(--sw-mono);
   color: var(--sw-red);
+  margin-right: 4px;
 }
 html[data-theme="swiss"] #app #menu #brec .b-head h2::before {
-  content: "02 / ";
+  content: "02 ";
   font-family: var(--sw-mono);
   color: var(--sw-red);
+  margin-right: 4px;
 }
 html[data-theme="swiss"] #app #menu .m-main > .b-head h2::before {
-  content: "03 / ";
+  content: "03 ";
   font-family: var(--sw-mono);
   color: var(--sw-red);
+  margin-right: 4px;
 }
+
+/* Desktop: ubah strip horizontal yang terpotong menjadi grid rapi 3 kartu yang pas penuh! */
+html[data-theme="swiss"] #app #menu .m-side .b-strip {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+html[data-theme="swiss"] #app #menu .m-side .b-strip::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 920px) {
+  html[data-theme="swiss"] #app #menu .m-side .b-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    gap: 8px;
+  }
+  /* Tampilkan 3 kartu paling relevan agar simetris penuh tanpa scroll horizontal */
+  html[data-theme="swiss"] #app #menu .m-side .b-strip .b-cc:nth-child(n+4) {
+    display: none;
+  }
+  html[data-theme="swiss"] #app #menu .m-side .b-cc {
+    width: auto;
+  }
+}
+
+html[data-theme="swiss"] #app #menu .b-cc {
+  width: 204px;
+  flex: none;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: var(--sw-tile);
+  border: 1px solid var(--sw-border);
+  box-shadow: none;
+  transition: transform .18s var(--ease-out-expo, ease), border-color .18s, background .18s;
+}
+html[data-theme="swiss"] #app #menu .b-cav {
+  width: 38px;
+  height: 38px;
+}
+html[data-theme="swiss"] #app #menu .b-cav img {
+  border-radius: 9px;
+}
+html[data-theme="swiss"] #app #menu .b-cc b {
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-theme="swiss"] #app #menu .b-cc small {
+  font-size: 11px;
+  color: var(--sw-mut);
+}
+@media (hover: hover) {
+  html[data-theme="swiss"] #app #menu .b-cc:hover {
+    background: var(--sw-tile-hv);
+    border-color: var(--sw-border-hi);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .3);
+  }
+}
+
+/* ---------- 6. Bagian Katalog (.m-main): Langsung di atas Kanvas (NO box-in-box!) ---------- */
+html[data-theme="swiss"] #app #menu .m-main {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
 html[data-theme="swiss"] #app #menu .b-head #allcount {
   margin-left: auto;
   border-radius: 999px;
-  padding: 3px 9px;
-  background: var(--sw-sub);
+  padding: 4px 10px;
+  background: var(--sw-card);
   border: 1px solid var(--sw-border);
   box-shadow: none;
   color: var(--sw-ink);
@@ -459,93 +552,35 @@ html[data-theme="swiss"] #app #menu .b-head #allcount {
 }
 html[data-theme="swiss"] #app #menu .b-head .b-ctog {
   border-radius: 999px;
-  background: var(--sw-sub);
+  background: var(--sw-card);
   color: var(--sw-ink);
   border: 1px solid var(--sw-border);
   box-shadow: none;
   font-family: var(--sw-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
-  padding: 4px 10px;
+  padding: 4px 11px;
 }
 html[data-theme="swiss"] #app #menu .b-head .b-ctog:hover {
-  background: var(--sw-ink);
-  color: var(--sw-card);
-  border-color: var(--sw-ink);
+  background: var(--sw-tile);
+  border-color: var(--sw-border-hi);
 }
 html[data-theme="swiss"] #app #menu .b-ctog.active::after {
   background: var(--sw-red);
 }
 
-/* Strip kartu mini di dalam Bento #bcont & #brec */
-html[data-theme="swiss"] #app #menu .m-side .b-strip {
-  display: flex;
-  flex-direction: row;
-  overflow-x: auto;
-  gap: 8px;
-  margin: 0;
-  padding: 2px 0 4px;
-}
-html[data-theme="swiss"] #app #menu .b-cc {
-  width: 212px;
-  flex: none;
-  padding: 8px 10px;
-  border-radius: var(--sw-r-md);
-  background: var(--sw-sub);
-  border: 1px solid var(--sw-border);
-  box-shadow: none;
-  transition: transform .18s var(--ease-out-expo, ease), border-color .18s, background .18s;
-}
-html[data-theme="swiss"] #app #menu .b-cav {
-  width: 40px;
-  height: 40px;
-}
-html[data-theme="swiss"] #app #menu .b-cav img {
-  border-radius: 10px;
-}
-html[data-theme="swiss"] #app #menu .b-cc b {
-  font-size: 13.5px;
-  font-weight: 750;
-}
-html[data-theme="swiss"] #app #menu .b-cc small {
-  font-family: var(--sw-mono);
-  font-size: 11px;
-}
-@media (hover: hover) {
-  html[data-theme="swiss"] #app #menu .b-cc:hover {
-    background: var(--sw-card);
-    border-color: var(--sw-ink);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .24);
-  }
-}
-
-/* ---------- 6. Bento Tile 5: Katalog Utama (.m-main) ---------- */
-html[data-theme="swiss"] #app #menu .m-main {
-  display: block;
-  padding: 16px 16px 20px;
-  border-radius: var(--sw-r-xl);
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
-}
-@media (min-width: 800px) {
-  html[data-theme="swiss"] #app #menu .m-main {
-    padding: 18px 20px 24px;
-  }
-}
-
-/* Filter Seri (rounded compact pills) */
+/* Filter Seri */
 html[data-theme="swiss"] #app #menu .b-chips {
   gap: 6px;
   margin: 0 0 10px;
   padding: 0;
 }
 html[data-theme="swiss"] #app #menu .b-chip {
-  border-radius: var(--sw-r-sm);
-  background: var(--sw-sub);
-  color: var(--sw-ink);
+  border-radius: 10px;
+  background: var(--sw-card);
+  color: var(--sw-mut);
   border: 1px solid var(--sw-border);
   box-shadow: none;
   font-family: var(--sw-mono);
@@ -553,34 +588,38 @@ html[data-theme="swiss"] #app #menu .b-chip {
   font-weight: 700;
   letter-spacing: .03em;
   text-transform: uppercase;
-  padding: 6px 10px;
+  padding: 6px 11px;
 }
 html[data-theme="swiss"] #app #menu .b-chip:hover {
+  color: var(--sw-ink);
   border-color: var(--sw-border-hi);
 }
 html[data-theme="swiss"] #app #menu .b-chip.on {
   background: var(--sw-ink);
-  color: var(--sw-card);
+  color: var(--sw-canvas);
   border-color: var(--sw-ink);
 }
 
-/* Indeks A-Z (segmented rounded bar) */
+/* Indeks A-Z: merata penuh dari kiri ke kanan (precision ruler) */
 html[data-theme="swiss"] #app #menu .b-az {
-  gap: 3px;
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
   margin: 0 0 14px;
-  padding: 4px;
-  border-radius: var(--sw-r-md);
-  background: var(--sw-sub);
+  padding: 4px 6px;
+  border-radius: 13px;
+  background: var(--sw-card);
   border: 1px solid var(--sw-border);
 }
 html[data-theme="swiss"] #app #menu .b-az button {
-  border-radius: 7px;
+  flex: 1 0 26px;
+  border-radius: 8px;
   min-width: 26px;
-  height: 26px;
+  height: 28px;
   font-family: var(--sw-mono);
   font-size: 11px;
   font-weight: 700;
-  color: var(--sw-ink);
+  color: var(--sw-mut);
 }
 @media (hover: hover) {
   html[data-theme="swiss"] #app #menu .b-az button:hover:not(:disabled) {
@@ -589,14 +628,14 @@ html[data-theme="swiss"] #app #menu .b-az button {
   }
 }
 
-/* Pembatas huruf A-Z compact */
+/* Pembatas huruf A-Z bersih */
 html[data-theme="swiss"] #app #menu .b-letter {
-  margin: 12px 0 2px;
+  margin: 14px 0 2px;
   gap: 10px;
-  font-family: var(--sw-sans);
-  font-size: 15px;
+  font-family: var(--sw-mono);
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: -.01em;
+  letter-spacing: .08em;
   color: var(--sw-ink);
 }
 html[data-theme="swiss"] #app #menu .b-letter::before {
@@ -612,20 +651,20 @@ html[data-theme="swiss"] #app #menu .b-letter::after {
   background: var(--sw-border);
 }
 
-/* ---------- 7. Kartu Karakter: Compact Rounded Swiss Bento Cards ---------- */
+/* ---------- 7. Kartu Karakter: Clean Editorial Bento Cards ---------- */
 html[data-theme="swiss"] #app #menu .bgrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding-bottom: 12px;
+  padding-bottom: 16px;
 }
 @media (min-width: 640px) {
   html[data-theme="swiss"] #app #menu .bgrid {
-    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
     gap: 12px;
   }
 }
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .bgrid {
-  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
   gap: 9px;
 }
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
@@ -640,9 +679,8 @@ html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
 }
 
 html[data-theme="swiss"] #app #menu .b-tile {
-  counter-increment: sw-card;
   border-radius: var(--sw-r-lg);
-  background: var(--sw-sub);
+  background: var(--sw-card);
   border: 1px solid var(--sw-border);
   overflow: hidden;
   transition: transform .22s var(--ease-out-expo, ease), border-color .2s, box-shadow .22s var(--ease-out-expo, ease), background .2s;
@@ -651,41 +689,23 @@ html[data-theme="swiss"] #app #menu .b-tile {
   html[data-theme="swiss"] #app #menu .b-tile:hover {
     transform: translateY(-3px);
     border-color: var(--sw-border-hi);
-    background: var(--sw-card);
-    box-shadow: 0 14px 28px -16px rgba(0, 0, 0, .26);
+    background: var(--sw-tile);
+    box-shadow: 0 16px 32px -18px rgba(0, 0, 0, .42);
   }
 }
 
-/* Wadah vertikal: Foto inset rounded di atas + Plate info compact di bawah */
+/* Foto penuh bersih di atas + Footer caption solid di bawah (tanpa badge #01 ramai) */
 html[data-theme="swiss"] #app #menu .b-av {
   display: flex;
   flex-direction: column;
   aspect-ratio: auto;
   border-radius: var(--sw-r-lg);
-  padding: 7px 7px 0;
+  padding: 0;
   background: transparent;
   box-shadow: none;
   overflow: hidden;
 }
-html[data-theme="swiss"] #app #menu .b-av::before {
-  /* Tag nomor spesimen monospasi rounded di pojok kiri atas */
-  content: "#" counter(sw-card, decimal-leading-zero);
-  position: absolute;
-  top: 13px;
-  left: 13px;
-  right: auto;
-  bottom: auto;
-  z-index: 2;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--sw-ink) 82%, transparent);
-  color: var(--sw-card);
-  font-family: var(--sw-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  box-shadow: none;
-}
+html[data-theme="swiss"] #app #menu .b-av::before,
 html[data-theme="swiss"] #app #menu .b-av::after {
   display: none;
 }
@@ -693,40 +713,42 @@ html[data-theme="swiss"] #app #menu .b-av .b-main {
   position: relative;
   inset: auto;
   width: 100%;
-  aspect-ratio: 4 / 4.2;
+  aspect-ratio: 4 / 4.3;
   object-fit: cover;
   object-position: center 20%;
   display: block;
-  border-radius: 11px;
-  transition: transform .45s var(--ease-out-expo, ease);
+  border-radius: 0;
+  transition: transform .5s var(--ease-out-expo, ease);
 }
 html[data-theme="swiss"] #app #menu .b-tile:hover .b-main {
-  transform: scale(1.035);
+  transform: scale(1.04);
 }
 html[data-theme="swiss"] #app #menu .b-av > i {
-  top: 14px;
-  right: 14px;
-  width: 9px;
-  height: 9px;
+  /* Indikator online mungil & tenang di pojok kanan atas */
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--sw-red);
-  border: 2px solid var(--sw-card);
-  box-shadow: none;
+  background: var(--ok, #30a46c);
+  border: 2px solid rgba(0, 0, 0, .45);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
 
-/* Caption plate compact di bawah foto */
+/* Caption footer yang rapi, lega, & tidak ramai */
 html[data-theme="swiss"] #app #menu .b-front {
   position: relative;
   inset: auto;
-  padding: 9px 5px 10px;
+  padding: 11px 12px 11px;
   background: transparent;
   color: var(--sw-ink);
-  gap: 1px;
+  border-top: 1px solid var(--sw-border);
+  gap: 2px;
 }
 html[data-theme="swiss"] #app #menu .b-fn {
   font-family: var(--sw-sans);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 14.5px;
+  font-weight: 750;
   letter-spacing: -.025em;
   text-shadow: none;
   color: var(--sw-ink);
@@ -738,8 +760,8 @@ html[data-theme="swiss"] #app #menu .b-ft {
   min-height: 14px;
 }
 html[data-theme="swiss"] #app #menu .b-fm {
-  margin-top: 7px;
-  padding-top: 6px;
+  margin-top: 8px;
+  padding-top: 7px;
   border-top: 1px solid var(--sw-border);
 }
 html[data-theme="swiss"] #app #menu .b-av .b-cpfp {
@@ -752,7 +774,7 @@ html[data-theme="swiss"] #app #menu .b-fs {
   font-family: var(--sw-mono);
   font-size: 10.5px;
   color: var(--sw-mut);
-  gap: 8px;
+  gap: 9px;
 }
 html[data-theme="swiss"] #app #menu .b-fs b {
   color: var(--sw-ink);
@@ -762,42 +784,39 @@ html[data-theme="swiss"] #app #menu .b-fs b {
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av {
   flex-direction: row;
   align-items: center;
-  padding: 7px;
-  gap: 11px;
+  padding: 8px;
+  gap: 12px;
 }
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av .b-main {
-  width: 72px;
+  width: 68px;
   flex: none;
   aspect-ratio: 1 / 1;
-  border-radius: 10px;
+  border-radius: 11px;
 }
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-front {
   flex: 1;
   min-width: 0;
+  border-top: 0;
   padding: 2px 4px;
 }
-html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av::before {
-  top: 11px;
-  left: 11px;
-}
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av > i {
-  left: 66px;
+  left: 64px;
   right: auto;
-  top: 11px;
+  top: 12px;
 }
 
-/* Hover Dossier Overlay (rounded, crisp dark ink + Swiss Red CTA) */
+/* Hover Dossier Overlay */
 html[data-theme="swiss"] #app #menu .b-back {
-  background: rgba(14, 14, 16, .92);
-  color: #f4f4f0;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  padding: 12px;
+  background: rgba(12, 12, 15, .90);
+  color: #f3f3ef;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding: 13px;
   border-radius: var(--sw-r-lg);
 }
 html[data-theme="swiss"] #app #menu .b-av .b-mini {
   border-radius: 10px;
-  border: 1.5px solid rgba(255, 255, 255, .28);
+  border: 1.5px solid rgba(255, 255, 255, .24);
 }
 html[data-theme="swiss"] #app #menu .b-bl,
 html[data-theme="swiss"] #app #menu .b-bo {
@@ -808,11 +827,11 @@ html[data-theme="swiss"] #app #menu .b-st {
   font-family: var(--sw-mono);
   font-size: 11.5px;
   line-height: 1.48;
-  color: rgba(244, 244, 240, .88);
+  color: rgba(243, 243, 239, .88);
 }
 html[data-theme="swiss"] #app #menu .b-go {
   border-radius: 10px;
-  height: 35px;
+  height: 36px;
   background: var(--sw-red);
   color: var(--sw-red-ink);
   font-family: var(--sw-mono);
