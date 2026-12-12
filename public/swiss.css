@@ -1,105 +1,101 @@
-/* ===== Tema 2: Swiss Design — Hairline Micro-Bento Grid (v5) =====
+/* ===== Tema 2: Showcase — Galeri Sinema Modern (v6) =====
    Hanya aktif saat <html data-theme="swiss"> (diatur lewat Pengaturan > Tampilan > Tema tampilan).
    Seluruh aturan di-scope ketat ke html[data-theme="swiss"] sehingga Tema 1 (Default) tetap 100% utuh.
-   - Radius tunggal nyaman (10px) tanpa tumpukan frame bulat berlapis-lapis
-   - Bagian dalam modul & kartu karakter dibagi dengan garis hairline 1px (True Micro-Bento luar & dalam)
-   - Rapat tanpa blank space, tombol tampilan pakai ikon + istilah umum (Grid / Compact / List) */
+   - Poster anime full-bleed 3:4 dengan scrim gradasi sinematik & aksen violet-indigo senada logo Neyhra
+   - Layout penuh tanpa kotak berlapis-lapis: header editorial + search terintegrasi, rak horizontal langsung di kanvas
+   - Mode tampilan Grid / Compact / List pakai ikon di header katalog */
 
-/* ---------- 1. Sistem Tonal & Token ---------- */
+/* ---------- 1. Sistem Warna & Token ---------- */
 html[data-theme="swiss"] {
-  --sw-canvas: #ecebe6;
-  --sw-card: #f8f8f5;
-  --sw-tile: #ffffff;
-  --sw-tile-hv: #f1f0ec;
-  --sw-ink: #121214;
-  --sw-mut: #65656d;
-  --sw-border: rgba(18, 18, 20, .09);
-  --sw-border-hi: rgba(18, 18, 20, .22);
-  --sw-red: #e11d2e;
-  --sw-red-soft: rgba(225, 29, 46, .10);
-  --sw-red-ink: #ffffff;
-  --sw-r: 10px;
-  --sw-r-sm: 6px;
-  --sw-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
-  --sw-sans: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Inter, Arial, sans-serif;
+  --sc-bg: #f4f5fa;
+  --sc-ambient: radial-gradient(920px 360px at 18% -80px, rgba(109, 92, 232, .10), transparent 72%);
+  --sc-surface: #ffffff;
+  --sc-surface-hv: #ffffff;
+  --sc-glass: rgba(255, 255, 255, .82);
+  --sc-ink: #11131c;
+  --sc-mut: #64687a;
+  --sc-border: rgba(17, 19, 28, .08);
+  --sc-border-hi: rgba(109, 92, 232, .32);
+  --sc-acc: #6d5ce8;
+  --sc-acc-2: #8b7cf6;
+  --sc-acc-soft: rgba(109, 92, 232, .12);
+  --sc-shadow: 0 8px 24px -12px rgba(17, 19, 28, .12);
+  --sc-shadow-hv: 0 18px 34px -14px rgba(17, 19, 28, .22), 0 0 0 1px rgba(109, 92, 232, .32);
+  --sc-sans: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
 
-  --bg: var(--sw-canvas);
-  --surface: var(--sw-card);
-  --ink: var(--sw-ink);
-  --mut: var(--sw-mut);
-  --line: var(--sw-border);
+  --bg: var(--sc-bg);
+  --surface: var(--sc-surface);
+  --ink: var(--sc-ink);
+  --mut: var(--sc-mut);
+  --line: var(--sc-border);
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-theme="swiss"] {
-    --sw-canvas: #09090b;
-    --sw-card: #121216;
-    --sw-tile: #17171c;
-    --sw-tile-hv: #1f1f26;
-    --sw-ink: #f3f3ef;
-    --sw-mut: #8e8e98;
-    --sw-border: rgba(255, 255, 255, .075);
-    --sw-border-hi: rgba(255, 255, 255, .18);
-    --sw-red: #ff3b30;
-    --sw-red-soft: rgba(255, 59, 48, .15);
-    --sw-red-ink: #ffffff;
+    --sc-bg: #0b0c11;
+    --sc-ambient: radial-gradient(960px 400px at 16% -90px, rgba(124, 108, 245, .16), transparent 72%),
+                  radial-gradient(640px 320px at 88% -60px, rgba(99, 102, 241, .09), transparent 70%);
+    --sc-surface: #13151e;
+    --sc-surface-hv: #191c28;
+    --sc-glass: rgba(19, 21, 30, .78);
+    --sc-ink: #f4f5fa;
+    --sc-mut: #9498ad;
+    --sc-border: rgba(255, 255, 255, .075);
+    --sc-border-hi: rgba(139, 124, 246, .42);
+    --sc-acc: #8b7cf6;
+    --sc-acc-2: #a594ff;
+    --sc-acc-soft: rgba(139, 124, 246, .16);
+    --sc-shadow: 0 10px 26px -14px rgba(0, 0, 0, .55);
+    --sc-shadow-hv: 0 20px 38px -14px rgba(0, 0, 0, .75), 0 0 0 1px rgba(139, 124, 246, .42);
 
-    --bg: var(--sw-canvas);
-    --surface: var(--sw-card);
-    --ink: var(--sw-ink);
-    --mut: var(--sw-mut);
-    --line: var(--sw-border);
+    --bg: var(--sc-bg);
+    --surface: var(--sc-surface);
+    --ink: var(--sc-ink);
+    --mut: var(--sc-mut);
+    --line: var(--sc-border);
   }
 }
 
 /* ---------- 2. Keselarasan Global: Rail, Progress Line, Boot Veil ---------- */
 html[data-theme="swiss"] #nav-bar {
   height: 2.5px;
-  background: var(--sw-red);
+  background: linear-gradient(90deg, var(--sc-acc), var(--sc-acc-2));
 }
 html[data-theme="swiss"] #boot-veil {
-  background: var(--sw-canvas);
-}
-html[data-theme="swiss"] #boot-veil .bv-logo {
-  border-radius: var(--sw-r);
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border-hi);
-}
-html[data-theme="swiss"] #boot-veil .bv-name {
-  font-family: var(--sw-mono);
-  font-size: 12px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  background: var(--sc-bg);
 }
 html[data-theme="swiss"] #boot-veil .bv-bar::after {
-  background: var(--sw-red);
+  background: linear-gradient(90deg, var(--sc-acc), var(--sc-acc-2));
 }
 
 html[data-theme="swiss"] #rail {
-  background: var(--sw-card);
-  border-right: 1px solid var(--sw-border);
+  background: var(--sc-surface);
+  border-right: 1px solid var(--sc-border);
 }
 html[data-theme="swiss"] #rail .r-item {
-  border-radius: 8px;
+  border-radius: 11px;
 }
 html[data-theme="swiss"] #rail .r-item.on {
-  background: var(--sw-tile);
-  color: var(--sw-ink);
-  box-shadow: inset 0 0 0 1px var(--sw-border-hi);
+  background: var(--sc-acc-soft);
+  color: var(--sc-ink);
+}
+html[data-theme="swiss"] #rail .r-item.on svg {
+  color: var(--sc-acc);
 }
 html[data-theme="swiss"] #rail-ind {
-  background: var(--sw-red);
+  background: var(--sc-acc);
 }
 @media (max-width: 799px) {
   html[data-theme="swiss"] #rail {
-    background: color-mix(in srgb, var(--sw-card) 92%, transparent);
-    border-top: 1px solid var(--sw-border);
+    background: var(--sc-glass);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--sc-border);
     border-right: 0;
   }
   html[data-theme="swiss"] #rail .r-item.on {
     background: transparent;
-    box-shadow: none;
-    color: var(--sw-ink);
+    color: var(--sc-acc);
   }
 }
 
@@ -110,18 +106,18 @@ html[data-theme="swiss"] #app[data-tab="home"] #bgfx {
 
 /* ---------- 3. Kanvas Beranda (#menu) ---------- */
 html[data-theme="swiss"] #app #menu {
-  font-family: var(--sw-sans);
-  background: var(--sw-canvas);
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(74px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--sc-sans);
+  background: var(--sc-ambient), var(--sc-bg);
+  background-attachment: local;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(80px + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 800px) {
   html[data-theme="swiss"] #app #menu {
-    padding: 14px 22px 32px;
+    padding: 22px 30px 44px;
   }
 }
 
 html[data-theme="swiss"] #app #menu .m-top,
-html[data-theme="swiss"] #app #menu .sw-spec,
 html[data-theme="swiss"] #app #menu .m-body {
   max-width: 1440px;
   width: 100%;
@@ -129,151 +125,23 @@ html[data-theme="swiss"] #app #menu .m-body {
   margin-right: auto;
 }
 
-/* ---------- 4. Top Utility Strip (flat tanpa pill bulat berlebih) ---------- */
-@media (min-width: 800px) {
-  html[data-theme="swiss"] #app #menu .m-top {
-    display: none;
-  }
+/* Top bar mobile / status online desktop tetap rapi */
+html[data-theme="swiss"] #app #menu .m-top {
+  margin-bottom: 12px;
 }
-@media (max-width: 799px) {
-  html[data-theme="swiss"] #app #menu .m-top {
-    margin-bottom: 8px;
-  }
-  html[data-theme="swiss"] #app #menu .m-wallet,
-  html[data-theme="swiss"] #app #menu .m-online {
-    border-radius: var(--sw-r-sm);
-    background: var(--sw-card);
-    border: 1px solid var(--sw-border);
-    box-shadow: none;
-    font-family: var(--sw-mono);
-    font-size: 11px;
-  }
+html[data-theme="swiss"] #app #menu .m-online,
+html[data-theme="swiss"] #app #menu .m-wallet {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  box-shadow: none;
 }
 
-.sw-spec {
-  display: none;
-}
-html[data-theme="swiss"] .sw-spec {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0 0 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--sw-border);
-  font-family: var(--sw-mono);
-  font-size: 11px;
-  letter-spacing: .04em;
-  color: var(--sw-mut);
-}
-html[data-theme="swiss"] .sw-spec-l {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-html[data-theme="swiss"] .sw-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--sw-ink);
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-html[data-theme="swiss"] .sw-tag::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sw-red);
-}
-html[data-theme="swiss"] .sw-sep {
-  width: 1px;
-  height: 11px;
-  background: var(--sw-border-hi);
-}
-html[data-theme="swiss"] .sw-clk {
-  color: var(--sw-mut);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-html[data-theme="swiss"] .sw-on {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--sw-ink);
-  font-weight: 600;
-}
-html[data-theme="swiss"] .sw-on.hide {
-  display: none;
-}
-html[data-theme="swiss"] .sw-on::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok, #30a46c);
-}
-
-/* Tombol Mode Tampilan: Ikon + Istilah Umum (Grid / Compact / List) */
-html[data-theme="swiss"] .sw-dens {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 8px;
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
-  overflow: hidden;
-}
-html[data-theme="swiss"] .sw-dens button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 0;
-  font-family: var(--sw-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--sw-mut);
-  border-right: 1px solid var(--sw-border);
-  transition: background .15s, color .15s;
-}
-html[data-theme="swiss"] .sw-dens button:last-child {
-  border-right: 0;
-}
-html[data-theme="swiss"] .sw-dens button svg {
-  width: 13px;
-  height: 13px;
-  flex: none;
-}
-html[data-theme="swiss"] .sw-dens button:hover {
-  color: var(--sw-ink);
-  background: var(--sw-tile-hv);
-}
-html[data-theme="swiss"] .sw-dens button.on {
-  background: var(--sw-tile);
-  color: var(--sw-ink);
-}
-html[data-theme="swiss"] .sw-dens button.on svg {
-  color: var(--sw-red);
-}
-@media (max-width: 479px) {
-  html[data-theme="swiss"] .sw-dens button {
-    padding: 0 8px;
-  }
-  html[data-theme="swiss"] .sw-dens button span {
-    display: none;
-  }
-}
-
-/* ---------- 5. Bento Mosaic Atas (Rapat, 1 Lapisan Frame, Hairline Internal) ---------- */
+/* ---------- 4. Layout Utama Full-Width (Tanpa Blank Space Kanan) ---------- */
 html[data-theme="swiss"] #app #menu .m-body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 24px;
   margin-top: 0;
   width: 100%;
 }
@@ -281,247 +149,186 @@ html[data-theme="swiss"] #app #menu .m-body {
 html[data-theme="swiss"] #app #menu .m-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 18px;
   position: static;
   max-height: none;
   overflow: visible;
   padding: 0;
-  border-radius: 0;
   background: transparent;
   width: 100%;
 }
 
 @media (min-width: 900px) {
   html[data-theme="swiss"] #app #menu .m-side {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+    align-items: end;
+    gap: 20px 24px;
   }
   html[data-theme="swiss"] #app #menu .m-side .m-hero {
-    grid-column: 1 / 5;
+    grid-column: 1;
     grid-row: 1;
-  }
-  html[data-theme="swiss"] #app #menu .m-side #bcont {
-    grid-column: 5 / 13;
-    grid-row: 1;
-  }
-  html[data-theme="swiss"] #app #menu .m-side #brec {
-    grid-column: 1 / 13;
-    grid-row: 2;
   }
   html[data-theme="swiss"] #app #menu .m-side .srch {
-    grid-column: 1 / 13;
-    grid-row: 3;
-  }
-  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide) #brec {
-    grid-column: 5 / 13;
+    grid-column: 2;
     grid-row: 1;
+    align-self: end;
   }
-  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide):has(#brec.hide) .m-hero {
-    grid-column: 1 / 13;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  html[data-theme="swiss"] #app #menu .m-side #bcont {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  html[data-theme="swiss"] #app #menu .m-side #brec {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 }
 
-/* Bento Hero Card: 1 frame, rapat, garis pemisah bawah halus */
+/* ---------- 5. Header Sapaan Editorial (Tanpa Kotak Pembungkus Berlebih) ---------- */
 html[data-theme="swiss"] #app #menu .m-hero {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
-  padding: 13px 15px;
-  border-radius: var(--sw-r);
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 html[data-theme="swiss"] #app #menu #mtitle,
 html[data-theme="swiss"] #app #menu #mtitle.greet {
-  font-family: var(--sw-sans);
-  font-size: clamp(20px, 1.95vw, 25px);
+  font-family: var(--sc-sans);
+  font-size: clamp(26px, 2.8vw, 36px);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -.03em;
-  color: var(--sw-ink);
+  color: var(--sc-ink);
 }
 html[data-theme="swiss"] #app #menu #mtitle.greet .tw + .tw {
   display: block;
-  margin-top: 3px;
-  font-family: var(--sw-mono);
-  font-size: 10.5px;
+  margin-top: 4px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--sw-mut);
+  letter-spacing: -.01em;
+  color: var(--sc-mut);
 }
 html[data-theme="swiss"] #app #menu .m-sub {
   margin-top: 0;
-  font-family: var(--sw-mono);
-  font-size: 10.5px;
-  line-height: 1.35;
-  color: var(--sw-mut);
+  font-size: 13.5px;
+  color: var(--sc-mut);
 }
 html[data-theme="swiss"] #app #menu .m-pills {
-  margin-top: 2px;
+  margin-top: 6px;
   animation: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
-/* Tombol Chat Global kompak */
+/* Tombol Chat Global */
 html[data-theme="swiss"] #app #menu .m-set {
-  border-radius: var(--sw-r-sm);
-  padding: 6px 10px;
-  background: var(--sw-tile);
-  color: var(--sw-ink);
-  border: 1px solid var(--sw-border-hi);
-  box-shadow: none;
-  font-family: var(--sw-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  transition: background .16s, border-color .16s, color .16s;
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  border: 1px solid var(--sc-border);
+  box-shadow: var(--sc-shadow);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background .18s, border-color .18s, color .18s, transform .18s var(--ease-out-expo, ease);
 }
 @media (hover: hover) {
   html[data-theme="swiss"] #app #menu .m-set:hover {
-    background: var(--sw-red);
-    border-color: var(--sw-red);
-    color: var(--sw-red-ink);
+    background: var(--sc-acc);
+    border-color: var(--sc-acc);
+    color: #ffffff;
+    transform: translateY(-1px);
   }
 }
 
-/* Search Bar: ramping 40px, tidak pernah melar */
+/* Search Bar: ramping 44px, kaca halus, tidak pernah melar */
 html[data-theme="swiss"] #app #menu .srch {
-  height: 40px;
-  min-height: 40px;
-  max-height: 40px;
-  padding: 0 13px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0 15px;
   margin: 0;
   max-width: none;
   width: 100%;
-  border-radius: var(--sw-r);
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
-  box-shadow: none;
+  border-radius: 12px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  box-shadow: var(--sc-shadow);
   animation: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
 }
 html[data-theme="swiss"] #app #menu .srch input {
-  font-family: var(--sw-mono);
-  font-size: 12.5px;
+  font-family: var(--sc-sans);
+  font-size: 13.5px;
 }
 html[data-theme="swiss"] #app #menu .srch:focus-within {
-  background: var(--sw-tile);
-  border-color: var(--sw-border-hi);
-  box-shadow: 0 0 0 2px var(--sw-red-soft);
+  background: var(--sc-surface-hv);
+  border-color: var(--sc-border-hi);
+  box-shadow: 0 0 0 3px var(--sc-acc-soft);
 }
 @media (max-width: 799px) {
   html[data-theme="swiss"] #app #menu .srch {
     position: sticky;
-    top: 4px;
+    top: 6px;
     z-index: 6;
-    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .35);
+    background: var(--sc-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 }
 
-/* Modul #bcont & #brec: 1 frame luar (10px), isi dibagi garis hairline 1px (NO frame bulat bertumpuk!) */
+/* ---------- 6. Rak Horizontal Langsung di Kanvas (#bcont & #brec — Tanpa Frame Pembungkus!) ---------- */
 html[data-theme="swiss"] #app #menu #bcont,
 html[data-theme="swiss"] #app #menu #brec {
   margin: 0;
   padding: 0;
-  border-radius: var(--sw-r);
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   min-width: 0;
-}
-html[data-theme="swiss"] #app #menu #bcont .b-head,
-html[data-theme="swiss"] #app #menu #brec .b-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  padding: 7px 12px;
-  border-bottom: 1px solid var(--sw-border);
-  background: var(--sw-card);
 }
 html[data-theme="swiss"] #app #menu .b-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
+  gap: 10px;
+  margin: 0 0 10px;
   padding: 0;
 }
 html[data-theme="swiss"] #app #menu .b-head h2 {
-  font-family: var(--sw-sans);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--sw-ink);
-}
-html[data-theme="swiss"] #app #menu #bcont .b-head h2::before {
-  content: "01 ";
-  font-family: var(--sw-mono);
-  color: var(--sw-red);
-  margin-right: 4px;
-}
-html[data-theme="swiss"] #app #menu #brec .b-head h2::before {
-  content: "02 ";
-  font-family: var(--sw-mono);
-  color: var(--sw-red);
-  margin-right: 4px;
-}
-html[data-theme="swiss"] #app #menu .m-main > .b-head h2::before {
-  content: "03 ";
-  font-family: var(--sw-mono);
-  color: var(--sw-red);
-  margin-right: 4px;
+  font-family: var(--sc-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  text-transform: none;
+  color: var(--sc-ink);
 }
 
-/* Strip kartu di dalam #bcont & #brec: hairline Bento cells (gap 1px, border-radius 0) */
+/* Strip kartu: di desktop mengisi penuh secara merata (auto-fit) tanpa ruang kosong */
 html[data-theme="swiss"] #app #menu .m-side .b-strip {
   display: flex;
   flex-direction: row;
   overflow-x: auto;
   scrollbar-width: none;
-  gap: 1px;
+  gap: 10px;
   margin: 0;
-  padding: 0;
-  background: var(--sw-border);
-  flex: 1;
+  padding: 2px 0 4px;
 }
 html[data-theme="swiss"] #app #menu .m-side .b-strip::-webkit-scrollbar {
   display: none;
 }
 @media (min-width: 900px) {
-  html[data-theme="swiss"] #app #menu #bcont .b-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    overflow: visible;
-    gap: 1px;
-  }
-  html[data-theme="swiss"] #app #menu #bcont .b-strip .b-cc:nth-child(n+4) {
-    display: none;
-  }
+  html[data-theme="swiss"] #app #menu #bcont .b-strip,
   html[data-theme="swiss"] #app #menu #brec .b-strip {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     overflow: visible;
-    gap: 1px;
+    gap: 12px;
   }
+  html[data-theme="swiss"] #app #menu #bcont .b-strip .b-cc:nth-child(n+5),
   html[data-theme="swiss"] #app #menu #brec .b-strip .b-cc:nth-child(n+5) {
-    display: none;
-  }
-  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide) #brec .b-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide) #brec .b-strip .b-cc:nth-child(n+4) {
     display: none;
   }
   html[data-theme="swiss"] #app #menu .m-side .b-cc {
@@ -530,38 +337,41 @@ html[data-theme="swiss"] #app #menu .m-side .b-strip::-webkit-scrollbar {
 }
 
 html[data-theme="swiss"] #app #menu .b-cc {
-  width: 196px;
+  width: 224px;
   flex: none;
-  padding: 9px 11px;
-  border-radius: 0;
-  background: var(--sw-tile);
-  border: 0;
-  box-shadow: none;
-  transition: background .15s;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  box-shadow: var(--sc-shadow);
+  transition: transform .2s var(--ease-out-expo, ease), border-color .2s, background .2s, box-shadow .2s;
 }
 html[data-theme="swiss"] #app #menu .b-cav {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
 }
 html[data-theme="swiss"] #app #menu .b-cav img {
-  border-radius: var(--sw-r-sm);
+  border-radius: 10px;
 }
 html[data-theme="swiss"] #app #menu .b-cc b {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
+  color: var(--sc-ink);
 }
 html[data-theme="swiss"] #app #menu .b-cc small {
-  font-size: 11px;
-  color: var(--sw-mut);
+  font-size: 11.5px;
+  color: var(--sc-mut);
 }
 @media (hover: hover) {
   html[data-theme="swiss"] #app #menu .b-cc:hover {
-    background: var(--sw-tile-hv);
-    transform: none;
+    background: var(--sc-surface-hv);
+    border-color: var(--sc-border-hi);
+    box-shadow: var(--sc-shadow-hv);
+    transform: translateY(-2px);
   }
 }
 
-/* ---------- 6. Bagian Katalog (.m-main) — 100% FULL WIDTH ---------- */
+/* ---------- 7. Header Katalog, Mode Tampilan (Ikon) & Filter ---------- */
 html[data-theme="swiss"] #app #menu .m-main {
   display: block;
   width: 100%;
@@ -569,453 +379,402 @@ html[data-theme="swiss"] #app #menu .m-main {
   padding: 0;
   border: 0;
   background: transparent;
-  border-radius: 0;
 }
 
 html[data-theme="swiss"] #app #menu .b-head #allcount {
-  margin-left: auto;
-  border-radius: 0;
-  padding: 0 4px;
-  background: transparent;
+  margin-left: 2px;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--sc-acc-soft);
   border: 0;
   box-shadow: none;
-  color: var(--sw-mut);
-  font-family: var(--sw-mono);
-  font-size: 11px;
-  font-weight: 600;
+  color: var(--sc-acc);
+  font-size: 12px;
+  font-weight: 700;
 }
 html[data-theme="swiss"] #app #menu .b-head .b-ctog {
-  border-radius: var(--sw-r-sm);
-  background: var(--sw-card);
-  color: var(--sw-ink);
-  border: 1px solid var(--sw-border);
+  margin-left: auto;
+  border-radius: 9px;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  border: 1px solid var(--sc-border);
   box-shadow: none;
-  font-family: var(--sw-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  transition: border-color .16s, background .16s;
 }
 html[data-theme="swiss"] #app #menu .b-head .b-ctog:hover {
-  background: var(--sw-tile);
-  border-color: var(--sw-border-hi);
+  background: var(--sc-surface-hv);
+  border-color: var(--sc-border-hi);
 }
 html[data-theme="swiss"] #app #menu .b-ctog.active::after {
-  background: var(--sw-red);
+  background: var(--sc-acc);
+}
+
+/* Tombol Mode Tampilan: Ikon + Istilah Umum (Grid / Compact / List) */
+.sc-view {
+  display: none;
+}
+html[data-theme="swiss"] .sc-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+}
+html[data-theme="swiss"] .sc-view button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-family: var(--sc-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sc-mut);
+  transition: background .16s, color .16s;
+}
+html[data-theme="swiss"] .sc-view button svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+html[data-theme="swiss"] .sc-view button:hover {
+  color: var(--sc-ink);
+}
+html[data-theme="swiss"] .sc-view button.on {
+  background: var(--sc-acc-soft);
+  color: var(--sc-acc);
+}
+@media (max-width: 639px) {
+  html[data-theme="swiss"] .sc-view button {
+    padding: 0 7px;
+  }
+  html[data-theme="swiss"] .sc-view button span {
+    display: none;
+  }
 }
 
 /* Filter Seri */
 html[data-theme="swiss"] #app #menu .b-chips {
-  gap: 5px;
-  margin: 0 0 8px;
+  gap: 6px;
+  margin: 0 0 10px;
   padding: 0;
 }
 html[data-theme="swiss"] #app #menu .b-chip {
-  border-radius: var(--sw-r-sm);
-  background: var(--sw-card);
-  color: var(--sw-mut);
-  border: 1px solid var(--sw-border);
+  border-radius: 9px;
+  background: var(--sc-surface);
+  color: var(--sc-mut);
+  border: 1px solid var(--sc-border);
   box-shadow: none;
-  font-family: var(--sw-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
 }
 html[data-theme="swiss"] #app #menu .b-chip:hover {
-  color: var(--sw-ink);
-  border-color: var(--sw-border-hi);
+  color: var(--sc-ink);
+  border-color: var(--sc-border-hi);
 }
 html[data-theme="swiss"] #app #menu .b-chip.on {
-  background: var(--sw-ink);
-  color: var(--sw-canvas);
-  border-color: var(--sw-ink);
+  background: var(--sc-acc);
+  color: #ffffff;
+  border-color: var(--sc-acc);
 }
 
-/* Indeks A-Z: bar tunggal rapat dari kiri ke kanan */
+/* Indeks A-Z: bersih, halus, merata penuh */
 html[data-theme="swiss"] #app #menu .b-az {
   display: flex;
   justify-content: space-between;
-  gap: 1px;
-  margin: 0 0 10px;
-  padding: 3px;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 4px 6px;
   width: 100%;
-  border-radius: 8px;
-  background: var(--sw-card);
-  border: 1px solid var(--sw-border);
+  border-radius: 11px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
 }
 html[data-theme="swiss"] #app #menu .b-az button {
   flex: 1 0 22px;
-  border-radius: 5px;
+  border-radius: 7px;
   min-width: 22px;
-  height: 24px;
-  font-family: var(--sw-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sw-mut);
+  height: 26px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sc-mut);
 }
 @media (hover: hover) {
   html[data-theme="swiss"] #app #menu .b-az button:hover:not(:disabled) {
-    background: var(--sw-red);
-    color: var(--sw-red-ink);
+    background: var(--sc-acc);
+    color: #ffffff;
   }
 }
 
 /* Pembatas huruf A-Z */
 html[data-theme="swiss"] #app #menu .b-letter {
-  margin: 8px 0 0;
-  gap: 8px;
-  font-family: var(--sw-mono);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  color: var(--sw-ink);
-}
-html[data-theme="swiss"] #app #menu .b-letter::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--sw-red);
-  flex: none;
+  margin: 14px 0 2px;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--sc-mut);
 }
 html[data-theme="swiss"] #app #menu .b-letter::after {
   height: 1px;
-  background: var(--sw-border);
+  background: var(--sc-border);
 }
 
-/* ---------- 7. MICRO-BENTO GRID (.bgrid) — Rapat, Tanpa Blank Space ---------- */
+/* ---------- 8. GALERI POSTER SINEMA (.bgrid) ---------- */
 html[data-theme="swiss"] #app #menu .bgrid {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 8px;
-  padding-bottom: 18px;
+  gap: 12px;
+  padding-bottom: 24px;
 }
-@media (min-width: 720px) {
+@media (min-width: 640px) {
   html[data-theme="swiss"] #app #menu .bgrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1100px) {
-  html[data-theme="swiss"] #app #menu .bgrid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 14px;
   }
 }
 
-/* Mode Compact: grid ekstra rapat seragam */
+/* Mode Compact: poster lebih kecil & rapat */
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .bgrid {
-  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
 }
 
-/* Mode List: baris horizontal kompak 1/2/3 kolom */
+/* Mode List: kartu horizontal rapi */
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
   grid-template-columns: minmax(0, 1fr);
-  gap: 7px;
+  gap: 10px;
 }
-@media (min-width: 760px) {
+@media (min-width: 680px) {
   html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1180px) {
-  html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   }
 }
 
-/* === KARTU KARAKTER: 1 Frame Luar (10px) + Interior Micro-Bento Hairline 1px === */
+/* Kartu Poster Karakter (Full-Bleed 3:4 Anime Artwork) */
 html[data-theme="swiss"] #app #menu .b-tile {
-  border-radius: var(--sw-r);
-  background: var(--sw-border);
-  border: 1px solid var(--sw-border);
+  border-radius: 16px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform .18s var(--ease-out-expo, ease), border-color .18s, box-shadow .18s;
+  transition: transform .24s var(--ease-out-expo, ease), box-shadow .24s var(--ease-out-expo, ease);
 }
 @media (hover: hover) {
   html[data-theme="swiss"] #app #menu .b-tile:hover {
-    transform: translateY(-2px);
-    border-color: var(--sw-border-hi);
-    box-shadow: 0 12px 22px -14px rgba(0, 0, 0, .42);
+    transform: translateY(-4px);
   }
 }
 
-/* Interior kartu (.b-av) = Hairline Bento Grid (sel foto | sel judul | strip 3-sel meta) */
 html[data-theme="swiss"] #app #menu .b-av {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  gap: 1px;
-  flex: 1;
-  aspect-ratio: auto;
-  border-radius: 0;
-  padding: 0;
-  background: var(--sw-border);
-  box-shadow: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  background: var(--sc-surface);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), var(--sc-shadow);
   overflow: hidden;
+  transition: box-shadow .24s var(--ease-out-expo, ease);
 }
-html[data-theme="swiss"] #app #menu .b-av::before,
-html[data-theme="swiss"] #app #menu .b-av::after {
-  display: none;
+@media (hover: hover) {
+  html[data-theme="swiss"] #app #menu .b-tile:hover .b-av {
+    box-shadow: var(--sc-shadow-hv);
+  }
 }
 
-/* Sel Foto */
 html[data-theme="swiss"] #app #menu .b-av .b-main {
-  position: relative;
-  inset: auto;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 1 / 0.92;
+  height: 100%;
   object-fit: cover;
-  object-position: center 20%;
-  display: block;
-  border-radius: 0;
-  background: var(--sw-card);
-  transition: transform .4s var(--ease-out-expo, ease);
+  object-position: center 18%;
+  transition: transform .5s var(--ease-out-expo, ease);
 }
 html[data-theme="swiss"] #app #menu .b-tile:hover .b-main {
-  transform: scale(1.035);
+  transform: scale(1.055);
 }
+
+/* Dot online halus */
 html[data-theme="swiss"] #app #menu .b-av > i {
-  top: 7px;
-  right: 7px;
-  width: 7px;
-  height: 7px;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--ok, #30a46c);
-  border: 1.5px solid rgba(0, 0, 0, .5);
-  box-shadow: none;
+  border: 1.5px solid rgba(11, 12, 17, .65);
+  box-shadow: 0 0 0 2px rgba(48, 164, 108, .22);
 }
 
-/* Sel Info & Meta: dibagi garis hairline 1px menjadi [Nama+Seri] di atas dan [Avatar | Like | Komentar] di bawah */
+/* Scrim gradasi sinema di bagian bawah poster */
 html[data-theme="swiss"] #app #menu .b-front {
-  position: relative;
-  inset: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr 26px;
-  gap: 0;
-  padding: 0;
-  background: var(--sw-card);
-  color: var(--sw-ink);
-  border: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 52px 12px 11px;
+  background: linear-gradient(180deg, rgba(9, 10, 16, 0) 0%, rgba(9, 10, 16, .62) 48%, rgba(9, 10, 16, .95) 100%);
+  color: #ffffff;
+  gap: 2px;
 }
 html[data-theme="swiss"] #app #menu .b-fn {
-  padding: 7px 9px 1px;
-  font-family: var(--sw-sans);
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: -.02em;
-  line-height: 1.2;
-  text-shadow: none;
-  color: var(--sw-ink);
-  background: var(--sw-card);
+  font-family: var(--sc-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.22;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
 }
 html[data-theme="swiss"] #app #menu .b-ft {
-  padding: 1px 9px 7px;
-  font-family: var(--sw-mono);
-  font-size: 10px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, .72);
   line-height: 1.3;
-  color: var(--sw-mut);
-  background: var(--sw-card);
-  min-height: 14px;
 }
-
-/* Strip 3-Sel Micro-Bento Bawah: [Creator] | [♥ Like] | [💬 Komentar] */
 html[data-theme="swiss"] #app #menu .b-fm {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  height: 26px;
-  border-top: 1px solid var(--sw-border);
-  background: var(--sw-border);
-  align-items: stretch;
-}
-html[data-theme="swiss"] #app #menu .b-av .b-cpfp {
-  width: 100%;
-  height: 100%;
-  padding: 5px;
-  border-radius: 0;
-  border: 0;
-  background: var(--sw-tile);
-  object-fit: cover;
-  box-sizing: border-box;
-}
-html[data-theme="swiss"] #app #menu .b-fs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--sw-border);
-  font-family: var(--sw-mono);
-  font-size: 10px;
-  color: var(--sw-mut);
-}
-html[data-theme="swiss"] #app #menu .b-fs > span {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, .11);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: var(--sw-tile);
-  padding: 0 4px;
+  justify-content: space-between;
+  gap: 8px;
+}
+html[data-theme="swiss"] #app #menu .b-av .b-cpfp {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .35);
+}
+html[data-theme="swiss"] #app #menu .b-fs {
+  font-size: 11px;
+  color: rgba(255, 255, 255, .76);
+  gap: 9px;
 }
 html[data-theme="swiss"] #app #menu .b-fs b {
-  color: var(--sw-ink);
-  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  font-weight: 600;
 }
 
-/* Tanda halus untuk karakter paling populer di grup (hanya jika benar-benar ada interaksi) */
-html[data-theme="swiss"] #app #menu .b-tile[data-sw-top="1"] .b-fn::after {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--sw-red);
-  vertical-align: middle;
+/* Mode Compact: radius & tipografi lebih ringkas */
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-tile,
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-av {
+  border-radius: 13px;
 }
-
-/* === WIDE BENTO TILES (.sw-wide / .sw-wide-3): Horizontal Split Micro-Bento === */
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide {
-  grid-column: span 2;
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-front {
+  padding: 40px 9px 8px;
 }
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 {
-  grid-column: span 3;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-av,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-av {
-  grid-template-columns: 44% minmax(0, 1fr);
-  grid-template-rows: 1fr;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-main,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-main {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  min-height: 158px;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-front,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-front {
-  grid-template-rows: auto 1fr 28px;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-fn,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-fn {
-  padding: 10px 11px 2px;
-  font-size: 14.5px;
-  white-space: normal;
-  line-height: 1.2;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-ft,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-ft {
-  padding: 2px 11px 8px;
-  font-size: 10.5px;
-  white-space: normal;
-  line-height: 1.38;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-fm,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-fm {
-  height: 28px;
-}
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide .b-av > i,
-html[data-theme="swiss"]:not([data-sw-dens]) #app #menu .b-tile.sw-wide-3 .b-av > i {
-  left: 7px;
-  right: auto;
-  top: 7px;
-}
-
-/* Mode List: baris horizontal hairline micro-bento */
-html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av {
-  grid-template-columns: 64px minmax(0, 1fr);
-  grid-template-rows: 1fr;
-}
-html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av .b-main {
-  width: 64px;
-  height: 100%;
-  min-height: 64px;
-  aspect-ratio: 1 / 1;
-}
-html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-front {
-  grid-template-rows: auto 1fr 24px;
-}
-html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-fn {
-  padding: 6px 9px 1px;
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-fn {
   font-size: 13px;
 }
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-ft {
+  font-size: 10.5px;
+}
+
+/* Mode List: kartu horizontal kaca modern */
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-tile {
+  border-radius: 14px;
+}
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  aspect-ratio: auto;
+  padding: 8px;
+  gap: 12px;
+  border-radius: 14px;
+  background: var(--sc-surface);
+  box-shadow: inset 0 0 0 1px var(--sc-border), var(--sc-shadow);
+}
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av .b-main {
+  position: relative;
+  inset: auto;
+  width: 62px;
+  height: 62px;
+  flex: none;
+  border-radius: 10px;
+}
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-front {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px 0 0;
+  background: transparent;
+  color: var(--sc-ink);
+}
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-fn {
+  font-size: 14px;
+  color: var(--sc-ink);
+  text-shadow: none;
+}
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-ft {
-  padding: 1px 9px 5px;
+  color: var(--sc-mut);
 }
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-fm {
-  height: 24px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top-color: var(--sc-border);
+}
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-fs {
+  color: var(--sc-mut);
+}
+html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-fs b {
+  color: var(--sc-ink);
 }
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-av > i {
-  left: 52px;
+  left: 58px;
   right: auto;
-  top: 6px;
+  top: 12px;
 }
 
-/* Hover Dossier Overlay */
+/* Hover Dossier Overlay (Kaca Sinema) */
 html[data-theme="swiss"] #app #menu .b-back {
-  background: rgba(11, 11, 14, .93);
-  color: #f3f3ef;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  padding: 11px;
-  border-radius: 0;
+  background: rgba(11, 12, 18, .86);
+  color: #f4f5fa;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  padding: 13px;
+  border-radius: 16px;
 }
 html[data-theme="swiss"] #app #menu .b-av .b-mini {
-  border-radius: var(--sw-r-sm);
-  border: 1px solid rgba(255, 255, 255, .2);
-}
-html[data-theme="swiss"] #app #menu .b-bl,
-html[data-theme="swiss"] #app #menu .b-bo {
-  font-family: var(--sw-mono);
-  font-size: 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, .24);
 }
 html[data-theme="swiss"] #app #menu .b-st {
-  font-family: var(--sw-mono);
-  font-size: 11px;
-  line-height: 1.42;
-  color: rgba(243, 243, 239, .88);
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(244, 245, 250, .88);
 }
 html[data-theme="swiss"] #app #menu .b-go {
-  border-radius: var(--sw-r-sm);
-  height: 32px;
-  background: var(--sw-red);
-  color: var(--sw-red-ink);
-  font-family: var(--sw-mono);
-  font-size: 10.5px;
+  border-radius: 10px;
+  height: 35px;
+  background: linear-gradient(135deg, var(--sc-acc), var(--sc-acc-2));
+  color: #ffffff;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  box-shadow: 0 6px 16px -6px rgba(124, 108, 245, .6);
+  transition: transform .16s, filter .16s;
 }
 html[data-theme="swiss"] #app #menu .b-go:hover {
-  background: #ffffff;
-  color: #111113;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
-/* Skeleton & Empty State */
+/* Skeleton */
 html[data-theme="swiss"] #app #menu .b-tile.sk {
-  border-radius: var(--sw-r);
-  border: 1px solid var(--sw-border);
-  aspect-ratio: 4 / 5;
-}
-html[data-theme="swiss"] #app #menu .all-empty button {
-  border-radius: var(--sw-r-sm);
-  font-family: var(--sw-mono);
-  text-transform: uppercase;
-  letter-spacing: .05em;
-  font-size: 11px;
+  border-radius: 16px;
+  aspect-ratio: 3 / 4;
 }
 
-/* ---------- 8. Transisi halus saat ganti tema ---------- */
+/* ---------- 9. Transisi Halus Saat Ganti Tema ---------- */
 html.theme-switching #app {
   animation: th-fade .26s var(--ease-out-expo, ease) both;
 }
