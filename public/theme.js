@@ -687,11 +687,19 @@
     }
   }
 
+  let lastPaintedCharId = '';
   function syncChatFocus() {
     if (cur !== 'swiss') return;
     const c = (window.NC_LIME && typeof window.NC_LIME.cur === 'function') ? window.NC_LIME.cur() : null;
     const col = colorForChar(c);
     root.style.setProperty('--char-color', col);
+
+    if (c && c.id && c.id !== lastPaintedCharId) {
+      lastPaintedCharId = c.id;
+      if (window.NC_LIME && typeof window.NC_LIME.paintRel === 'function') {
+        window.NC_LIME.paintRel();
+      }
+    }
 
     // Update placeholder input mengikuti karakter aktif
     const inp = document.getElementById('inp');
