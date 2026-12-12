@@ -1,9 +1,9 @@
-/* ===== Tema 2: Showcase — Galeri Sinema Modern (v6) =====
+/* ===== Tema 2: Showcase — Galeri Sinema Modern (v7) =====
    Hanya aktif saat <html data-theme="swiss"> (diatur lewat Pengaturan > Tampilan > Tema tampilan).
    Seluruh aturan di-scope ketat ke html[data-theme="swiss"] sehingga Tema 1 (Default) tetap 100% utuh.
-   - Poster anime full-bleed 3:4 dengan scrim gradasi sinematik & aksen violet-indigo senada logo Neyhra
-   - Layout penuh tanpa kotak berlapis-lapis: header editorial + search terintegrasi, rak horizontal langsung di kanvas
-   - Mode tampilan Grid / Compact / List pakai ikon di header katalog */
+   - Header atas terpadu 1 baris (sapaan kiri, Chat Global + Search sejajar kanan)
+   - Grid (poster besar 3:4 lengkap) vs Compact (tile kotak 1:1 super rapat nama+foto) vs List (baris horizontal)
+   - Tombol ubah tampilan icon-only default, label muncul halus saat di-hover */
 
 /* ---------- 1. Sistem Warna & Token ---------- */
 html[data-theme="swiss"] {
@@ -11,11 +11,11 @@ html[data-theme="swiss"] {
   --sc-ambient: radial-gradient(920px 360px at 18% -80px, rgba(109, 92, 232, .10), transparent 72%);
   --sc-surface: #ffffff;
   --sc-surface-hv: #ffffff;
-  --sc-glass: rgba(255, 255, 255, .82);
+  --sc-glass: rgba(255, 255, 255, .84);
   --sc-ink: #11131c;
   --sc-mut: #64687a;
   --sc-border: rgba(17, 19, 28, .08);
-  --sc-border-hi: rgba(109, 92, 232, .32);
+  --sc-border-hi: rgba(109, 92, 232, .34);
   --sc-acc: #6d5ce8;
   --sc-acc-2: #8b7cf6;
   --sc-acc-soft: rgba(109, 92, 232, .12);
@@ -37,11 +37,11 @@ html[data-theme="swiss"] {
                   radial-gradient(640px 320px at 88% -60px, rgba(99, 102, 241, .09), transparent 70%);
     --sc-surface: #13151e;
     --sc-surface-hv: #191c28;
-    --sc-glass: rgba(19, 21, 30, .78);
+    --sc-glass: rgba(19, 21, 30, .80);
     --sc-ink: #f4f5fa;
     --sc-mut: #9498ad;
     --sc-border: rgba(255, 255, 255, .075);
-    --sc-border-hi: rgba(139, 124, 246, .42);
+    --sc-border-hi: rgba(139, 124, 246, .44);
     --sc-acc: #8b7cf6;
     --sc-acc-2: #a594ff;
     --sc-acc-soft: rgba(139, 124, 246, .16);
@@ -113,7 +113,7 @@ html[data-theme="swiss"] #app #menu {
 }
 @media (min-width: 800px) {
   html[data-theme="swiss"] #app #menu {
-    padding: 22px 30px 44px;
+    padding: 20px 30px 44px;
   }
 }
 
@@ -125,23 +125,23 @@ html[data-theme="swiss"] #app #menu .m-body {
   margin-right: auto;
 }
 
-/* Top bar mobile / status online desktop tetap rapi */
 html[data-theme="swiss"] #app #menu .m-top {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 html[data-theme="swiss"] #app #menu .m-online,
 html[data-theme="swiss"] #app #menu .m-wallet {
   background: var(--sc-surface);
   border: 1px solid var(--sc-border);
   box-shadow: none;
+  font-size: 12px;
 }
 
-/* ---------- 4. Layout Utama Full-Width (Tanpa Blank Space Kanan) ---------- */
+/* ---------- 4. Layout Utama Full-Width & Header Atas Terpadu ---------- */
 html[data-theme="swiss"] #app #menu .m-body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 24px;
+  gap: 22px;
   margin-top: 0;
   width: 100%;
 }
@@ -149,7 +149,7 @@ html[data-theme="swiss"] #app #menu .m-body {
 html[data-theme="swiss"] #app #menu .m-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   position: static;
   max-height: none;
   overflow: visible;
@@ -158,36 +158,58 @@ html[data-theme="swiss"] #app #menu .m-side {
   width: 100%;
 }
 
+/* Desktop: Header atas 1 baris sejajar -> [Halo, Nanda! + sub] kiri | [Chat global] + [Search] kanan */
 @media (min-width: 900px) {
   html[data-theme="swiss"] #app #menu .m-side {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
-    align-items: end;
-    gap: 20px 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 380px);
+    align-items: center;
+    gap: 18px 12px;
   }
   html[data-theme="swiss"] #app #menu .m-side .m-hero {
     grid-column: 1;
     grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 2px;
+  }
+  html[data-theme="swiss"] #app #menu .m-side .m-hero #mtitle,
+  html[data-theme="swiss"] #app #menu .m-side .m-hero .m-sub {
+    grid-column: 1;
+  }
+  html[data-theme="swiss"] #app #menu .m-side .m-hero .m-pills {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0;
   }
   html[data-theme="swiss"] #app #menu .m-side .srch {
     grid-column: 2;
     grid-row: 1;
-    align-self: end;
+    align-self: center;
   }
   html[data-theme="swiss"] #app #menu .m-side #bcont {
     grid-column: 1 / -1;
     grid-row: 2;
+    padding-top: 16px;
+    border-top: 1px solid var(--sc-border);
   }
   html[data-theme="swiss"] #app #menu .m-side #brec {
     grid-column: 1 / -1;
     grid-row: 3;
   }
+  html[data-theme="swiss"] #app #menu .m-side:has(#bcont.hide) #brec {
+    padding-top: 16px;
+    border-top: 1px solid var(--sc-border);
+  }
 }
 
-/* ---------- 5. Header Sapaan Editorial (Tanpa Kotak Pembungkus Berlebih) ---------- */
+/* ---------- 5. Header Sapaan, Chat Global & Search Sejajar ---------- */
 html[data-theme="swiss"] #app #menu .m-hero {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   background: transparent;
@@ -196,7 +218,7 @@ html[data-theme="swiss"] #app #menu .m-hero {
 html[data-theme="swiss"] #app #menu #mtitle,
 html[data-theme="swiss"] #app #menu #mtitle.greet {
   font-family: var(--sc-sans);
-  font-size: clamp(26px, 2.8vw, 36px);
+  font-size: clamp(24px, 2.5vw, 32px);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -.03em;
@@ -204,35 +226,39 @@ html[data-theme="swiss"] #app #menu #mtitle.greet {
 }
 html[data-theme="swiss"] #app #menu #mtitle.greet .tw + .tw {
   display: block;
-  margin-top: 4px;
-  font-size: 14px;
+  margin-top: 3px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -.01em;
   color: var(--sc-mut);
 }
 html[data-theme="swiss"] #app #menu .m-sub {
   margin-top: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--sc-mut);
 }
 html[data-theme="swiss"] #app #menu .m-pills {
-  margin-top: 6px;
+  margin-top: 4px;
   animation: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* Tombol Chat Global */
+/* Tombol Chat Global: tinggi persis 42px menyatu sejajar dengan search bar */
 html[data-theme="swiss"] #app #menu .m-set {
-  border-radius: 10px;
-  padding: 8px 14px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  padding: 0 14px;
   background: var(--sc-surface);
   color: var(--sc-ink);
   border: 1px solid var(--sc-border);
   box-shadow: var(--sc-shadow);
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
   transition: background .18s, border-color .18s, color .18s, transform .18s var(--ease-out-expo, ease);
 }
 @media (hover: hover) {
@@ -244,12 +270,12 @@ html[data-theme="swiss"] #app #menu .m-set {
   }
 }
 
-/* Search Bar: ramping 44px, kaca halus, tidak pernah melar */
+/* Search Bar: fixed 42px, persis sejajar dengan Chat Global */
 html[data-theme="swiss"] #app #menu .srch {
-  height: 44px;
-  min-height: 44px;
-  max-height: 44px;
-  padding: 0 15px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding: 0 14px;
   margin: 0;
   max-width: none;
   width: 100%;
@@ -262,7 +288,7 @@ html[data-theme="swiss"] #app #menu .srch {
 }
 html[data-theme="swiss"] #app #menu .srch input {
   font-family: var(--sc-sans);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 html[data-theme="swiss"] #app #menu .srch:focus-within {
   background: var(--sc-surface-hv);
@@ -280,7 +306,7 @@ html[data-theme="swiss"] #app #menu .srch:focus-within {
   }
 }
 
-/* ---------- 6. Rak Horizontal Langsung di Kanvas (#bcont & #brec — Tanpa Frame Pembungkus!) ---------- */
+/* ---------- 6. Rak Horizontal Langsung di Kanvas (#bcont & #brec) ---------- */
 html[data-theme="swiss"] #app #menu #bcont,
 html[data-theme="swiss"] #app #menu #brec {
   margin: 0;
@@ -299,14 +325,13 @@ html[data-theme="swiss"] #app #menu .b-head {
 }
 html[data-theme="swiss"] #app #menu .b-head h2 {
   font-family: var(--sc-sans);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -.015em;
   text-transform: none;
   color: var(--sc-ink);
 }
 
-/* Strip kartu: di desktop mengisi penuh secara merata (auto-fit) tanpa ruang kosong */
 html[data-theme="swiss"] #app #menu .m-side .b-strip {
   display: flex;
   flex-direction: row;
@@ -325,7 +350,7 @@ html[data-theme="swiss"] #app #menu .m-side .b-strip::-webkit-scrollbar {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     overflow: visible;
-    gap: 12px;
+    gap: 11px;
   }
   html[data-theme="swiss"] #app #menu #bcont .b-strip .b-cc:nth-child(n+5),
   html[data-theme="swiss"] #app #menu #brec .b-strip .b-cc:nth-child(n+5) {
@@ -340,18 +365,18 @@ html[data-theme="swiss"] #app #menu .b-cc {
   width: 224px;
   flex: none;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 13px;
   background: var(--sc-surface);
   border: 1px solid var(--sc-border);
   box-shadow: var(--sc-shadow);
   transition: transform .2s var(--ease-out-expo, ease), border-color .2s, background .2s, box-shadow .2s;
 }
 html[data-theme="swiss"] #app #menu .b-cav {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
 }
 html[data-theme="swiss"] #app #menu .b-cav img {
-  border-radius: 10px;
+  border-radius: 9px;
 }
 html[data-theme="swiss"] #app #menu .b-cc b {
   font-size: 13.5px;
@@ -371,7 +396,7 @@ html[data-theme="swiss"] #app #menu .b-cc small {
   }
 }
 
-/* ---------- 7. Header Katalog, Mode Tampilan (Ikon) & Filter ---------- */
+/* ---------- 7. Header Katalog, Mode Tampilan (Icon-Only + Hover Expand) & Filter ---------- */
 html[data-theme="swiss"] #app #menu .m-main {
   display: block;
   width: 100%;
@@ -412,7 +437,7 @@ html[data-theme="swiss"] #app #menu .b-ctog.active::after {
   background: var(--sc-acc);
 }
 
-/* Tombol Mode Tampilan: Ikon + Istilah Umum (Grid / Compact / List) */
+/* Tombol Mode Tampilan: Default Icon-Only, Nama Muncul Halus Saat Hover */
 .sc-view {
   display: none;
 }
@@ -428,35 +453,45 @@ html[data-theme="swiss"] .sc-view {
 html[data-theme="swiss"] .sc-view button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
   height: 26px;
-  padding: 0 9px;
+  padding: 0 7px;
   border-radius: 7px;
   font-family: var(--sc-sans);
   font-size: 11.5px;
   font-weight: 600;
   color: var(--sc-mut);
-  transition: background .16s, color .16s;
+  transition: background .16s, color .16s, padding .2s var(--ease-out-expo, ease);
 }
 html[data-theme="swiss"] .sc-view button svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
-html[data-theme="swiss"] .sc-view button:hover {
-  color: var(--sc-ink);
+html[data-theme="swiss"] .sc-view button span {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width .24s var(--ease-out-expo, ease), opacity .16s ease, margin-left .24s var(--ease-out-expo, ease);
+}
+@media (hover: hover) {
+  html[data-theme="swiss"] .sc-view button:hover {
+    color: var(--sc-ink);
+    padding: 0 9px;
+  }
+  html[data-theme="swiss"] .sc-view button:hover span,
+  html[data-theme="swiss"] .sc-view button:focus-visible span {
+    max-width: 68px;
+    opacity: 1;
+    margin-left: 5px;
+  }
 }
 html[data-theme="swiss"] .sc-view button.on {
   background: var(--sc-acc-soft);
   color: var(--sc-acc);
-}
-@media (max-width: 639px) {
-  html[data-theme="swiss"] .sc-view button {
-    padding: 0 7px;
-  }
-  html[data-theme="swiss"] .sc-view button span {
-    display: none;
-  }
 }
 
 /* Filter Seri */
@@ -485,7 +520,7 @@ html[data-theme="swiss"] #app #menu .b-chip.on {
   border-color: var(--sc-acc);
 }
 
-/* Indeks A-Z: bersih, halus, merata penuh */
+/* Indeks A-Z */
 html[data-theme="swiss"] #app #menu .b-az {
   display: flex;
   justify-content: space-between;
@@ -528,27 +563,34 @@ html[data-theme="swiss"] #app #menu .b-letter::after {
 }
 
 /* ---------- 8. GALERI POSTER SINEMA (.bgrid) ---------- */
+/* Mode Grid (Default): Poster besar sinematik 3:4 (5-6 kolom di desktop) */
 html[data-theme="swiss"] #app #menu .bgrid {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   padding-bottom: 24px;
 }
 @media (min-width: 640px) {
   html[data-theme="swiss"] #app #menu .bgrid {
-    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 16px;
   }
 }
 
-/* Mode Compact: poster lebih kecil & rapat */
+/* Mode Compact: Mini Tile Kotak 1:1 ultra-rapat (9-11 kolom di desktop, hanya foto + nama) */
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .bgrid {
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .bgrid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 9px;
+  }
 }
 
-/* Mode List: kartu horizontal rapi */
+/* Mode List: Kartu horizontal detail (3-4 kolom di desktop) */
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
@@ -559,7 +601,7 @@ html[data-theme="swiss"][data-sw-dens="list"] #app #menu .bgrid {
   }
 }
 
-/* Kartu Poster Karakter (Full-Bleed 3:4 Anime Artwork) */
+/* Kartu Poster Karakter (Mode Grid Default: Full-Bleed 3:4) */
 html[data-theme="swiss"] #app #menu .b-tile {
   border-radius: 16px;
   overflow: hidden;
@@ -601,7 +643,6 @@ html[data-theme="swiss"] #app #menu .b-tile:hover .b-main {
   transform: scale(1.055);
 }
 
-/* Dot online halus */
 html[data-theme="swiss"] #app #menu .b-av > i {
   top: 10px;
   right: 10px;
@@ -613,20 +654,19 @@ html[data-theme="swiss"] #app #menu .b-av > i {
   box-shadow: 0 0 0 2px rgba(48, 164, 108, .22);
 }
 
-/* Scrim gradasi sinema di bagian bawah poster */
 html[data-theme="swiss"] #app #menu .b-front {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 52px 12px 11px;
+  padding: 58px 13px 12px;
   background: linear-gradient(180deg, rgba(9, 10, 16, 0) 0%, rgba(9, 10, 16, .62) 48%, rgba(9, 10, 16, .95) 100%);
   color: #ffffff;
   gap: 2px;
 }
 html[data-theme="swiss"] #app #menu .b-fn {
   font-family: var(--sc-sans);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -.015em;
   line-height: 1.22;
@@ -634,13 +674,13 @@ html[data-theme="swiss"] #app #menu .b-fn {
   text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
 }
 html[data-theme="swiss"] #app #menu .b-ft {
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, .72);
+  font-size: 12px;
+  color: rgba(255, 255, 255, .74);
   line-height: 1.3;
 }
 html[data-theme="swiss"] #app #menu .b-fm {
-  margin-top: 7px;
-  padding-top: 7px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, .11);
   display: flex;
   align-items: center;
@@ -648,14 +688,14 @@ html[data-theme="swiss"] #app #menu .b-fm {
   gap: 8px;
 }
 html[data-theme="swiss"] #app #menu .b-av .b-cpfp {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .35);
 }
 html[data-theme="swiss"] #app #menu .b-fs {
   font-size: 11px;
-  color: rgba(255, 255, 255, .76);
+  color: rgba(255, 255, 255, .78);
   gap: 9px;
 }
 html[data-theme="swiss"] #app #menu .b-fs b {
@@ -663,22 +703,52 @@ html[data-theme="swiss"] #app #menu .b-fs b {
   font-weight: 600;
 }
 
-/* Mode Compact: radius & tipografi lebih ringkas */
+/* === MODE COMPACT: Berbeda Jelas -> Kotak 1:1 Minimalis (Foto + Nama Saja) === */
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-tile,
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-av {
-  border-radius: 13px;
+  border-radius: 12px;
+}
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-av {
+  aspect-ratio: 1 / 1;
+}
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-av > i {
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
 }
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-front {
-  padding: 40px 9px 8px;
+  padding: 26px 8px 7px;
+  background: linear-gradient(180deg, rgba(9, 10, 16, 0) 0%, rgba(9, 10, 16, .88) 100%);
 }
 html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-fn {
-  font-size: 13px;
+  font-size: 12px;
+  text-align: center;
 }
-html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-ft {
-  font-size: 10.5px;
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-ft,
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-fm {
+  display: none;
+}
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-back {
+  padding: 9px;
+  border-radius: 12px;
+  gap: 6px;
+}
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-back .b-bh,
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-back .b-sap {
+  display: none;
+}
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-back {
+  justify-content: center;
+  align-items: center;
+}
+html[data-theme="swiss"][data-sw-dens="compact"] #app #menu .b-go {
+  width: 100%;
+  height: 30px;
+  font-size: 11px;
 }
 
-/* Mode List: kartu horizontal kaca modern */
+/* === MODE LIST: Kartu Horizontal Kaca Modern === */
 html[data-theme="swiss"][data-sw-dens="list"] #app #menu .b-tile {
   border-radius: 14px;
 }
