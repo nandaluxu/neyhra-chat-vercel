@@ -179,8 +179,10 @@ body.app-ready #rail .r-item:nth-of-type(9) { animation-delay: 220ms; }
 }
 
 /* ---------- 4. Sliding Active Indicator di Rail & Bottom Bar ---------- */
-#rail {
-  position: relative;
+@media (min-width: 800px) {
+  #rail {
+    position: relative;
+  }
 }
 #rail.has-ind .r-item.on::before {
   opacity: 0;

@@ -2,7 +2,19 @@
    Berdasarkan spesifikasi design (9).md (Desain 5 — Gaya Lime).
    Seluruh aturan di-scope ketat ke html[data-theme="swiss"] sehingga Tema 1 (Default) 100% utuh. */
 
-/* Sembunyikan elemen khusus Tema 2 saat Tema 1 (Default) aktif */
+/* Sembunyikan mutlak seluruh elemen khusus Tema 2 saat Tema 1 (Default) aktif */
+html:not([data-theme="swiss"]) .lm-nav-tools,
+html:not([data-theme="swiss"]) .lm-nav-topbtn,
+html:not([data-theme="swiss"]) .lm-topgrid,
+html:not([data-theme="swiss"]) .lm-see-all,
+html:not([data-theme="swiss"]) .lm-worlds-head,
+html:not([data-theme="swiss"]) .lm-tonight,
+html:not([data-theme="swiss"]) .lm-foot,
+html:not([data-theme="swiss"]) .lm-chat-bar,
+html:not([data-theme="swiss"]) .lm-c-acts,
+html:not([data-theme="swiss"]) .lm-mhead {
+  display: none !important;
+}
 .lm-nav-tools,
 .lm-nav-topbtn,
 .lm-topgrid,
@@ -11,6 +23,12 @@
 .lm-tonight,
 .lm-foot {
   display: none;
+}
+@media (max-width: 799px) {
+  .lm-nav-tools,
+  .lm-nav-topbtn {
+    display: none !important;
+  }
 }
 
 /* ---------- 1. Token Warna & Tipografi ---------- */
